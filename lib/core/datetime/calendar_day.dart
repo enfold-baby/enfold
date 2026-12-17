@@ -16,7 +16,7 @@ final currentCalendarDayProvider = StateProvider<DateTime>(
 
 /// End (exclusive) of the calendar day that starts at [dayStart].
 DateTime calendarDayEnd(DateTime dayStart) =>
-    dayStart.add(const Duration(days: 1));
+    DateTime(dayStart.year, dayStart.month, dayStart.day + 1);
 
 /// Keeps [currentCalendarDayProvider] fresh: re-checks the date on every
 /// app resume and on a timer armed for the next local midnight.

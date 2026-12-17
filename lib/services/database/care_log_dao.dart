@@ -165,7 +165,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
 
   Future<List<CareEvent>> getLogsForLastDays(String babyId, int days) {
     final end = _todayRange().end;
-    final start = end.subtract(Duration(days: days));
+    final start = DateTime(end.year, end.month, end.day - days);
     return (select(careEvents)
           ..where(
             (e) =>
@@ -185,6 +185,22 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
       start: range.start,
       end: range.end,
     );
+  }
+
+  /// Finished sleeps are stamped at wake-up. An open sleep is stamped
+  /// at its start and can overlap the left edge of the chart.
+  Stream<List<CareEvent>> watchTrendLogs(String babyId, DateTime start) {
+    return (select(careEvents)
+          ..where((e) {
+            final activity = _detail<String>(e, r'$.activity');
+            final tracked = e.type.isIn(['feeding', 'diaper', 'sleep', 'pumping']) |
+                (e.type.equals('note') & activity.equals('tummy_time'));
+            final openSleep = e.type.equals('sleep') &
+                _detail<bool>(e, r'$.sleep_in_progress').equals(true);
+            return _isLogged(e) & e.babyId.equals(babyId) & tracked &
+                (e.occurredAt.isBiggerOrEqualValue(start) | openSleep);
+          }))
+        .watch();
   }
 
   Stream<List<CareEvent>> watchLogsInRange({
@@ -234,7 +250,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
 
   ({DateTime start, DateTime end}) dateRangeForDays(int days) {
     final end = _todayRange().end;
-    final start = end.subtract(Duration(days: days));
+    final start = DateTime(end.year, end.month, end.day - days);
     return (start: start, end: end);
   }
 
@@ -534,6 +550,6 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
   ({DateTime start, DateTime end}) _todayRange() {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
-    return (start: start, end: start.add(const Duration(days: 1)));
+    return (start: start, end: DateTime(start.year, start.month, start.day + 1));
   }
 }

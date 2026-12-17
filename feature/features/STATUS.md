@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-17** · Enfold **`1.1.0+29`** · Drift **v16** · [Submitted to both stores](../todos/STORE_RELEASE.md) · Production API updated.
+> **2026-12-17** · Enfold **`1.1.0+29`** · Drift **v16** · [Current store release](../todos/STORE_RELEASE.md) · Production API updated.
 
 ## App shell
 
@@ -51,6 +51,16 @@
 - Pull-to-refresh sync
 - Pregnancy week shortcut while expecting
 - Daily vitamin reminder on the meds card (“not logged yet” / time + Given)
+
+## Trends
+
+**Implemented for the next app release** · Logs → Trends / Jurnal → Tendințe. The original list and its date and type filters remain independent.
+
+- Seven or thirty local calendar days. Tap or drag across bars, step between dates, or tap a table row to change the chart. The table shows the selected day and the period total. The average includes only days with a value for that metric, including today so far.
+- Sleep merges overlapping intervals, splits them at local midnight and counts an active sleep up to now. Night hours are 19:00 to 07:00. Naps are completed sleeps starting during the complementary daytime window. Mean session length uses whole completed sleeps ending in the period.
+- Feeds count only completed entries. Direct nursing uses the measured left and right durations. A combined manual duration stays unsplit. Formula and expressed milk contribute to bottle volume. Pumping is separate. Both volumes follow the chosen units.
+- Diaper categories are mutually exclusive. Pumping and tummy time include session counts. Soft-deleted entries and unstructured notes stay out of Trends.
+- Opening, resuming or refreshing Trends requests 30 days of partner care history through the existing API. Normal foreground sync retains its short window. Local charts work offline. No schema change.
 
 ## Store updates
 
@@ -121,7 +131,7 @@
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 678 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 704 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v16)
 
@@ -168,7 +178,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 |---|---|
 | Marketing redesign | ✅ |
 | Privacy `/privacy/` · Terms `/terms/` | ✅ |
-| Launch-notify form `#notify` (`#join-beta` alias) | ✅ Google Play soon, iOS shortly after |
+| Store links | ✅ App Store and Google Play |
 | Open startup `/open/` | ✅ |
 | Product roadmap `/roadmap/` | ✅ |
 | **Help / village** `/support/` | ✅ share, plant-a-moon, credits |
@@ -189,7 +199,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (678 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (704 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -204,7 +214,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 284 passed and one skipped, including store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Unit + widget | `test/`, 295 passed and one skipped, including Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
 | Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |

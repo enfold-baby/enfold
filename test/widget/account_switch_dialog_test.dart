@@ -51,6 +51,7 @@ class _NoopSync extends SyncService {
   Future<SyncResult> syncAll({
     required AuthSession session,
     bool fullHistory = false,
+    DateTime? historyStart,
   }) async {
     return const SyncResult(pushed: 0, pulled: 0);
   }

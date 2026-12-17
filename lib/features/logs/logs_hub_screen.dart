@@ -17,6 +17,8 @@ import 'widgets/paginated_log_list.dart';
 import 'widgets/active_sleep_banner.dart';
 import 'widgets/active_nursing_banner.dart';
 import 'widgets/type_filter_chips.dart';
+import 'widgets/trends_view.dart';
+import '../../widgets/segment_label.dart';
 import '../../widgets/sync_refresh.dart';
 
 class LogsHubScreen extends ConsumerStatefulWidget {
@@ -27,6 +29,8 @@ class LogsHubScreen extends ConsumerStatefulWidget {
 }
 
 class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
+  bool _trends = false;
+
   @override
   void initState() {
     super.initState();
@@ -37,6 +41,47 @@ class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.logsTitle)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                expandedInsets: EdgeInsets.zero,
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    icon: const Icon(Icons.format_list_bulleted_rounded),
+                    label: SegmentLabel(l10n.logsList),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    icon: const Icon(Icons.bar_chart_rounded),
+                    label: SegmentLabel(l10n.logsTrends),
+                  ),
+                ],
+                selected: {_trends},
+                onSelectionChanged: (value) =>
+                    setState(() => _trends = value.single),
+              ),
+            ),
+            Expanded(child: _trends ? const TrendsView() : const _LogList()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LogList extends ConsumerWidget {
+  const _LogList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(hubLogPeriodProvider, (previous, next) {
       if (previous != next) {
         ref.read(hubLogsVisibleCountProvider.notifier).state = hubLogsPageSize;
@@ -55,137 +100,131 @@ class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppL10n.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.logsTitle)),
-      body: SafeArea(
-        child: SyncRefresh(
-          indicatorKey: const Key('logs_pull_to_refresh'),
-          child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            Text(
-              l10n.logsHubHeading,
-              style: GoogleFonts.fraunces(
-                fontSize: 26,
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.cream : AppColors.bark,
-              ),
+    return SyncRefresh(
+      indicatorKey: const Key('logs_pull_to_refresh'),
+      child: ListView(
+        key: const PageStorageKey('logs_list'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          Text(
+            l10n.logsHubHeading,
+            style: GoogleFonts.fraunces(
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.cream : AppColors.bark,
             ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.logsHubSubtitle,
-              style: GoogleFonts.nunito(
-                fontSize: 15,
-                height: 1.45,
-                color: AppColors.mutedText(Theme.of(context).brightness),
-              ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.logsHubSubtitle,
+            style: GoogleFonts.nunito(
+              fontSize: 15,
+              height: 1.45,
+              color: AppColors.mutedText(Theme.of(context).brightness),
             ),
-            const SizedBox(height: 24),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                for (final type in LogType.values)
-                  SizedBox(
-                    width: (MediaQuery.sizeOf(context).width - 52) / 2,
-                    child: LogTypeCard(
-                      key: Key('logs_hub_${type.formSegment}'),
-                      type: type,
-                      onTap: () => context.push(AppRoutes.logList(type)),
-                    ),
-                  ),
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final type in LogType.values)
                 SizedBox(
                   width: (MediaQuery.sizeOf(context).width - 52) / 2,
-                  child: _HubLinkCard(
-                    key: const Key('logs_hub_growth'),
-                    label: l10n.logsHubGrowth,
-                    icon: Icons.monitor_weight_outlined,
-                    color: AppColors.sage,
-                    onTap: () => context.push(AppRoutes.logsGrowth),
+                  child: LogTypeCard(
+                    key: Key('logs_hub_${type.formSegment}'),
+                    type: type,
+                    onTap: () => context.push(AppRoutes.logList(type)),
                   ),
                 ),
-                SizedBox(
-                  width: (MediaQuery.sizeOf(context).width - 52) / 2,
-                  child: _HubLinkCard(
-                    key: const Key('logs_hub_milestones'),
-                    label: l10n.logsHubMilestones,
-                    icon: Icons.emoji_events_outlined,
-                    color: AppColors.bloom,
-                    onTap: () => context.push(AppRoutes.logsGrowth),
-                  ),
+              SizedBox(
+                width: (MediaQuery.sizeOf(context).width - 52) / 2,
+                child: _HubLinkCard(
+                  key: const Key('logs_hub_growth'),
+                  label: l10n.logsHubGrowth,
+                  icon: Icons.monitor_weight_outlined,
+                  color: AppColors.sage,
+                  onTap: () => context.push(AppRoutes.logsGrowth),
                 ),
-              ],
-            ),
-            if (openFeed != null) ...[
-              const SizedBox(height: 20),
-              ActiveNursingBanner(entry: openFeed),
-            ],
-            if (openSleep != null) ...[
-              const SizedBox(height: 20),
-              ActiveSleepBanner(
-                entry: openSleep,
-                onWakeUp: () async {
-                  await ref
-                      .read(careLogActionsProvider)
-                      .wakeFromSleep(openSleep.id);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(content: Text(l10n.commonWakeUpLogged)),
-                    );
-                },
-                onAdjustStart: () => context.push(
-                  AppRoutes.logEdit(LogType.sleep, openSleep.id),
+              ),
+              SizedBox(
+                width: (MediaQuery.sizeOf(context).width - 52) / 2,
+                child: _HubLinkCard(
+                  key: const Key('logs_hub_milestones'),
+                  label: l10n.logsHubMilestones,
+                  icon: Icons.emoji_events_outlined,
+                  color: AppColors.bloom,
+                  onTap: () => context.push(AppRoutes.logsGrowth),
                 ),
               ),
             ],
-            const SizedBox(height: 28),
-            Text(
-              l10n.logsFilterLabel,
-              style: GoogleFonts.nunito(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: AppColors.accent(Theme.of(context).brightness),
-              ),
-            ),
-            const SizedBox(height: 10),
-            HubTypeFilterChips(
-              selected: typeFilter,
-              onAllTap: () =>
-                  ref.read(hubLogTypeFilterProvider.notifier).state =
-                      HubTypeFilter.selectAll(),
-              onTypeTap: (type) {
-                ref.read(hubLogTypeFilterProvider.notifier).state =
-                    HubTypeFilter.toggleType(typeFilter, type);
-              },
-            ),
-            const SizedBox(height: 16),
-            LogPeriodBar(periodProvider: hubLogPeriodProvider),
-            const SizedBox(height: 24),
-            Text(
-              ref.watch(hubLogPeriodProvider).periodLabel(l10n),
-              style: GoogleFonts.nunito(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: AppColors.accent(Theme.of(context).brightness),
-              ),
-            ),
-            const SizedBox(height: 12),
-            PaginatedLogList(
-              logsAsync: logsAsync,
-              pageSize: hubLogsPageSize,
-              visibleCountProvider: hubLogsVisibleCountProvider,
-              emptyKey: const Key('logs_hub_empty'),
-              emptyMessage: HubTypeFilter.emptyMessage(l10n, typeFilter),
-            ),
-            const DeletedLogsSection(),
+          ),
+          if (openFeed != null) ...[
+            const SizedBox(height: 20),
+            ActiveNursingBanner(entry: openFeed),
           ],
-        ),
-        ),
+          if (openSleep != null) ...[
+            const SizedBox(height: 20),
+            ActiveSleepBanner(
+              entry: openSleep,
+              onWakeUp: () async {
+                await ref
+                    .read(careLogActionsProvider)
+                    .wakeFromSleep(openSleep.id);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(content: Text(l10n.commonWakeUpLogged)),
+                  );
+              },
+              onAdjustStart: () =>
+                  context.push(AppRoutes.logEdit(LogType.sleep, openSleep.id)),
+            ),
+          ],
+          const SizedBox(height: 28),
+          Text(
+            l10n.logsFilterLabel,
+            style: GoogleFonts.nunito(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: AppColors.accent(Theme.of(context).brightness),
+            ),
+          ),
+          const SizedBox(height: 10),
+          HubTypeFilterChips(
+            selected: typeFilter,
+            onAllTap: () => ref.read(hubLogTypeFilterProvider.notifier).state =
+                HubTypeFilter.selectAll(),
+            onTypeTap: (type) {
+              ref.read(hubLogTypeFilterProvider.notifier).state =
+                  HubTypeFilter.toggleType(typeFilter, type);
+            },
+          ),
+          const SizedBox(height: 16),
+          LogPeriodBar(periodProvider: hubLogPeriodProvider),
+          const SizedBox(height: 24),
+          Text(
+            ref.watch(hubLogPeriodProvider).periodLabel(l10n),
+            style: GoogleFonts.nunito(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: AppColors.accent(Theme.of(context).brightness),
+            ),
+          ),
+          const SizedBox(height: 12),
+          PaginatedLogList(
+            logsAsync: logsAsync,
+            pageSize: hubLogsPageSize,
+            visibleCountProvider: hubLogsVisibleCountProvider,
+            emptyKey: const Key('logs_hub_empty'),
+            emptyMessage: HubTypeFilter.emptyMessage(l10n, typeFilter),
+          ),
+          const DeletedLogsSection(),
+        ],
       ),
     );
   }

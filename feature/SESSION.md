@@ -1,14 +1,25 @@
 # Last session
 
-## 2026-12-17 · Enfold 1.1.0 submitted to both stores
+## 2026-12-17 · Trends in Logs
+
+Enfold 1.1.0+29 is the current store release. Trends is implemented for a future build. Drift v16 · 295 Flutter tests passed, one skipped · 25 backend tests passed.
+
+- Open **Logs → Trends** or **Jurnal → Tendințe**. Select 7 or 30 days, a category, a bar and a metric. Calculations use local entries and the wider partner refresh described in [feature status](./features/STATUS.md#trends).
+- Verified English and Romanian Flutter renders, dark and light mode, narrow layouts, overlap, daylight saving time and historical edits. Physical two-phone testing remains open.
+- Published and verified the [roadmap](https://enfold.baby/roadmap/) and [Open page](https://enfold.baby/open/#roadmap). Follow [AGENTS.md](../AGENTS.md) as priorities and release status change.
+- The Apple release script reads the App Store Connect key and issuer identifiers from the environment or ignored local configuration. Release preflight passed. No store upload for Trends.
+
+Next, check the charts on physical devices and continue with [quick bottle logging](./todos/README.md#after-110).
+
+### Earlier on 17 December · Enfold 1.1.0 submission
 
 `1.1.0+29` · Drift v16 · 284 Flutter tests passed, one skipped · 25 backend tests passed.
 
-- Submitted the signed iOS app and widget and the Android production bundle. Apple is waiting for review. Google finished the automated checks and confirmed the changes are in review. Both stores are set to release after approval. See [release notes and verification](./todos/STORE_RELEASE.md).
+- Submitted the signed iOS app and widget and the Android production bundle. Apple subsequently marked build 29 ready for distribution. Google Play shows the new release notes. See [release notes and verification](./todos/STORE_RELEASE.md).
 - Verified English and Romanian release notes, listings and screenshots. The captures use sample data. Registered the iOS widget, linked the shared App Group and verified both distribution profiles in the signed archive.
 - Deployed the care events API change. Build 29 requests live nursing records. Older clients receive completed feeds only. Partner notifications wait until Finish. Verified production health and the new query parameter.
 
-Next, confirm both reviews and the public versions. Check widgets, notifications and sync on two physical phones, including a partner on build 28. See [store update tests](./todos/APP_VERSION_UPDATE.md#verify-with-store-builds) for the next eligible release.
+Check widgets, notifications and sync on two physical phones, including a partner on build 28. See [store update tests](./todos/APP_VERSION_UPDATE.md#verify-with-store-builds) for the next eligible release.
 
 <details>
 <summary>December 16 feature work before submission</summary>

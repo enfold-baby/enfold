@@ -33,6 +33,7 @@ class _CareSync extends SyncService {
   Future<SyncResult> syncAll({
     required AuthSession session,
     bool fullHistory = false,
+    DateTime? historyStart,
   }) => syncPending(session: session);
 }
 

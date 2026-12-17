@@ -39,6 +39,7 @@ class _Sync extends Fake implements SyncService {
   Future<SyncResult> syncAll({
     required AuthSession session,
     bool fullHistory = false,
+    DateTime? historyStart,
   }) async => const SyncResult(pushed: 0);
 }
 

@@ -2,6 +2,6 @@
 
 | Doc | Purpose |
 |---|---|
-| [VERSION.md](./VERSION.md) | Version roadmap 0.1 → 1.0 |
+| [VERSION.md](./VERSION.md) | Current release and version history |
 
-Pending work → [todos/README.md](../todos/README.md)
+[Product roadmap](../../ROADMAP.md) · Pending work → [todos/README.md](../todos/README.md)

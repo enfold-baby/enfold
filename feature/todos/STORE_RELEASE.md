@@ -12,10 +12,15 @@ The previous production version on both platforms was 1.0.2 (28). Check the cons
 - [x] Verify the app and widget distribution profiles share the care App Group. Verify the signed Android bundle uses version code 29.
 - [x] Verify both sets of localized release notes and screenshots. Today comes first on iPhone, iPad and Android phones. The captures use sample data.
 - [x] Deploy the care events API change. Confirm production health and support for `include_live_nursing`. Older versions skip unfinished nursing sessions. Partner notifications wait until Finish.
-- [ ] Confirm approval, public version and localized listings separately in both stores.
+- [x] Confirmed Apple marked 1.1.0 ready for distribution and the public Google Play listing displayed the new release notes.
+- [ ] Verify both localized listings on store devices.
 - [ ] On physical iOS and Android devices, check widget installation, timer controls, notification permissions, Romanian labels and a cold start.
 - [ ] Check partner sync with one phone on build 28, then both on build 29. Verify a paused session, a single completed feed and a single partner notification.
 - [ ] Verify the [store update reminder](./APP_VERSION_UPDATE.md#verify-with-store-builds) once a newer version is eligible. Build 29 is the first release that can show it.
+
+### Signing future builds
+
+Set `KEY_ID` and `ISSUER_ID` in the environment or in the ignored `ios/.env.signing` file, one assignment per line. Keep the corresponding private key in the local App Store Connect key directory. Never commit signing material.
 
 ### English release notes
 

@@ -37,7 +37,10 @@ class SyncActions {
   final Ref _ref;
   Future<void>? _inFlight;
 
-  Future<SyncResult> syncIfSignedIn({bool fullHistory = false}) async {
+  Future<SyncResult> syncIfSignedIn({
+    bool fullHistory = false,
+    DateTime? historyStart,
+  }) async {
     final userId = _ref.read(authSessionProvider).valueOrNull?.user.id;
     if (userId == null) return const SyncResult(pushed: 0);
 
@@ -54,7 +57,11 @@ class SyncActions {
       }
       final result = await _ref
           .read(syncServiceProvider)
-          .syncAll(session: session, fullHistory: fullHistory);
+          .syncAll(
+            session: session,
+            fullHistory: fullHistory,
+            historyStart: historyStart,
+          );
       if (_ref.read(authSessionProvider).valueOrNull?.user.id == userId) {
         if (result.ok) {
           _ref.read(lastSuccessfulSyncProvider.notifier).state = DateTime.now();

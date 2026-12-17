@@ -196,6 +196,49 @@
   "commonCancel": "Cancel",
   "commonBabyFallbackName": "Baby",
   "commonPdfFailed": "Could not create PDF. Try again.",
+  "logsList": "List",
+  "logsTrends": "Trends",
+  "trendsFeeds": "Feeds",
+  "trendsDiapers": "Diapers",
+  "trendsSleep": "Total sleep",
+  "trendsNight": "Night sleep",
+  "trendsNaps": "Naps",
+  "trendsBottles": "Bottle volume",
+  "trendsUnspecifiedSide": "Side not split",
+  "trendsUnspecifiedDiaper": "Unspecified",
+  "trendsPumped": "Milk pumped",
+  "trendsSessions": "Sessions",
+  "trendsDaily": "Daily average",
+  "trendsTotal": "Total",
+  "trendsDay": "Day",
+  "trendsAverageNote": "Averages include only days with a value for the selected row. Today is still in progress.",
+  "trendsMeanSleep": "Sleeps ending in this period averaged {duration}.",
+  "@trendsMeanSleep": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsSleepNote": "Night sleep counts time between {evening} and {morning}. Naps are finished sleeps that started during the day.",
+  "@trendsSleepNote": {
+    "placeholders": {
+      "evening": {
+        "type": "String"
+      },
+      "morning": {
+        "type": "String"
+      }
+    }
+  },
+  "trendsHint": "Tap a bar to see a day. Tap a row to change the chart.",
+  "trendsEmpty": "No entries in this period",
+  "trendsEmptyBody": "As you log care, you’ll see your daily totals here.",
+  "trendsMissing": "No entry",
+  "trendsPrevious": "Previous day",
+  "trendsNext": "Next day",
+  "trendsError": "Couldn’t load trends. Pull down to try again.",
+  "trendsOffline": "Showing saved entries. Pull down to retry sync.",
   "logsTitle": "Logs",
   "logsHubHeading": "Your log history",
   "logsHubSubtitle": "Browse everything here, or open a type for focused filters.",

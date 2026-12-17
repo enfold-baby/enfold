@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_colors.dart';
 import '../features/growth/providers/growth_providers.dart';
 import '../features/logs/providers/logs_providers.dart';
+import '../features/logs/providers/trends_provider.dart';
 import '../features/medication/providers/medication_providers.dart';
 import '../features/partner/providers/partner_providers.dart';
 import '../features/pumping/providers/pumping_providers.dart';
@@ -21,6 +22,7 @@ class SyncRefresh extends ConsumerWidget {
     required this.child,
     this.indicatorKey,
     this.fullHistory = false,
+    this.historyStart,
   });
 
   final Widget child;
@@ -28,15 +30,17 @@ class SyncRefresh extends ConsumerWidget {
 
   /// When true, pull beyond the usual 2-day lookback (useful after join).
   final bool fullHistory;
+  final DateTime? historyStart;
 
   static Future<void> run(
     WidgetRef ref,
     BuildContext context, {
     bool fullHistory = false,
+    DateTime? historyStart,
   }) async {
     final result = await ref
         .read(syncActionsProvider)
-        .syncIfSignedIn(fullHistory: fullHistory);
+        .syncIfSignedIn(fullHistory: fullHistory, historyStart: historyStart);
 
     // Force-refresh stream/future providers that might not rebuild UI.
     ref.invalidate(todayLogProvider);
@@ -44,6 +48,7 @@ class SyncRefresh extends ConsumerWidget {
     ref.invalidate(todayTummyLogsProvider);
     ref.invalidate(todayPumpingLogsProvider);
     ref.invalidate(hubLogsProvider);
+    if (historyStart != null) ref.invalidate(trendEntriesProvider);
     ref.invalidate(feedLogsProvider);
     ref.invalidate(diaperLogsProvider);
     ref.invalidate(sleepLogsProvider);
@@ -80,7 +85,9 @@ class SyncRefresh extends ConsumerWidget {
     return RefreshIndicator(
       key: indicatorKey,
       color: AppColors.sage,
-      onRefresh: () => run(ref, context, fullHistory: fullHistory),
+      onRefresh: () => run(
+        ref, context, fullHistory: fullHistory, historyStart: historyStart,
+      ),
       child: child,
     );
   }

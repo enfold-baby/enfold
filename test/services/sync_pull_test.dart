@@ -149,6 +149,32 @@ void main() {
     expect(all.map((e) => e.id).toSet(), {'partner-event-1', 'old-event'});
   });
 
+  test('trend refresh reconciles historical edits and deletes within its window', () async {
+    const session = AuthSession(
+      token: 'token',
+      user: AuthUser(id: 'u1', email: 'a@b.com', displayName: ''),
+    );
+    final id = await db.careLogDao.ensureDefaultBaby();
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day - 29);
+    RemoteCareEvent bottle(int age, int ml) => RemoteCareEvent(
+          id: 'bottle-$age',
+          childId: api.childId,
+          type: 'feeding',
+          occurredAt: now.subtract(Duration(days: age)),
+          details: {'bottle_ml': ml},
+          note: '',
+        );
+    api.extraEvents = [bottle(14, 80), bottle(20, 30), bottle(40, 100)];
+    await sync.pullRemote(session: session, fullHistory: true);
+    api.extraEvents = [bottle(14, 120)];
+    await sync.pullRemote(session: session, historyStart: start);
+    final rows = await db.careLogDao.watchTrendLogs(id, start).first;
+    expect(rows.map((r) => r.id), unorderedEquals(['bottle-14', api.remoteEvent.id]));
+    expect(rows.firstWhere((r) => r.id == 'bottle-14').detailsJson, contains('120'));
+    expect((await db.careLogDao.getActiveLog('bottle-40'))?.id, 'bottle-40');
+  });
+
   test('pullRemote re-links when local serverChildId is from old family', () async {
     const localBabyId = 'local-baby';
     final staleId = 'stale-child';

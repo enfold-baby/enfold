@@ -6,6 +6,7 @@
 
 Run through this after meaningful work — skip only for pure Q&A with no code changes.
 
+- [ ] Follow [AGENTS.md](../AGENTS.md) throughout the session. Update the roadmap, public pages and queue as each milestone changes. Verify release availability before marking work shipped.
 - [ ] **`feature/SESSION.md`** — what we did, what's next, blockers (always update)
 - [ ] **`feature/README.md`** — bump version / schema / test count in the header if changed
 - [ ] **`feature/todos/README.md`** — move completed items to "Recently completed"; add new todos

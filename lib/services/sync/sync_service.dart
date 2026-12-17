@@ -49,6 +49,7 @@ class SyncService {
   Future<SyncResult> syncAll({
     required AuthSession session,
     bool fullHistory = false,
+    DateTime? historyStart,
   }) async {
     final pushResult = await syncPending(session: session);
     if (!pushResult.ok) return pushResult;
@@ -56,6 +57,7 @@ class SyncService {
     final pullResult = await pullRemote(
       session: session,
       fullHistory: fullHistory,
+      historyStart: historyStart,
     );
 
     // Growth runs on its own so a failure there never holds back care logs.
@@ -333,6 +335,7 @@ class SyncService {
   Future<SyncResult> pullRemote({
     required AuthSession session,
     bool fullHistory = false,
+    DateTime? historyStart,
   }) async {
     try {
       final baby = await (_db.select(_db.babies)..limit(1)).getSingleOrNull();
@@ -359,10 +362,13 @@ class SyncService {
 
       DateTime? since;
       if (!fullHistory) {
-        final lookback = DateTime.now().subtract(
-          const Duration(days: pullLookbackDays),
-        );
-        since = DateTime(lookback.year, lookback.month, lookback.day);
+        final now = DateTime.now();
+        since = DateTime(now.year, now.month, now.day - pullLookbackDays);
+        // Only a history view needs older edits and deletions. Keep ordinary
+        // foreground sync on its short interval.
+        if (historyStart != null && historyStart.isBefore(since)) {
+          since = historyStart;
+        }
         // A partner may reopen the app days after seeing a live feed.
         // Include that row so a later finish or discard clears the timer.
         final open = await _db.careLogDao.getOpenNursing(baby.id);
@@ -390,19 +396,21 @@ class SyncService {
       }
       final remoteEvents = byId.values.toList();
 
-      final pulled = await _db.careLogDao.upsertRemoteCareEvents(
-        babyId: baby.id,
-        events: remoteEvents,
-        since: since,
-      );
-
-      final removed = await _db.careLogDao.reconcileRemoteDeletions(
-        babyId: baby.id,
-        remoteIds: remoteEvents.map((e) => e.id).toSet(),
-        since: since,
-      );
-
-      return SyncResult(pushed: 0, pulled: pulled, deleted: removed);
+      // Publish one consistent snapshot to Drift listeners, even for
+      // hundreds of historical rows.
+      return await _db.transaction(() async {
+        final pulled = await _db.careLogDao.upsertRemoteCareEvents(
+          babyId: baby.id,
+          events: remoteEvents,
+          since: since,
+        );
+        final removed = await _db.careLogDao.reconcileRemoteDeletions(
+          babyId: baby.id,
+          remoteIds: byId.keys.toSet(),
+          since: since,
+        );
+        return SyncResult(pushed: 0, pulled: pulled, deleted: removed);
+      });
     } on ApiException catch (e) {
       return SyncResult(pushed: 0, error: e.message);
     } catch (e) {

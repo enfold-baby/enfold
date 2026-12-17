@@ -57,14 +57,14 @@ class LogPeriodFilter {
       final end = DateTime(
         customEnd!.year,
         customEnd!.month,
-        customEnd!.day,
-      ).add(const Duration(days: 1));
+        customEnd!.day + 1,
+      );
       return (start: start, end: end);
     }
 
     final days = preset.days ?? 7;
     final end = todayEnd();
-    final start = end.subtract(Duration(days: days));
+    final start = DateTime(end.year, end.month, end.day - days);
     return (start: start, end: end);
   }
 

@@ -1,7 +1,7 @@
 # Enfold — feature docs hub
 
-> **2026-12-17** · Enfold `1.1.0+29` · Drift v16 · 284 Flutter tests passed, one skipped · 25 backend tests passed
-> Both stores received the [1.1.0 submission](./todos/STORE_RELEASE.md) with all six [app improvements](./todos/README.md#enfold-improvements-in-order). See [remaining device checks](./SESSION.md).
+> **2026-12-17** · Enfold `1.1.0+29` · Drift v16 · 295 Flutter tests passed, one skipped · 25 backend tests passed
+> [Enfold 1.1.0](./todos/STORE_RELEASE.md) is available. [Trends](./features/STATUS.md#trends) is implemented for the next release. See [remaining device checks](./SESSION.md).
 
 Central index for what's built, what's next, and how to resume work.
 
@@ -11,7 +11,7 @@ Central index for what's built, what's next, and how to resume work.
 | [PICKUP.md](./PICKUP.md) | Copy-paste prompts by topic |
 | [MAINTAIN.md](./MAINTAIN.md) | How to keep docs current (end-of-session checklist) |
 | [features/STATUS.md](./features/STATUS.md) | Implemented modules, screens, API, infra |
-| [roadmaps/VERSION.md](./roadmaps/VERSION.md) | Version roadmap (0.1 → 1.0) |
+| [roadmaps/VERSION.md](./roadmaps/VERSION.md) | Current release and version history |
 | [todos/README.md](./todos/README.md) | Pending work queue (prioritized) |
 
 ## Also read
@@ -44,7 +44,7 @@ Central index for what's built, what's next, and how to resume work.
 | Help / support / credits | ✅ https://enfold.baby/support/ — Stripe links pending |
 | Play upload path | ✅ Signed production bundle and localized screenshots submitted |
 | Romanian i18n | ✅ English and Romanian interface and store copy. Learn articles remain in English |
-| Stores | 1.0.2 was live on both platforms when 1.1.0 went to review |
+| Stores | 1.1.0 on the App Store and Google Play |
 
 ## Continue work
 

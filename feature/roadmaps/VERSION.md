@@ -1,6 +1,12 @@
 # Version roadmap
 
-> Aligns with [`BRANDING.md`](../../BRANDING.md) mission. Updated **2026-09-10**.
+Updated 17 December 2026 · [Product roadmap](../../ROADMAP.md)
+
+- **1.1.0+29** is available in English and Romanian. See the [release notes](../todos/STORE_RELEASE.md).
+- **Next release** · [Trends in Logs](../features/STATUS.md#trends) is implemented and awaiting release. Confirm the next version number when preparing a release.
+
+<details>
+<summary>September 2026 planning history</summary>
 
 ## Shipped — v1.0.0 (Play live)
 
@@ -96,3 +102,5 @@ v0.1.x was the private-beta trail. **1.0.0** is the Play Store version name (bui
 - Wearable integrations  
 - Ads or paywalled safety content  
 - In-app ads or sponsor inventory (website `/support/` tips only)
+
+</details>

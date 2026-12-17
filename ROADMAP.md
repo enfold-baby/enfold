@@ -1,42 +1,27 @@
-# Enfold Roadmap
+# Enfold roadmap
 
-Enfold is a free, no-ads baby and pregnancy companion for parents. The first release starts after birth with practical daily tracking, then expands into medical records, guided doctor-reviewed education, and pregnancy workflows.
+Updated 17 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [Engineering queue](feature/todos/README.md)
 
-**Now (2026-09-21):** App Store: "Enfold: Baby Tracker" 1.0.1 (27) is live (app id 6811765288) after a Guideline 1.4.1 rejection fixed by adding a Sources section to every learn card. Google Play: `1.0.0+22` in production review since 2026-09-12; `1.0.1+24` on internal testing; when 22 is live, promote a build from current main. Open source since 2026-09-17: github.com/enfold-baby/enfold, AGPL-3.0 with an app store covenant, learn cards CC BY-NC-ND, brand reserved. X launch thread posted. Next: launch posts on Product Hunt, Peerlist, Hacker News, Reddit and the rest (`feature/todos/LAUNCH_POSTS.md`), the Play badge when Play is live, Romanian UI (`feature/todos/I18N_RO.md`, moved up). Stripe supporters wall live (`docs/supporters-wall.md`). Pickup file for launch work: `~/Desktop/LAUNCH-CHECKLIST.md`.
+## Available in 1.1.0
 
-## Phase 0: Foundation
+- English and Romanian on iOS and Android. Parents can log offline without an account or share care with a partner.
+- Today shows the last feed, diaper and sleep, with one-tap sleep and quick diaper logging with Undo.
+- Breastfeeding timers track each side, pauses and switches. Widgets and optional lock screen timers keep common actions close.
+- A partner summary shows what changed while you were away. Settings includes a manual update check and Today can offer a seven-day reminder.
+- Pregnancy tools, growth charts, milestones, vitamins, pumping, tummy time and a seven-day visit PDF are available. The 25 Learn articles are in English with sources. Physician review is ongoing.
 
-- Create the Docker-only FastAPI backend with Postgres, Redis, Alembic migrations, Caddy, and dev/prod Compose files.
-- Replace the generated Flutter counter app with a real app shell using Riverpod, GoRouter, and local SQLite/Drift storage.
-- Define privacy, safety, and medical-content boundaries: the app records, organizes, reminds, and educates; it does not diagnose or prescribe.
+## Next
 
-## Phase 1: Daily Care Log
+1. **[Trends in Logs](feature/features/STATUS.md#trends) · Implemented**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync. Store release pending.
+2. **Quick bottles**. Reuse an amount, change the milk type or volume and undo a quick entry.
+3. **Faster partner sync**. Keep devices in step during handovers and recover gracefully offline.
 
-- Parent account with email magic-code auth.
-- Family and child profile setup.
-- Offline-first care event timeline for feeding, diaper, sleep, pumping, medication/vitamin, and notes.
-- Background sync queue with server timestamps and conflict rules.
-- Push/local reminders for routines without health-data targeting or ads.
+## Later
 
-## Phase 2: Medical Record Hub
+4. A visual 24-hour timeline.
+5. CSV export and import with a preview and duplicate checks.
+6. Separate profiles for twins and siblings, including independent care history and timers.
+7. Solids and allergen logs.
+8. In-app feedback and optional store review prompts.
 
-- Growth records, vaccines, appointments, doctor notes, and document attachments.
-- Export/share summary for pediatric visits.
-- Doctor-reviewed templates for common newborn follow-up topics.
-
-## Phase 3: Guided Care Program
-
-- Age-based educational cards and checklists in English first; Romanian later (`feature/todos/I18N_RO.md`).
-- Red-flag educational content with clear escalation wording.
-- Content review workflow for neonatology, gynecology, and pediatrics contributors.
-
-## Phase 4: Pregnancy Tracker
-
-- Due date, appointment planning, pregnancy timeline, preparation checklists, and postpartum transition into the baby tracker.
-- UX: while still **expecting**, date pickers (due date, appointments) should not allow past calendar dates → see `feature/todos/DATE_PICKER_NO_PAST.md`.
-
-## Launch Criteria
-
-- Parents can log in, create a baby profile, log care events offline, reconnect, and sync safely. *(sync create/edit/delete live in private beta)*
-- Every medical or safety-related text is reviewed and versioned. *(learn cards: formal sign-off pending)*
-- Privacy policy, terms, data deletion, export, and support paths are ready before public launch. *(privacy + terms + `/support/` live; in-app account delete live; Play upload keystore ready; listing screenshots still needed)*
+Other longer-term ideas include corrected age for premature babies, expanded educational guidance, visit records and toddler routines. Clinical review of Learn continues independently. Plans can change as families share feedback.
