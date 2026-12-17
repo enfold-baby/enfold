@@ -1,7 +1,6 @@
 # Feature status — what's built
 
-> Snapshot as of **2026-09-22**. Source of truth is the code; update this when shipping.  
-> App: **`1.0.2+28`** (not uploaded) · Drift **v16** · App Store live on 1.0.1 · Play pending · API + landing + support live · code public (AGPL-3.0).
+> **2026-12-17** · Enfold **`1.1.0+29`** · Drift **v16** · [Submitted to both stores](../todos/STORE_RELEASE.md) · Production API updated.
 
 ## App shell
 
@@ -22,7 +21,7 @@
 
 | Type | Quick log | Detailed form | List + filter | Sync |
 |---|---|---|---|---|
-| Feed | ✅ | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
+| Feed | ✅ live breastfeeding timer | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
 | Diaper | ✅ | ✅ wet/dirty/consistency | ✅ | ✅ create + edit + delete |
 | Sleep | ✅ | ✅ start / end **or still sleeping** (backdated start OK) | ✅ | ✅ create + edit + delete |
 | Medication | ✅ Today tile + FAB + daily reminder | ✅ presets (vit D, etc.) + optional daily ping | ✅ | ✅ create + edit + delete |
@@ -37,15 +36,40 @@
 
 ## Today screen extras
 
+- The Feed, Diaper and Sleep tiles show the most recent completed entry across calendar days.
+- Diaper offers Wet, Dirty or Both with six seconds to undo the new entry.
+- The breastfeeding timer starts from Feed on Today or in Feed logs. Running and paused feeds appear on Today and in Logs. The timer stores elapsed time on each side and the current segment start in the existing feeding record. Finish adds it to history and reports at its original start time. A partner can see the live timer after sync.
+- Build 29 passes `include_live_nursing=true` to `GET /v1/care-events`. The production API hides unfinished feeds from older clients and waits until Finish to notify a partner.
+- The sleep shortcut starts a new sleep with one tap.
 - Day summary cards (feeds, diapers, sleep minutes: clipped to the calendar day, includes in-progress sleep even if it began yesterday)
 - **Sleeping now** banner with elapsed time + Wake up
 - Recent log list with attribution when partner linked
+- “While you were away” / “Cât ai lipsit” shows unread entries from linked caregivers in the past 24 hours, including overnight sleep, feeds and bottle volumes, diapers, medication, pumping, tummy time and the latest note. The people icon opens the full list with names, times, notes and sync status.
 - Gentle partner nudge banner (dismissible per session)
 - Auto-sync on open when signed in
 - PDF export shortcut in app bar (confirm, then share)
 - Pull-to-refresh sync
 - Pregnancy week shortcut while expecting
 - Daily vitamin reminder on the meds card (“not logged yet” / time + Given)
+
+## Store updates
+
+- English and Romanian users see an optional sage card below Quick actions on Today when their store offers a newer version. **Update** / **Actualizează** opens the official listing. A successful handoff resets the 24-hour wait. A failed handoff leaves the action available.
+- **Remind me later** / **Amintește-mi mai târziu** hides the card for seven days, including across restarts and releases. Only a UTC deadline is saved in local secure storage. No account or care details are sent for this check.
+- **Settings → About → Check for updates** / **Setări → Despre → Verifică dacă există actualizări** runs a fresh check even during a reminder. A missing or unreadable store response gives a retry message there and stays silent on Today.
+- Automatic checks run at most once per 24 hours on store release builds. The first session, widget and notification launches, open or paused timers, editing, quick saves and diaper Undo take priority. Debug, TestFlight and unknown install sources skip automatic prompts.
+- Android checks the device's eligible version code with Play In-App Updates. iOS checks the App Store listing for the StoreKit storefront, matching the app ID, bundle ID, minimum OS and numeric marketing version. The app opens the store and leaves installation to the user.
+- [Device verification and the archived beta flow](../todos/APP_VERSION_UPDATE.md). A build containing this feature must reach users before it can announce a later release.
+
+## Lock screen timers and widgets
+
+- Add the Enfold widget on either platform to open the feed and sleep forms, the quick diaper picker with Undo, or the nursing side picker. An active sleep or nursing shortcut returns to Today.
+- **Settings → Lock screen timers** / **Setări → Cronometre pe ecranul de blocare** is off by default. Turning it on shows elapsed times and nursing side on the widget and lock screen. No names or notes are included. Disabling it leaves the original care records running.
+- iOS has a medium home screen widget, a rectangular lock screen widget on iOS 16+, and Live Activities on iOS 16.2+ including Dynamic Island on supported devices. [Apple limits Live Activities to eight active hours](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities). The in-app timer keeps running.
+- Android uses a four-button launcher widget and a quiet notification per active timer. The phone must allow notifications and lock screen content.
+- Controls open the app to pause, resume, switch sides, finish or wake up. A partner’s nursing timer is read-only. Native clocks count from saved timestamps. Partner changes appear after the existing sync runs.
+- **iOS signing** was verified for build 29. Both `baby.enfold.app` and `baby.enfold.app.CareWidgets` use `group.baby.enfold.app.care`. Keep that App Group in both distribution profiles. The release script signs the embedded extension before the app.
+- **Device QA** covers widget installation, shortcuts from a cold start, Romanian labels, a paused feed, overlapping timers, permission denial, and clearing the system displays after finish or opt-out.
 
 ## Learn
 
@@ -75,6 +99,7 @@
 | Caregiver profile (role · name) | ✅ Settings → `PATCH /v1/auth/me` |
 | Account switching isolation | ✅ upload local vs start fresh + clear on sign-out |
 | In-app account deletion | ✅ Settings + `DELETE /v1/auth/me` |
+| Partner handover | ✅ Local read state for each account, baby and family. Late entries and edits reappear. Offline summaries use cached membership and show a warning. |
 | Gentle in-app nudge | ✅ opt-in |
 | Activity push (FCM) | ✅ Android + API. iOS needs APNs `.p8` |
 | Real-time / websocket sync | 🔲 pull on actions + Today open + ~45s periodic + pull-to-refresh |
@@ -96,7 +121,7 @@
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 603 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 678 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v16)
 
@@ -164,7 +189,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (603 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (678 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -179,9 +204,10 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 223 tests, including contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Unit + widget | `test/`, 284 passed and one skipped, including store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
-| Demo / store goldens | `scripts/capture_demo_screenshots.sh` + `test/widget/store_screenshots_test.dart` — Play listing still needs a **real phone** |
+| Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |
 
 ## Infra
 

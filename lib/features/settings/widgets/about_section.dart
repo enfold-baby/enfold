@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../widgets/store_update_notice.dart';
 import '../providers/app_info_provider.dart';
 
 class AboutSection extends ConsumerWidget {
@@ -13,54 +14,54 @@ class AboutSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
     final l10n = AppL10n.of(context);
-    final infoAsync = ref.watch(appPackageInfoProvider);
+    final info = ref.watch(appPackageInfoProvider).valueOrNull;
 
-    return infoAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
-      data: (info) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.settingsAboutTitle,
-              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsAboutTitle,
+            style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            info?.appName ?? 'Enfold',
+            style: GoogleFonts.fraunces(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 8),
-            Text(
-              info.appName,
-              style: GoogleFonts.fraunces(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          ),
+          if (info != null) ...[
             const SizedBox(height: 4),
             Text(
               key: const Key('about_version'),
               info.versionLabel,
               style: GoogleFonts.nunito(color: AppColors.mutedText(brightness)),
             ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.settingsAboutTagline,
-              style: GoogleFonts.nunito(
-                fontSize: 14,
-                color: AppColors.mutedText(brightness),
-                height: 1.45,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.settingsAboutDisclaimer,
-              style: GoogleFonts.nunito(
-                fontSize: 13,
-                color: AppColors.mutedText(brightness),
-                height: 1.45,
-              ),
-            ),
           ],
-        ),
+          const SizedBox(height: 8),
+          const ManualUpdateCheck(),
+          const SizedBox(height: 8),
+          Text(
+            l10n.settingsAboutTagline,
+            style: GoogleFonts.nunito(
+              fontSize: 14,
+              color: AppColors.mutedText(brightness),
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.settingsAboutDisclaimer,
+            style: GoogleFonts.nunito(
+              fontSize: 13,
+              color: AppColors.mutedText(brightness),
+              height: 1.45,
+            ),
+          ),
+        ],
       ),
     );
   }

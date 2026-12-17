@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_providers.dart';
 import '../auth/auth_session.dart';
+import '../care_surfaces/care_surfaces.dart';
 import '../database/database_provider.dart';
 import 'fcm_token_source.dart';
 import 'firebase_fcm_token_source.dart';
@@ -33,6 +34,10 @@ final pushBootstrapProvider = Provider<void>((ref) {
 
   final source = ref.read(fcmTokenSourceProvider);
   if (source is FirebaseFcmTokenSource) {
+    final opens = source.notificationOpens().listen((_) {
+      ref.read(careLaunchProvider.notifier).state = true;
+    }, onError: (_) {});
+    ref.onDispose(opens.cancel);
     final sub = source.tokenRefreshes().listen((_) {
       final session = ref.read(authSessionProvider).valueOrNull;
       if (session == null) return;

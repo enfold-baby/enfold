@@ -18,6 +18,54 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
 
   Expression<bool> _isActive($CareEventsTable e) => e.deletedAt.isNull();
 
+  Expression<T> _detail<T extends Object>($CareEventsTable e, String path) =>
+      FunctionCallExpression<T>('json_extract', [
+        e.detailsJson,
+        Constant(path),
+      ]);
+
+  // A paused or running feed is durable and syncable, but it doesn't belong
+  // in completed history, daily counts or the visit PDF yet.
+  Expression<bool> _isLogged($CareEventsTable e) =>
+      _isActive(e) & _detail<bool>(e, r'$.nursing.in_progress').isNotValue(true);
+
+  SimpleSelectStatement<$CareEventsTable, CareEvent> _openNursing(
+    String babyId,
+  ) => select(careEvents)
+    ..where(
+      (e) =>
+          _isActive(e) &
+          e.babyId.equals(babyId) &
+          e.type.equals('feeding') &
+          _detail<bool>(e, r'$.nursing.in_progress').equals(true),
+    )
+    ..orderBy([(e) => OrderingTerm.desc(e.occurredAt)])
+    ..limit(1);
+
+  Stream<List<CareEvent>> watchOpenNursing(String babyId) =>
+      _openNursing(babyId).watch();
+
+  Future<CareEvent?> getOpenNursing(String babyId) =>
+      _openNursing(babyId).getSingleOrNull();
+
+  Stream<CareEvent?> watchLastBreastfeed(String babyId) =>
+      (select(careEvents)
+            ..where(
+              (e) =>
+                  _isLogged(e) &
+                  e.babyId.equals(babyId) &
+                  e.type.equals('feeding') &
+                  e.occurredAt.isSmallerOrEqual(currentDateAndTime) &
+                  _detail<String>(e, r'$.feed_mode').equals('breast') &
+                  _detail<String>(e, r'$.breast_delivery').isNotValue('pumped'),
+            )
+            ..orderBy([
+              (e) => OrderingTerm.desc(e.occurredAt),
+              (e) => OrderingTerm.desc(e.rowId),
+            ])
+            ..limit(1))
+          .watchSingleOrNull();
+
   Future<String>? _ensureDefaultBabyInFlight;
 
   /// Returns the one local baby, creating it on first launch.
@@ -57,6 +105,32 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return id;
   }
 
+  /// The latest completed entry, independent of the calendar day and filters
+  /// on the history screens. Completed sleeps are stamped at wake-up.
+  Stream<List<CareEvent>> watchLastCompletedLog(String babyId, String type) {
+    final query = select(careEvents)
+      ..where(
+        (e) =>
+            _isLogged(e) &
+            e.babyId.equals(babyId) &
+            e.type.equals(type) &
+            e.occurredAt.isSmallerOrEqual(currentDateAndTime),
+      )
+      ..orderBy([
+        (e) => OrderingTerm.desc(e.occurredAt),
+        (e) => OrderingTerm.desc(e.clientUpdatedAt),
+        (e) => OrderingTerm.desc(e.rowId),
+      ])
+      ..limit(1);
+    if (type == 'sleep') {
+      // Older completed sleeps don't have a sleep_in_progress field.
+      query.where(
+        (e) => _detail<bool>(e, r'$.sleep_in_progress').isNotValue(true),
+      );
+    }
+    return query.watch();
+  }
+
   /// Today's rows plus yesterday's, so an overnight sleep that is still in
   /// progress (stamped with its start time) reaches the Today provider, which
   /// trims the list down with `entriesForToday`.
@@ -66,7 +140,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return (select(careEvents)
           ..where(
             (e) =>
-                _isActive(e) &
+                _isLogged(e) &
                 e.babyId.equals(babyId) &
                 e.occurredAt.isBiggerOrEqualValue(start) &
                 e.occurredAt.isSmallerThanValue(range.end),
@@ -80,7 +154,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return (select(careEvents)
           ..where(
             (e) =>
-                _isActive(e) &
+                _isLogged(e) &
                 e.babyId.equals(babyId) &
                 e.occurredAt.isBiggerOrEqualValue(range.start) &
                 e.occurredAt.isSmallerThanValue(range.end),
@@ -95,7 +169,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return (select(careEvents)
           ..where(
             (e) =>
-                _isActive(e) &
+                _isLogged(e) &
                 e.babyId.equals(babyId) &
                 e.occurredAt.isBiggerOrEqualValue(start) &
                 e.occurredAt.isSmallerThanValue(end),
@@ -148,7 +222,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     required DateTime end,
     String? type,
   }) {
-    var expr = _isActive(e) &
+    var expr = _isLogged(e) &
         e.babyId.equals(babyId) &
         e.occurredAt.isBiggerOrEqualValue(start) &
         e.occurredAt.isSmallerThanValue(end);
@@ -165,9 +239,12 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
   }
 
   Stream<List<CareEvent>> watchSoftDeletedLogs(String babyId) {
+    // A discarded timer pulled from a partner has no final duration to restore.
     return (select(careEvents)
           ..where(
-            (e) => e.babyId.equals(babyId) & e.deletedAt.isNotNull(),
+            (e) => e.babyId.equals(babyId) &
+                e.deletedAt.isNotNull() &
+                _detail<bool>(e, r'$.nursing.in_progress').isNotValue(true),
           )
           ..orderBy([(e) => OrderingTerm.desc(e.deletedAt)]))
         .watch();
@@ -211,6 +288,34 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
         pendingSync: const Value(true),
       ),
     );
+  }
+
+  // Keep the row durable and pending, even if the app exits during Undo.
+  // Only live syncs need to skip this ID while the decision is outstanding.
+  final _awaitingUndo = <String>{};
+
+  Future<List<CareEvent>> pendingUpserts(String babyId) async {
+    final pending = await (select(careEvents)
+          ..where(
+            (e) =>
+                e.babyId.equals(babyId) &
+                e.pendingSync.equals(true) &
+                _isActive(e),
+          )
+          ..orderBy([(e) => OrderingTerm.asc(e.occurredAt)]))
+        .get();
+    // Filter the whole batch before the first network request. Undo may
+    // finish while other entries in this snapshot are being uploaded.
+    return pending.where((e) => !_awaitingUndo.contains(e.id)).toList();
+  }
+
+  Future<void> resolveUndo(String logId, Future<bool> decision) async {
+    _awaitingUndo.add(logId);
+    try {
+      if (await decision) await softDeleteLog(logId);
+    } finally {
+      _awaitingUndo.remove(logId);
+    }
   }
 
   Future<void> softDeleteLog(String logId) async {
@@ -341,18 +446,24 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
       if (existing != null) {
         if (existing.pendingSync) continue;
         if (existing.deletedAt != null) continue;
-        await (update(careEvents)..where((e) => e.id.equals(remote.id))).write(
-          CareEventsCompanion(
-            type: Value(remote.type),
-            occurredAt: Value(remote.occurredAt),
-            detailsJson: Value(detailsJson),
-            note: Value(remote.note),
-            loggedByUserId: Value(remote.createdByUserId),
-            loggedByDisplayName: Value(remote.createdByDisplayName),
-            clientUpdatedAt: Value(updatedAt),
-            pendingSync: const Value(false),
-          ),
-        );
+        await (update(careEvents)..where(
+              (e) =>
+                  e.id.equals(remote.id) &
+                  e.pendingSync.equals(false) &
+                  e.deletedAt.isNull(),
+            ))
+            .write(
+              CareEventsCompanion(
+                type: Value(remote.type),
+                occurredAt: Value(remote.occurredAt),
+                detailsJson: Value(detailsJson),
+                note: Value(remote.note),
+                loggedByUserId: Value(remote.createdByUserId),
+                loggedByDisplayName: Value(remote.createdByDisplayName),
+                clientUpdatedAt: Value(updatedAt),
+                pendingSync: const Value(false),
+              ),
+            );
         continue;
       }
 

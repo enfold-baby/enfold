@@ -6,11 +6,13 @@ class AppPackageInfo {
     required this.version,
     required this.buildNumber,
     required this.appName,
+    this.installerStore,
   });
 
   final String version;
   final String buildNumber;
   final String appName;
+  final String? installerStore;
 
   String get versionLabel => 'v$version ($buildNumber)';
 }
@@ -21,5 +23,6 @@ final appPackageInfoProvider = FutureProvider<AppPackageInfo>((ref) async {
     version: info.version,
     buildNumber: info.buildNumber,
     appName: info.appName,
+    installerStore: info.installerStore,
   );
 });

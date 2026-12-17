@@ -1,10 +1,14 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import create_token, generate_magic_code, get_current_user, get_or_create_user_with_family, normalize_email
+from app.auth import (
+    SESSION_PREFIX, bearer, create_session, generate_magic_code, get_current_user,
+    get_or_create_user_with_family, normalize_email, revoke_session,
+)
 from app.config import get_settings
 from app.db import get_db
 from app.models import Family, FamilyMembership, User
@@ -12,7 +16,7 @@ from app.schemas import (
     MagicCodeRequest,
     MagicCodeVerify,
     MeResponse,
-    TokenResponse,
+    SessionResponse,
     UserProfileUpdate,
     UserResponse,
 )
@@ -68,13 +72,34 @@ async def request_magic_code(payload: MagicCodeRequest, request: Request) -> dic
     return response
 
 
-@router.post("/magic-code/verify", response_model=TokenResponse)
-async def verify_magic_code(payload: MagicCodeVerify, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+@router.post("/magic-code/verify", response_model=SessionResponse)
+async def verify_magic_code(payload: MagicCodeVerify, db: AsyncSession = Depends(get_db)) -> SessionResponse:
     email = normalize_email(payload.email)
     if not await otp_store.verify(email, payload.code):
         raise HTTPException(status_code=401, detail="Invalid or expired code")
     user = await get_or_create_user_with_family(db, email)
-    return TokenResponse(access_token=create_token(user.id))
+    return SessionResponse(access_token=await create_session(db, user.id), user=(await me(user)).user)
+
+
+@router.post("/session", response_model=SessionResponse)
+async def upgrade_session(
+    creds: HTTPAuthorizationCredentials = Depends(bearer),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    token = creds.credentials
+    if not token.startswith(SESSION_PREFIX):
+        token = await create_session(db, user.id)
+    return SessionResponse(access_token=token, user=(await me(user)).user)
+
+
+@router.delete("/session", status_code=204)
+async def sign_out(
+    creds: HTTPAuthorizationCredentials = Depends(bearer),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    await revoke_session(db, creds.credentials)
+    return Response(status_code=204)
 
 
 @router.get("/me", response_model=MeResponse)

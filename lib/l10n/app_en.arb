@@ -42,6 +42,118 @@
   "todaySharePdfTooltip": "Share 7-day visit PDF",
   "todayQuickActionsTitle": "Quick actions",
   "todayQuickActionsSubtitle": "Open a log, or hold a tile to add details.",
+  "careTimersTitle": "Lock screen timers",
+  "careTimersInfo": "Show elapsed sleep and breastfeeding time, including the current side. Anyone who can see your screen can see these details. Names and notes stay private.",
+  "careWidgetTitle": "Enfold widget",
+  "careWidgetInfo": "Touch and hold the home screen and add the Enfold widget for quick logging. Turn on lock screen timers to see them in the widget too.",
+  "careTimersBlockedAndroid": "Allow notifications for Enfold and its timer channel in your device settings.",
+  "careTimersBlockedIOS": "Allow Live Activities for Enfold in your device settings.",
+  "careTimersOlderIOS": "Live Activities need iOS 16.2 or later. You can still add the home screen widget.",
+  "careTimersSettings": "Open settings",
+  "careTimerChanged": "This timer has changed. Check Today for the latest details.",
+  "careNurseShortcut": "Nurse",
+  "careSwitchShortcut": "Switch",
+  "careTimersOpen": "Open Enfold for details",
+  "handoverTitle": "Partner handover",
+  "handoverAway": "While you were away",
+  "handoverNew": "New updates",
+  "handoverDay": "Last 24 hours",
+  "handoverChecked": "Last read {time}",
+  "@handoverChecked": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "handoverMarkRead": "Mark as read",
+  "handoverReadFailed": "Couldn’t mark these updates as read. Try again.",
+  "handoverEmpty": "No partner entries in the last 24 hours. Notes on shared care entries will appear here too.",
+  "handoverUnavailable": "Partner updates are unavailable.",
+  "handoverSynced": "Synced at {time}",
+  "@handoverSynced": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "handoverSaved": "Showing saved entries. Sync unavailable.",
+  "handoverFeeds": "{count, plural, =1{1 feed} other{{count} feeds}}",
+  "@handoverFeeds": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverDiapers": "{count, plural, =1{1 diaper} other{{count} diapers}}",
+  "@handoverDiapers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverWet": "{count} wet",
+  "@handoverWet": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverDirty": "{count} dirty",
+  "@handoverDirty": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverMixed": "{count} mixed",
+  "@handoverMixed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverMedications": "{count, plural, =1{1 medication entry} other{{count} medication entries}}",
+  "@handoverMedications": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverPumping": "{count, plural, =1{1 pumping session} other{{count} pumping sessions}}",
+  "@handoverPumping": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverTummy": "{count, plural, =1{1 tummy time session} other{{count} tummy time sessions}}",
+  "@handoverTummy": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "handoverNursing": "Breastfeeding now",
+  "handoverNursingPaused": "Breastfeeding paused",
+  "handoverSleep": "{count, plural, =1{1 sleep entry} other{{count} sleep entries}}",
+  "@handoverSleep": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "todayLastLogJustNow": "Just now",
+  "todayLastLogAgo": "{elapsed} ago",
+  "@todayLastLogAgo": {
+    "placeholders": {
+      "elapsed": {"type": "String"}
+    }
+  },
+  "todayDiaperDirty": "Dirty",
+  "todayDiaperMixed": "Wet and dirty",
+  "quickDiaperTooltip": "Quick diaper log",
+  "quickDiaperPrompt": "Tap a choice to log it now.",
+  "quickDiaperWet": "Wet",
+  "quickDiaperBoth": "Both",
+  "quickDiaperDetails": "Change time or add details",
+  "quickDiaperSaveFailed": "Couldn’t log the diaper. Try again.",
+  "quickDiaperUndoFailed": "Couldn’t undo the change. Check the diaper log.",
+  "commonUndo": "Undo",
+  "todaySleptFor": "Slept {duration}",
+  "@todaySleptFor": {
+    "placeholders": {
+      "duration": {"type": "String"}
+    }
+  },
   "todayRecentTitle": "Recent",
   "todayRecentSubtitle": "The latest care moments, all in one place.",
   "todayMoreCareTitle": "More care",
@@ -134,6 +246,15 @@
   "settingsLegalSubtitle": "How we handle your family’s data.",
   "settingsPrivacyPolicy": "Privacy policy",
   "settingsTermsOfUse": "Terms of use",
+  "updateTitle": "A little update for Enfold",
+  "updateBody": "A new version is available with improvements for you and your family.",
+  "updateOpen": "Update",
+  "updateLater": "Remind me later",
+  "updateCheck": "Check for updates",
+  "updateChecking": "Checking for updates…",
+  "updateCurrent": "Enfold is up to date.",
+  "updateUnavailable": "We couldn’t check for updates. Please try again later.",
+  "updateOpenError": "We couldn’t open the store. Please try again.",
   "settingsAboutTitle": "About",
   "settingsAboutTagline": "Grow with confidence. · Enfold.baby",
   "settingsAboutDisclaimer": "Enfold provides general educational information. It does not replace professional medical advice, diagnosis, or treatment. In an emergency, call your local emergency number.",
@@ -436,6 +557,26 @@
   "feedSideLeft": "Left",
   "feedSideRight": "Right",
   "feedSideBoth": "Both",
+  "nursingTimerTitle": "Breastfeeding timer",
+  "nursingTitle": "Breastfeeding",
+  "nursingChooseSide": "Choose a side to start the timer.",
+  "nursingLastSide": "Last side",
+  "nursingStarted": "Started at {time}",
+  "@nursingStarted": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "nursingSwitch": "Switch sides",
+  "nursingPause": "Pause",
+  "nursingPaused": "Paused",
+  "nursingResume": "Resume",
+  "nursingFinish": "Finish",
+  "nursingDiscard": "Discard",
+  "nursingDiscardTitle": "Discard this timer?",
+  "nursingDiscardBody": "This will stop the timer without adding a feed to the log.",
+  "nursingError": "Couldn’t update the timer. Please try again.",
+  "nursingEditedDuration": "Changing the duration or side replaces the timed breakdown.",
   "formDetailsTitle": "Details",
   "formDetailsSubtitle": "Optional is genuinely optional.",
   "feedDurationLabel": "Duration (minutes)",
@@ -454,6 +595,7 @@
   "sleepAlreadyInProgress": "A sleep is already in progress",
   "sleepUpdated": "Sleep updated",
   "sleepStarted": "Sleeping now. Start saved",
+  "sleepStartFailed": "Couldn’t save the sleep start time. Try again.",
   "sleepModeNap": "Log a nap",
   "sleepModeNow": "Sleeping now",
   "sleepPromptOpenEnded": "When did they drift off? Leave the end empty if they are still asleep.",
@@ -644,6 +786,12 @@
   },
   "activeSleepWakeUp": "Wake up",
   "elapsedJustNow": "just now",
+  "elapsedSeconds": "{seconds}s",
+  "@elapsedSeconds": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
   "elapsedMinutes": "{minutes}m",
   "@elapsedMinutes": {
     "placeholders": {

@@ -25,7 +25,12 @@ class FirebaseFcmTokenSource extends FcmTokenSource {
 
   static bool _backgroundHandlerBound = false;
 
-  Future<bool> ensureInitialized() async {
+  // Launch-message and token listeners start together.
+  static Future<bool>? _initializing;
+  Future<bool> ensureInitialized() =>
+      _initializing ??= _initialize().whenComplete(() => _initializing = null);
+
+  Future<bool> _initialize() async {
     if (Firebase.apps.isNotEmpty) {
       _bindBackgroundHandler();
       return true;
@@ -48,6 +53,18 @@ class FirebaseFcmTokenSource extends FcmTokenSource {
     } catch (error) {
       debugPrint('FCM background handler not bound: $error');
     }
+  }
+
+  Stream<void> notificationOpens() async* {
+    if (!await ensureInitialized()) return;
+    try {
+      if (await FirebaseMessaging.instance.getInitialMessage() != null) {
+        yield null;
+      }
+    } catch (_) {
+      // Keep listening for future notification taps.
+    }
+    yield* FirebaseMessaging.onMessageOpenedApp.map((_) {});
   }
 
   Stream<String> tokenRefreshes() async* {

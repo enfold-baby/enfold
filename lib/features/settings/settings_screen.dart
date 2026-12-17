@@ -10,6 +10,7 @@ import 'providers/theme_providers.dart';
 import 'widgets/about_section.dart';
 import 'widgets/awake_time_section.dart';
 import 'widgets/care_reminders_section.dart';
+import 'widgets/care_surfaces_section.dart';
 import 'widgets/account_section.dart';
 import 'widgets/baby_profile_section.dart';
 import 'widgets/caregiver_profile_section.dart';
@@ -47,6 +48,8 @@ class SettingsScreen extends ConsumerWidget {
           const PartnerSection(),
           const PartnerNotificationsSection(),
           const CareRemindersSection(),
+          const Divider(height: 32),
+          const CareSurfacesSection(),
           const Divider(height: 32),
           const BabyProfileSection(),
           const Divider(height: 32),

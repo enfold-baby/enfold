@@ -25,10 +25,14 @@ class _TestAuthNotifier extends AuthSessionNotifier {
   Future<String?> requestMagicCode(String email) async => '123456';
 }
 
-ProviderContainer createTestContainer({AppDatabase? database}) {
+ProviderContainer createTestContainer({
+  AppDatabase? database,
+  List<Override> overrides = const [],
+}) {
   final db = database ?? createTestDatabase();
   return ProviderContainer(
     overrides: [
+      ...overrides,
       databaseProvider.overrideWithValue(db),
       authSessionProvider.overrideWith(_TestAuthNotifier.new),
       onboardingCompletedProvider.overrideWith((ref) async => true),

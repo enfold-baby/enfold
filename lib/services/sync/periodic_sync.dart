@@ -51,19 +51,24 @@ class PeriodicSyncController with WidgetsBindingObserver {
   void _schedule({bool fireSoon = false}) {
     _timer?.cancel();
     if (fireSoon) {
-      unawaited(_tick());
+      unawaited(_tick(resumed: true));
     }
     _timer = Timer.periodic(interval, (_) => unawaited(_tick()));
   }
 
-  Future<void> _tick() async {
+  Future<void> _tick({bool resumed = false}) async {
     if (_running) return;
-    final session = _ref.read(authSessionProvider).valueOrNull;
-    if (session == null) return;
-
     _running = true;
     try {
-      await _ref.read(syncActionsProvider).syncIfSignedIn();
+      final auth = _ref.read(authSessionProvider.notifier);
+      if (resumed || _ref.read(authSessionProvider).hasError) {
+        await auth.checkSession();
+      }
+      if (!_started || _ref.read(authSessionProvider).valueOrNull == null) {
+        return;
+      }
+      final result = await _ref.read(syncActionsProvider).syncIfSignedIn();
+      if (_started && !resumed && !result.ok) await auth.checkSession();
     } catch (error, stack) {
       // Background sync stays quiet: a flaky network or a widget that went
       // away mid-sync must not surface as an unhandled async error. The next

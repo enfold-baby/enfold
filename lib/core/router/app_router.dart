@@ -27,6 +27,7 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/today/models/log_type.dart';
 import '../../features/today/today_screen.dart';
 import '../../widgets/app_shell.dart';
+import '../../widgets/care_surface_host.dart';
 
 abstract final class AppRoutes {
   static const onboarding = '/onboarding';
@@ -111,7 +112,9 @@ GoRouter createAppRouter(Ref ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return AppShell(navigationShell: navigationShell);
+          return CareSurfaceHost(
+            child: AppShell(navigationShell: navigationShell),
+          );
         },
         branches: [
           StatefulShellBranch(

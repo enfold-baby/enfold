@@ -90,5 +90,6 @@ Found something? Email support@enfold.baby instead of opening an issue. See
 
 ## Status
 
-Version `1.0.2+28`. Live on the [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) and [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app). The app speaks English and Romanian.
+Enfold is available in English and Romanian on the [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) and [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app).
+We submitted [version `1.1.0+29`](./feature/todos/STORE_RELEASE.md) for review on both stores on 17 December 2026.
 Where we left off: [`feature/SESSION.md`](./feature/SESSION.md).

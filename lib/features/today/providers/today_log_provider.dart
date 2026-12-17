@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/display_name.dart';
@@ -8,8 +11,48 @@ import '../../logs/providers/logs_providers.dart' show mapCareEvents;
 import '../models/care_log_details.dart';
 import '../models/care_log_entry.dart';
 import '../models/log_type.dart';
+import '../models/nursing_session.dart';
 import '../models/today_summary.dart';
 import '../../../core/datetime/calendar_day.dart';
+
+final openNursingProvider = StreamProvider<CareLogEntry?>((ref) {
+  final dao = ref.watch(databaseProvider).careLogDao;
+  return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+    (babyId) => dao
+        .watchOpenNursing(babyId)
+        .map(
+          (rows) => mapCareEvents(rows)
+              .where((entry) => entry.details.nursing?.inProgress == true)
+              .firstOrNull,
+        ),
+  );
+});
+
+final lastNursingSideProvider = StreamProvider.autoDispose<NursingSide?>((ref) {
+  final dao = ref.watch(databaseProvider).careLogDao;
+  return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+    (babyId) => dao.watchLastBreastfeed(babyId).map((row) {
+      if (row == null) return null;
+      final details = CareLogDetails.fromJsonString(row.detailsJson);
+      return details.nursing?.side ??
+          switch (details.breastSide) {
+            'left' => NursingSide.left,
+            'right' => NursingSide.right,
+            _ => null,
+          };
+    }),
+  );
+});
+
+final lastCompletedLogProvider = StreamProvider.autoDispose
+    .family<CareLogEntry?, LogType>((ref, type) {
+      final dao = ref.read(databaseProvider).careLogDao;
+      return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+        (babyId) => dao
+            .watchLastCompletedLog(babyId, type.apiType)
+            .map((rows) => mapCareEvents(rows).firstOrNull),
+      );
+    });
 
 final todayLogProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final db = ref.read(databaseProvider);
@@ -44,6 +87,9 @@ List<CareLogEntry> entriesForToday(
   ];
 }
 
+// Includes the quick diaper Undo window and overlapping saves.
+final careWritesProvider = StateProvider<int>((ref) => 0);
+
 final careLogActionsProvider = Provider<CareLogActions>((ref) {
   return CareLogActions(ref);
 });
@@ -52,6 +98,16 @@ class CareLogActions {
   CareLogActions(this._ref);
 
   final Ref _ref;
+
+  Future<T> _saving<T>(Future<T> Function() save) async {
+    final writes = _ref.read(careWritesProvider.notifier);
+    writes.state++;
+    try {
+      return await save();
+    } finally {
+      if (writes.mounted) writes.state--;
+    }
+  }
 
   Future<void> quickLog(LogType type) async {
     await saveLog(
@@ -89,11 +145,12 @@ class CareLogActions {
     required DateTime occurredAt,
     required CareLogDetails details,
     String note = '',
-  }) async {
+    Future<bool> Function()? offerUndo,
+  }) => _saving(() async {
     final db = _ref.read(databaseProvider);
     final babyId = await db.careLogDao.ensureDefaultBaby();
     final author = _authorStamp();
-    await db.careLogDao.insertLog(
+    final id = await db.careLogDao.insertLog(
       babyId: babyId,
       type: type.apiType,
       occurredAt: occurredAt,
@@ -102,13 +159,72 @@ class CareLogActions {
       loggedByUserId: author.userId,
       loggedByDisplayName: author.displayName,
     );
+    if (offerUndo != null) {
+      await db.careLogDao.resolveUndo(id, offerUndo());
+    }
     await _ref.read(syncActionsProvider).syncIfSignedIn();
-  }
+  });
+
+  Future<void> startNursing(NursingSide side, {DateTime? at}) => _saving(() async {
+    final now = at ?? DateTime.now();
+    final db = _ref.read(databaseProvider);
+    final babyId = await db.careLogDao.ensureDefaultBaby();
+    final author = _authorStamp();
+    final session = NursingSession.start(side, now);
+    await db.transaction(() async {
+      if (await db.careLogDao.getOpenNursing(babyId) != null) return;
+      await db.careLogDao.insertLog(
+        babyId: babyId,
+        type: LogType.feed.apiType,
+        occurredAt: now,
+        detailsJson: CareLogDetails.fromNursing(session).toJsonString(),
+        loggedByUserId: author.userId,
+        loggedByDisplayName: author.displayName,
+      );
+    });
+    unawaited(_ref.read(syncActionsProvider).syncIfSignedIn());
+  });
+
+  Future<bool> changeNursing(
+    String id,
+    NursingAction action, {
+    DateTime? at,
+    NursingSession? expected,
+  }) => _saving(() async {
+    final now = at ?? DateTime.now();
+    final db = _ref.read(databaseProvider);
+    final userId = _authorStamp().userId;
+    final changed = await db.transaction(() async {
+      final row = await db.careLogDao.getActiveLog(id);
+      if (row == null || row.type != LogType.feed.apiType) return false;
+      if (row.loggedByUserId != null && row.loggedByUserId != userId) {
+        return false;
+      }
+      final session = CareLogDetails.fromJsonString(row.detailsJson).nursing;
+      if (session == null || !session.inProgress) return false;
+      if (expected != null && !mapEquals(expected.toJson(), session.toJson())) {
+        return false;
+      }
+      final updated = session.apply(action, now);
+      await db.careLogDao.updateLog(
+        logId: id,
+        detailsJson: CareLogDetails.fromNursing(updated).toJsonString(),
+      );
+      // Restoring a discarded timer should restore the captured duration,
+      // never restart the clock with days of unwanted elapsed time.
+      if (action == NursingAction.discard) {
+        await db.careLogDao.softDeleteLog(id);
+      }
+      return true;
+    });
+    if (changed) unawaited(_ref.read(syncActionsProvider).syncIfSignedIn());
+    return changed;
+  });
 
   Future<String> startSleepNow() => startSleepAt(DateTime.now());
 
   /// Open a sleep that started in the past (or just now) and is still going.
-  Future<String> startSleepAt(DateTime start, {String note = ''}) async {
+  Future<String> startSleepAt(DateTime start, {String note = ''}) => _saving(() async {
     final db = _ref.read(databaseProvider);
     final babyId = await db.careLogDao.ensureDefaultBaby();
     final began = start.isAfter(DateTime.now()) ? DateTime.now() : start;
@@ -128,32 +244,39 @@ class CareLogActions {
     );
     await _ref.read(syncActionsProvider).syncIfSignedIn();
     return id;
-  }
+  });
 
-  Future<void> wakeFromSleep(String logId) async {
+  Future<bool> wakeFromSleep(String logId, {DateTime? expectedStart}) => _saving(() async {
     final db = _ref.read(databaseProvider);
-    final row = await db.careLogDao.getLog(logId);
-    if (row == null) return;
-
-    final details = CareLogDetails.fromJsonString(row.detailsJson);
-    final end = DateTime.now();
-    final start = details.sleepStart ?? row.occurredAt;
-    final updated = CareLogDetails(
-      sleepStart: start,
-      sleepEnd: end,
-      sleepInProgress: false,
-      durationMinutes: end.difference(start).inMinutes,
-    );
     final author = _authorStamp();
-    await db.careLogDao.updateLog(
-      logId: logId,
-      occurredAt: end,
-      detailsJson: updated.toJsonString(),
-      loggedByUserId: author.userId,
-      loggedByDisplayName: author.displayName,
-    );
-    await _ref.read(syncActionsProvider).syncIfSignedIn();
-  }
+    final end = DateTime.now();
+    final changed = await db.transaction(() async {
+      final row = await db.careLogDao.getActiveLog(logId);
+      if (row == null || row.type != LogType.sleep.apiType) return false;
+      final details = CareLogDetails.fromJsonString(row.detailsJson);
+      final start = details.sleepStart ?? row.occurredAt;
+      if (details.sleepInProgress != true || start.isAfter(end) ||
+          (expectedStart != null && !start.isAtSameMomentAs(expectedStart))) {
+        return false;
+      }
+      final updated = CareLogDetails(
+        sleepStart: start,
+        sleepEnd: end,
+        sleepInProgress: false,
+        durationMinutes: end.difference(start).inMinutes,
+      );
+      await db.careLogDao.updateLog(
+        logId: logId,
+        occurredAt: end,
+        detailsJson: updated.toJsonString(),
+        loggedByUserId: author.userId,
+        loggedByDisplayName: author.displayName,
+      );
+      return true;
+    });
+    if (changed) unawaited(_ref.read(syncActionsProvider).syncIfSignedIn());
+    return changed;
+  });
 
   Future<void> updateLogEntry({
     required String logId,
@@ -161,7 +284,7 @@ class CareLogActions {
     required DateTime occurredAt,
     required CareLogDetails details,
     String note = '',
-  }) async {
+  }) => _saving(() async {
     final db = _ref.read(databaseProvider);
     final author = _authorStamp();
     await db.careLogDao.updateLog(
@@ -174,7 +297,7 @@ class CareLogActions {
       loggedByDisplayName: author.displayName,
     );
     await _ref.read(syncActionsProvider).syncIfSignedIn();
-  }
+  });
 
   Future<void> softDeleteLog(String logId) async {
     final db = _ref.read(databaseProvider);

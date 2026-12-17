@@ -29,6 +29,7 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
   String? _feedMode;
   String? _breastSide;
   String? _breastDelivery;
+  CareLogDetails? _timedFeed;
   final _durationController = TextEditingController();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
@@ -58,6 +59,10 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
     }
 
     final details = CareLogDetails.fromJsonString(row.detailsJson);
+    if (details.nursing?.inProgress == true) {
+      Navigator.of(context).pop();
+      return;
+    }
     final useImperial = ref.read(useImperialUnitsProvider).valueOrNull ?? false;
     var feedMode = details.feedMode;
     if (feedMode == 'bottle') feedMode = 'formula';
@@ -67,6 +72,7 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
       _feedMode = feedMode;
       _breastSide = details.breastSide;
       _breastDelivery = details.breastDelivery;
+      if (details.nursing != null) _timedFeed = details;
       _occurredAt = row.occurredAt;
       _noteController.text = row.note;
       if (details.feedDurationMinutes != null) {
@@ -111,13 +117,22 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
     final useImperial = ref.read(useImperialUnitsProvider).valueOrNull ?? false;
     final duration = int.tryParse(_durationController.text.trim());
 
-    final details = CareLogDetails(
-      feedMode: _feedMode,
-      breastSide: _feedMode == 'breast' ? _breastSide : null,
-      breastDelivery: _feedMode == 'breast' ? _breastDelivery : null,
-      bottleMl: _parseAmountMl(useImperial),
-      feedDurationMinutes: duration,
-    );
+    final timed = _timedFeed;
+    final keepTiming =
+        timed != null &&
+        _feedMode == timed.feedMode &&
+        _breastSide == timed.breastSide &&
+        _breastDelivery == timed.breastDelivery &&
+        duration == timed.feedDurationMinutes;
+    final details = keepTiming
+        ? timed
+        : CareLogDetails(
+            feedMode: _feedMode,
+            breastSide: _feedMode == 'breast' ? _breastSide : null,
+            breastDelivery: _feedMode == 'breast' ? _breastDelivery : null,
+            bottleMl: _parseAmountMl(useImperial),
+            feedDurationMinutes: duration,
+          );
     final note = _noteController.text.trim();
     final actions = ref.read(careLogActionsProvider);
 
@@ -255,6 +270,18 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
             BloomSurface(
               child: Column(
                 children: [
+                  if (_timedFeed case final timed?) ...[
+                    Text(
+                      timed.summarize(l10n, LogType.feed),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.nursingEditedDuration,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   TextField(
                     key: const Key('feed_duration'),
                     controller: _durationController,

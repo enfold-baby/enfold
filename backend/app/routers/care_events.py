@@ -32,6 +32,22 @@ def _author_display_name(user: User) -> str:
     return local.capitalize() if local else "Partner"
 
 
+def _nursing_in_progress(event: CareEvent) -> bool:
+    timer = event.details.get("nursing")
+    return event.type == "feeding" and isinstance(timer, dict) and timer.get("in_progress") is True
+
+
+async def _notify_logged(db: AsyncSession, event: CareEvent, user: User) -> None:
+    label = _TYPE_LABELS.get(event.type, event.type)
+    await notify_family_partners(
+        db,
+        family_id=event.family_id,
+        actor_user_id=user.id,
+        title=f"{_author_display_name(user)} logged {label.lower()}",
+        body="Open Enfold to see the latest update.",
+    )
+
+
 async def _assert_child_access(db: AsyncSession, child_id: uuid.UUID, family_id: uuid.UUID) -> Child:
     child = (
         await db.execute(select(Child).where(Child.id == child_id, Child.family_id == family_id))
@@ -61,6 +77,7 @@ async def _get_event_for_family(
 async def list_care_events(
     child_id: uuid.UUID,
     since: datetime | None = None,
+    include_live_nursing: bool = False,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[CareEvent]:
@@ -78,7 +95,12 @@ async def list_care_events(
     else:
         query = query.where(CareEvent.occurred_at >= since)
     rows = await db.execute(query)
-    return list(rows.scalars().all())
+    events = rows.scalars().all()
+    # Clients before 1.1 count every feeding as completed. Expose live feeds
+    # only to clients that understand the timer, including its paused state.
+    if not include_live_nursing:
+        return [event for event in events if not _nursing_in_progress(event)]
+    return list(events)
 
 
 @router.post("", response_model=CareEventResponse)
@@ -106,15 +128,8 @@ async def create_care_event(
     await db.commit()
     await db.refresh(event)
 
-    if payload.type in _PARTNER_PUSH_TYPES:
-        label = _TYPE_LABELS.get(payload.type, payload.type)
-        await notify_family_partners(
-            db,
-            family_id=family_id,
-            actor_user_id=user.id,
-            title=f"{author_name} logged {label.lower()}",
-            body="Open Enfold to see the latest update.",
-        )
+    if event.type in _PARTNER_PUSH_TYPES and not _nursing_in_progress(event):
+        await _notify_logged(db, event, user)
 
     return event
 
@@ -128,6 +143,7 @@ async def update_care_event(
 ) -> CareEvent:
     family_id = await require_family_id(user, db)
     event = await _get_event_for_family(db, event_id, family_id)
+    was_nursing = _nursing_in_progress(event)
 
     if payload.type is not None:
         event.type = payload.type
@@ -142,6 +158,8 @@ async def update_care_event(
 
     await db.commit()
     await db.refresh(event)
+    if was_nursing and event.type == "feeding" and not _nursing_in_progress(event):
+        await _notify_logged(db, event, user)
     return event
 
 

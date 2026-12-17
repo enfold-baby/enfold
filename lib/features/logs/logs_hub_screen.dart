@@ -15,6 +15,7 @@ import 'widgets/log_period_bar.dart';
 import 'widgets/log_type_card.dart';
 import 'widgets/paginated_log_list.dart';
 import 'widgets/active_sleep_banner.dart';
+import 'widgets/active_nursing_banner.dart';
 import 'widgets/type_filter_chips.dart';
 import '../../widgets/sync_refresh.dart';
 
@@ -49,6 +50,7 @@ class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
 
     final logsAsync = ref.watch(hubLogsProvider);
     final openSleep = ref.watch(openSleepProvider).valueOrNull;
+    final openFeed = ref.watch(openNursingProvider).valueOrNull;
     final typeFilter = ref.watch(hubLogTypeFilterProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppL10n.of(context);
@@ -115,6 +117,10 @@ class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
                 ),
               ],
             ),
+            if (openFeed != null) ...[
+              const SizedBox(height: 20),
+              ActiveNursingBanner(entry: openFeed),
+            ],
             if (openSleep != null) ...[
               const SizedBox(height: 20),
               ActiveSleepBanner(

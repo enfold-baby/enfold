@@ -1,6 +1,42 @@
-# Store release — Play
+# Enfold store releases
 
-> **Status (2026-09-10):** App created in Play Console (id 4975658902210008908), all App content declarations done except the IARC content rating (Raul starts it), store listing saved with icon, feature graphic and 4 screenshots, release `1.0.0+20` published to internal testing. Reviewer account: `~/Documents/enfold/play-reviewer-account.md`. Next: Raul installs from the internal test link, content rating, then production. See `~/Desktop/LAUNCH-CHECKLIST.md`.
+## 1.1.0 · Build 29 · 17 December 2026
+
+The previous production version on both platforms was 1.0.2 (28). Check the consoles for the latest review decisions before uploading again.
+
+| Store | At submission | Release setting |
+|---|---|---|
+| [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) | Apple validated build 29 with its embedded widget. Waiting for review. | Automatic after approval |
+| [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app) | Automated checks finished. Google confirmed the production bundle, new Romanian listing and refreshed English phone screenshots are in review. | Full rollout after approval, managed publishing off |
+
+- [x] Verify the app and widget distribution profiles share the care App Group. Verify the signed Android bundle uses version code 29.
+- [x] Verify both sets of localized release notes and screenshots. Today comes first on iPhone, iPad and Android phones. The captures use sample data.
+- [x] Deploy the care events API change. Confirm production health and support for `include_live_nursing`. Older versions skip unfinished nursing sessions. Partner notifications wait until Finish.
+- [ ] Confirm approval, public version and localized listings separately in both stores.
+- [ ] On physical iOS and Android devices, check widget installation, timer controls, notification permissions, Romanian labels and a cold start.
+- [ ] Check partner sync with one phone on build 28, then both on build 29. Verify a paused session, a single completed feed and a single partner notification.
+- [ ] Verify the [store update reminder](./APP_VERSION_UPDATE.md#verify-with-store-builds) once a newer version is eligible. Build 29 is the first release that can show it.
+
+### English release notes
+
+See the latest feed, diaper change and sleep on Today. Start sleep with one tap or log a diaper change with Undo.
+
+Time breastfeeding on each side, pause and resume, and see what your partner logged while you were away.
+
+Add home screen widgets and turn on lock screen timers in Settings. You can also check for updates under About.
+
+### Noutăți în română
+
+Pe ecranul Azi vezi ultima masă, ultima schimbare de scutec și ultimul somn. Pornești cronometrul de somn cu o atingere și poți anula o schimbare de scutec notată rapid.
+
+Cronometrezi alăptarea pe fiecare parte, poți lua o pauză și vezi ce a notat partenerul cât ai lipsit.
+
+Adaugă widgeturi pe ecranul principal și activează cronometrele pe ecranul de blocare din Setări. Poți verifica dacă există actualizări în secțiunea Despre.
+
+<details>
+<summary>September 2026 launch history and first upload instructions</summary>
+
+On 10 September the Play listing had an icon, feature graphic and four screenshots. Build 1.0.0+20 went to internal testing.
 
 ## Android Play checklist
 
@@ -36,3 +72,5 @@ Back up `android/upload-keystore.jks` and `android/key.properties`. Losing the u
 ## iOS App Store
 
 Done. 1.0.1 (27) approved and live on 2026-09-2x at https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288 after two rounds: Guideline 2.1 information request (screen recording, answered 2026-09-15) and Guideline 1.4.1 (medical content needs citations; fixed with a Sources section on every learn card, build 27, 2026-09-17). Release flow: `./ios/release.sh --upload`, then swap the build on the version page and Resubmit; details in the iOS memory note and `~/Desktop/LAUNCH-CHECKLIST.md` 9b.
+
+</details>

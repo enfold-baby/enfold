@@ -1,7 +1,16 @@
-# Todo — in-app Android version check + APK update (Artsani-style)
+# Store updates
 
-> **Priority:** P2 · **Status:** API still exists. **In-app APK installer was removed for Play policy** (no `REQUEST_INSTALL_PACKAGES`). `UpdateService` is leftover code, **not wired** from `AppShell` / `EnfoldApp`. After Play, point people at the store. Sideload friends can still install `enfold-1.0.0-N.apk` from Desktop.  
-> **Reference:** AD `update_service.dart` + `MainActivity` installer channel (Enfold no longer uses the channel)
+[Implemented in English and Romanian](../features/STATUS.md#store-updates) on 2026-12-16. The client uses Google Play and the App Store directly. The old beta endpoint is independent.
+
+## Verify with store builds
+
+- [ ] On a Play internal track, use an account that owns the app. Install a release with this feature, then make a higher version code available to that account. Check both the eligible device and a device outside the rollout.
+- [ ] On a physical iPhone, verify the App Store listing opens in the account storefront. Check with an older installed production release containing this feature once a newer compatible version is live. TestFlight skips the automatic card.
+- [ ] Try the seven-day reminder across a restart and check manually from About. Verify that opening the store does not shorten the reminder. Exercise both languages and an offline device.
+
+## Archived Android beta approach
+
+The APK installer was removed. The following notes describe past operations only. The current mobile app never requests an APK or forces installation.
 
 ## Why this existed
 
@@ -21,7 +30,7 @@ The original plan was a calm “new version available” prompt that could **dow
 | **Later** | Dismisses for this process only; re-checks next cold start |
 | **Install** | Dio download → MethodChannel → Kotlin `ACTION_VIEW` + FileProvider |
 
-## Enfold plan
+## Historical beta implementation
 
 ### Backend (`backend/`)
 
@@ -31,33 +40,14 @@ The original plan was a calm “new version available” prompt that could **dow
 - [x] `POST /v1/app-version/upload` via `X-Admin-Token`  
 - [x] State: `backend/app_version.json` · APK: `backend/uploads/enfold.apk`  
 
-### Mobile (`lib/`)
+### Mobile
 
-- [x] `UpdateService` (file still in repo)  
-- [ ] Check once on `AppShell` open — **unwired** after installer removal  
-- [x] Dialog: **Update** / **Later** (hide Later if `force_update`) — leftover, unused  
-- [x] Progress UI while downloading — leftover, unused  
-- [ ] Android MethodChannel + FileProvider install — **removed** from `MainActivity` + manifest  
-- [x] iOS/web: no-op check (returns null)  
+The original service, forced dialog and installer are retired. There is no installer permission in the current app.
 
 ### Landing / ops (minimal v1)
 
 - [x] Script: `scripts/publish_beta_apk.sh`  
 - [x] Document bump `pubspec` +N before each beta APK  
-
-### Later
-
-- [ ] FCM “new version” push  
-- [ ] After Play Store: optional store deep link  
-- [ ] Admin UI on landing (optional)  
-
-## Acceptance
-
-- [x] Local docker: `GET/PUT /v1/app-version` works with admin token  
-- [ ] Manual: bump build_number above app +N → emulator dialog (verify on device) — **blocked** until installer is replaced by a store link  
-- [x] Later dismisses for process; re-checks next cold start  
-- [x] Force update hides Later  
-- [x] Non-Android does not crash  
 
 ## Ops (local)
 

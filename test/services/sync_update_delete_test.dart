@@ -1,13 +1,40 @@
+import 'dart:async';
+
+import 'package:enfold/features/today/models/care_log_details.dart';
+import 'package:enfold/features/today/models/nursing_session.dart';
+import 'package:enfold/features/today/providers/today_log_provider.dart';
 import 'package:enfold/services/api/api_exception.dart';
 import 'package:enfold/services/api/enfold_api_client.dart';
 import 'package:enfold/services/api/family_models.dart';
 import 'package:enfold/services/auth/auth_session.dart';
+import 'package:enfold/services/auth/auth_providers.dart';
 import 'package:enfold/services/database/app_database.dart';
+import 'package:enfold/services/database/database_provider.dart';
+import 'package:enfold/services/sync/sync_providers.dart';
 import 'package:enfold/services/sync/sync_service.dart';
-import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+
+class _SignedIn extends AuthSessionNotifier {
+  @override
+  Future<AuthSession?> build() async => const AuthSession(
+    token: 'token',
+    user: AuthUser(id: 'u1', email: 'a@b.com', displayName: 'Ana'),
+  );
+}
+
+class _CareSync extends SyncService {
+  _CareSync({required super.api, required super.db});
+
+  @override
+  Future<SyncResult> syncAll({
+    required AuthSession session,
+    bool fullHistory = false,
+  }) => syncPending(session: session);
+}
 
 class SyncTrackingApi extends EnfoldApiClient {
   SyncTrackingApi() : super(httpClient: http.Client());
@@ -17,6 +44,8 @@ class SyncTrackingApi extends EnfoldApiClient {
   int createCalls = 0;
   int updateCalls = 0;
   int deleteCalls = 0;
+  Future<void> Function()? beforeCreate;
+  Map<String, dynamic>? lastUpdate;
 
   @override
   Future<List<ChildProfile>> listChildren(String token) async => [
@@ -63,6 +92,7 @@ class SyncTrackingApi extends EnfoldApiClient {
     DateTime? clientUpdatedAt,
   }) async {
     createCalls++;
+    await beforeCreate?.call();
     serverEvents.add(id);
   }
 
@@ -80,6 +110,7 @@ class SyncTrackingApi extends EnfoldApiClient {
       throw ApiException('Care event not found', statusCode: 404);
     }
     updateCalls++;
+    lastUpdate = details;
   }
 
   @override
@@ -147,6 +178,79 @@ void main() {
     }
   }
 
+  for (final undo in [true, false]) {
+    test('sync skips only the quick entry until Undo resolves ($undo)', () async {
+      await seedBabyAndEvent(eventId: 'other', pendingSync: true);
+      final dao = db.careLogDao;
+      final id = await dao.insertLog(
+        babyId: 'local-baby',
+        type: 'diaper',
+        occurredAt: DateTime.now(),
+        detailsJson: '{"wet":true}',
+      );
+      final decision = Completer<bool>();
+      final resolved = dao.resolveUndo(id, decision.future);
+
+      final during = await sync.syncPending(session: session);
+      expect(during.ok, isTrue);
+      expect(api.serverEvents, {'other'});
+      expect((await dao.getActiveLog(id))!.pendingSync, isTrue);
+
+      decision.complete(undo);
+      await resolved;
+      final after = await sync.syncPending(session: session);
+      expect(after.ok, isTrue);
+      expect(api.serverEvents, {'other', if (!undo) id});
+      expect((await dao.getLog(id))!.pendingSync, isFalse);
+    });
+  }
+
+  test('finishing during a slow upload syncs one complete feed', () async {
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        authSessionProvider.overrideWith(_SignedIn.new),
+        syncServiceProvider.overrideWithValue(_CareSync(api: api, db: db)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(authSessionProvider.future);
+    final uploading = Completer<void>();
+    final release = Completer<void>();
+    api.beforeCreate = () {
+      uploading.complete();
+      return release.future;
+    };
+    final actions = container.read(careLogActionsProvider);
+    final now = DateTime.now();
+    await actions.startNursing(
+      NursingSide.left,
+      at: now.subtract(const Duration(minutes: 4)),
+    );
+    await uploading.future;
+    final id = (await container.read(openNursingProvider.future))!.id;
+    await actions.changeNursing(
+      id,
+      NursingAction.switchSide,
+      at: now.subtract(const Duration(minutes: 1)),
+    );
+    await actions.changeNursing(id, NursingAction.finish, at: now);
+    expect(api.createCalls, 1);
+    release.complete();
+    await container.read(syncActionsProvider).syncIfSignedIn();
+    expect(api.serverEvents, {id});
+    expect(api.createCalls, 1);
+    expect(api.updateCalls, 1);
+    expect(api.lastUpdate!['feed_duration_minutes'], 4);
+    final row = (await db.careLogDao.getLog(id))!;
+    expect(row.loggedByUserId, 'u1');
+    expect(row.pendingSync, isFalse);
+    expect(
+      CareLogDetails.fromJsonString(row.detailsJson).nursing!.inProgress,
+      isFalse,
+    );
+  });
+
   test('syncPending patches an edited synced log', () async {
     await seedBabyAndEvent(eventId: 'event-edit', pendingSync: true);
     api.serverEvents.add('event-edit');
@@ -161,6 +265,35 @@ void main() {
     final row = await (db.select(db.careEvents)..limit(1)).getSingle();
     expect(row.pendingSync, isFalse);
   });
+
+  test(
+    'a partner returning after the usual sync window sees a discarded timer disappear',
+    () async {
+      final dao = db.careLogDao;
+      final baby = await dao.ensureDefaultBaby();
+      final start = DateTime.now().subtract(const Duration(days: 4));
+      final timer = NursingSession.start(NursingSide.right, start);
+      await dao.upsertRemoteCareEvents(
+        babyId: baby,
+        events: [
+          RemoteCareEvent(
+            id: 'old-feed',
+            childId: api.childId,
+            type: 'feeding',
+            occurredAt: start,
+            details: {'nursing': timer.toJson()},
+            note: '',
+            createdByUserId: 'other',
+          ),
+        ],
+      );
+      expect(await dao.getOpenNursing(baby), isNotNull);
+      final result = await sync.pullRemote(session: session);
+      expect(result.ok, isTrue);
+      expect(await dao.getOpenNursing(baby), isNull);
+      expect(await dao.watchSoftDeletedLogs(baby).first, isEmpty);
+    },
+  );
 
   test('syncPending deletes a synced log on server', () async {
     await seedBabyAndEvent(

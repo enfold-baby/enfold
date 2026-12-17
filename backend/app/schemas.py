@@ -28,6 +28,10 @@ class MeResponse(BaseModel):
     user: UserResponse
 
 
+class SessionResponse(TokenResponse, MeResponse):
+    pass
+
+
 class UserProfileUpdate(BaseModel):
     display_name: str = Field(default="", max_length=120)
 

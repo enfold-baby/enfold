@@ -1,7 +1,16 @@
 # Todos — what to work on next
 
 > Prioritized pending work. For implemented features see [features/STATUS.md](../features/STATUS.md).  
-> **Focus now:** native check on the Romanian draft, build 1.0.2+28 waiting for Play approval. Keep docs current as we ship.
+> The ordered list tracks current app work. The separate release queue below includes historical launch tasks.
+
+## Enfold improvements, in order
+
+1. [x] Show the most recent feed, diaper and sleep on Today.
+2. [x] Log a diaper quickly with Undo.
+3. [x] Live breastfeeding timer with left/right switching, pause and resume.
+4. [x] Partner handover on Today with new updates, the last 24 hours and notes from shared care entries.
+5. [x] [Lock-screen timers and widgets](../features/STATUS.md#lock-screen-timers-and-widgets) in English and Romanian on iOS and Android.
+6. [x] [Gentle store updates](../features/STATUS.md#store-updates) in English and Romanian. Today offers Update or a seven-day reminder. Settings includes a manual check.
 
 ## Queue
 
@@ -16,8 +25,8 @@
 | ✅ | ~~4-tab shell + docked Add FAB~~ | — | 2026-09 |
 | ✅ | ~~Growth history trend charts~~ | — | 2026-09 |
 | ✅ | ~~Launch posts (PH, X, dev.to)~~ | [LAUNCH_POSTS.md](./LAUNCH_POSTS.md) | PH Wed 2026-09-23; others parked |
-| 🟠 P1 | **Google Play: promote build 28 from main once 22 is live** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Ticket filed 2026-09-22; 1.0.2+28 is bumped and builds clean with the edge-to-edge fix, not uploaded. Then the Play badge |
-| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | UI is fully translated (603 keys). Raul and Oana still read it on a phone; also screenshot for overflow |
+| 🟠 P1 | **Verify the 1.1.0 rollout and physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Check both store reviews, then confirm public versions, widgets and two-phone sync |
+| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | UI is fully translated (678 keys). Raul and Oana still read it on a phone; also screenshot for overflow |
 | 🟠 P2 | **Learn card physician review** | [CONTENT_REVIEW.md](./CONTENT_REVIEW.md) | Pack sent to Oana 2026-09-17 |
 | 🟠 P2 | **Multiple children per family** | [MULTI_CHILD.md](./MULTI_CHILD.md) | Active child switcher |
 | 🟡 P3 | **Real-time partner sync** | — | Websocket or denser pull |
@@ -27,7 +36,7 @@
 | 🟢 P4 | iOS TestFlight + APNs key | [FCM_PARTNER_PUSH.md](./FCM_PARTNER_PUSH.md) | Apple Developer |
 | 🟢 P4 | 2×/day + short med courses | [roadmaps/VERSION.md](../roadmaps/VERSION.md) | After daily vitamin reminder |
 
-Sideload APK installer was **removed** for Play policy (see [APP_VERSION_UPDATE.md](./APP_VERSION_UPDATE.md)). Store updates will replace it.
+The app uses the App Store and Google Play. See [store verification and Android beta history](./APP_VERSION_UPDATE.md).
 
 ## How to pick up any item
 
@@ -39,6 +48,7 @@ Sideload APK installer was **removed** for Play policy (see [APP_VERSION_UPDATE.
 
 ## Recently completed ✅
 
+- Submitted 1.1.0+29 for production review on Apple and Google with English and Romanian release notes, listings and screenshots. Deployed compatibility for older phones during the rollout (2026-12-17).
 - Romanian UI: gen-l10n + ARB, 603 strings in English and Romanian, device-locale default with a Settings override (Drift v16). Learn cards stay English (2026-09-22)
 - Build 1.0.2+28: version bump, the overnight sleep fix, Android 15 edge-to-edge handling. Built locally, nothing uploaded (2026-09-22)
 

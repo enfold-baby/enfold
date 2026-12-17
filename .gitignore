@@ -18,6 +18,9 @@ Thumbs.db
 !.env.example
 !.env.prod.example
 *.pem
+*.p8
+*.pfx
+*.mobileprovision
 *.p12
 *.keystore
 *.jks

@@ -1,0 +1,8 @@
+<resources>
+    <string name="care_widget_name">Enfold · Quick actions</string>
+    <string name="care_widget_description">Log care and follow active timers.</string>
+    <string name="care_feed">Feed</string>
+    <string name="care_diaper">Diaper</string>
+    <string name="care_sleep">Sleep</string>
+    <string name="care_nurse">Nurse</string>
+</resources>

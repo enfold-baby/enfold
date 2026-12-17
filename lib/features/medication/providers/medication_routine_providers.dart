@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../services/care_surfaces/care_surfaces.dart';
 import '../../../services/database/app_database.dart';
 import '../../../services/database/database_provider.dart';
 import '../../../services/reminders/local_notifications.dart';
@@ -35,6 +36,7 @@ final medicationRoutineActionsProvider = Provider<MedicationRoutineActions>(
 
 final medicationRoutineBootstrapProvider = Provider<void>((ref) {
   onNotificationResponse = (response) {
+    ref.read(careLaunchProvider.notifier).state = true;
     unawaited(
       ref.read(medicationRoutineActionsProvider).handleNotification(response),
     );
@@ -64,6 +66,7 @@ Future<void> _consumeLaunchNotification(Ref ref) async {
   final launch = await plugin.getNotificationAppLaunchDetails();
   final response = launch?.notificationResponse;
   if (launch?.didNotificationLaunchApp != true || response == null) return;
+  ref.read(careLaunchProvider.notifier).state = true;
   await ref.read(medicationRoutineActionsProvider).handleNotification(response);
 }
 

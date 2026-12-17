@@ -15,6 +15,12 @@ class AuthUser {
   final String email;
   final String displayName;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'display_name': displayName,
+  };
+
   factory AuthUser.fromJson(Map<String, dynamic> json) {
     return AuthUser(
       id: json['id'] as String,
@@ -72,11 +78,41 @@ class EnfoldApiClient {
     required String email,
     required String code,
   }) async {
+    return (await signInWithMagicCode(email: email, code: code)).token;
+  }
+
+  Future<({String token, AuthUser? user})> signInWithMagicCode({
+    required String email,
+    required String code,
+  }) async {
     final body = await _post('/v1/auth/magic-code/verify', {
       'email': email,
       'code': code,
     });
-    return body['access_token'] as String;
+    final user = body['user'];
+    return (
+      token: body['access_token'] as String,
+      user: user == null
+          ? null
+          : AuthUser.fromJson(user as Map<String, dynamic>),
+    );
+  }
+
+  Future<({String token, AuthUser user})> restoreSession(String token) async {
+    try {
+      final body = await _post('/v1/auth/session', {}, token: token);
+      return (
+        token: body['access_token'] as String,
+        user: AuthUser.fromJson(body['user'] as Map<String, dynamic>),
+      );
+    } on ApiException catch (error) {
+      if (error.statusCode != 404) rethrow;
+      return (token: token, user: await getMe(token));
+    }
+  }
+
+  Future<void> revokeSession(String token) async {
+    await _delete('/v1/auth/session', token: token);
   }
 
   Future<AuthUser> getMe(String token) async {
@@ -135,6 +171,7 @@ class EnfoldApiClient {
     final uri = Uri.parse('$_baseUrl/v1/care-events').replace(
       queryParameters: {
         'child_id': childId,
+        'include_live_nursing': 'true',
         if (since != null) 'since': since.toUtc().toIso8601String(),
       },
     );

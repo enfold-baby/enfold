@@ -14,6 +14,7 @@ import 'features/settings/providers/time_format_providers.dart';
 import 'features/medication/providers/medication_routine_providers.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'services/push/push_providers.dart';
+import 'services/updates/update_controller.dart';
 import 'services/reminders/care_reminder_providers.dart';
 
 class EnfoldApp extends ConsumerWidget {
@@ -21,6 +22,7 @@ class EnfoldApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(onboardedAtLaunchProvider);
     ref.watch(pushBootstrapProvider);
     ref.watch(careReminderBootstrapProvider);
     ref.watch(medicationRoutineBootstrapProvider);

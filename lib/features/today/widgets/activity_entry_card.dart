@@ -147,7 +147,7 @@ class ActivityEntryCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
                 children: [
                   TextButton(
                     key: const Key('open_tummy_logs'),

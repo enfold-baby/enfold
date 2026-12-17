@@ -117,6 +117,8 @@ App talks to **our VPS API**, not Supabase. Local Drift schema mirrors server `c
 36. **Phase 35** — Today sleep total clipped to the calendar day ✅
 37. **Phase 36** — Launch: Product Hunt, X and dev.to (2026-09-21/23) ✅
 38. **Phase 37** — Romanian UI: gen-l10n, 603 ARB keys, Settings > Language, Android 15 edge-to-edge, build 1.0.2+28 (Drift v16) ✅
+39. **Phase 38** — Optional sage update card below Quick actions and manual store checks in About, in English and Romanian ✅
+40. **Phase 39** · Submitted [Enfold 1.1.0+29](./feature/todos/STORE_RELEASE.md) to Apple and Google with English and Romanian listings, screenshots and release notes. Includes quick logging, nursing timers, partner handover and widgets. ✅
 
 **Docs hub:** [`feature/README.md`](./feature/README.md)
 

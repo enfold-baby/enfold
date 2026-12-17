@@ -1,0 +1,8 @@
+<resources>
+    <string name="care_widget_name">Enfold · Acțiuni rapide</string>
+    <string name="care_widget_description">Notează îngrijirea și urmărește cronometrele active.</string>
+    <string name="care_feed">Masă</string>
+    <string name="care_diaper">Scutec</string>
+    <string name="care_sleep">Somn</string>
+    <string name="care_nurse">Alăptare</string>
+</resources>

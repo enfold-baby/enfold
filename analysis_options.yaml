@@ -13,6 +13,8 @@ analyzer:
   exclude:
     - build/**
     - "**/*.g.dart"
+    - android/**
+    - ios/**
 
 
 linter:

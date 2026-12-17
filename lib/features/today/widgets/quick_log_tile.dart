@@ -13,6 +13,8 @@ class QuickLogTile extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.supportingText,
+    this.detailText,
+    this.trailing,
   });
 
   final LogType type;
@@ -20,6 +22,8 @@ class QuickLogTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final String? supportingText;
+  final String? detailText;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +33,19 @@ class QuickLogTile extends StatelessWidget {
     final supporting = supportingText ?? l10n.quickLogSupporting;
     final brightness = theme.brightness;
     final isDark = brightness == Brightness.dark;
+    final captionStyle = theme.textTheme.labelMedium?.copyWith(
+      color: AppColors.mutedText(brightness),
+      fontWeight: FontWeight.w700,
+    );
 
     return BloomSurface(
       onTap: onTap,
       onLongPress: onLongPress,
-      semanticLabel: '$label. $supporting',
-      padding: const EdgeInsets.all(16),
+      semanticLabel: [label, supporting, ?detailText].join('. '),
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.sizeOf(context).width < 360 ? 12 : 16,
+        vertical: 16,
+      ),
       radius: 22,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 112),
@@ -59,25 +70,35 @@ class QuickLogTile extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Icon(
-                  Icons.arrow_outward_rounded,
-                  size: 18,
-                  color: AppColors.mutedText(brightness),
-                ),
+                trailing ??
+                    Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 18,
+                      color: AppColors.mutedText(brightness),
+                    ),
               ],
             ),
-            const Spacer(),
+            const SizedBox(height: 8),
             Text(label, style: theme.textTheme.titleMedium),
             const SizedBox(height: 2),
-            Text(
-              supporting,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: AppColors.mutedText(brightness),
-                fontWeight: FontWeight.w700,
+            if (supportingText == null)
+              Text(
+                supporting,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.mutedText(brightness),
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            else ...[
+              Text(
+                supporting,
+                style: captionStyle?.copyWith(fontWeight: FontWeight.w800),
               ),
-            ),
+              if (detailText case final detail?)
+                Text(detail, style: captionStyle),
+            ],
           ],
         ),
       ),

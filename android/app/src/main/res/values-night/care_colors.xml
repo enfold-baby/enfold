@@ -1,0 +1,6 @@
+<resources>
+    <color name="care_background">#141A17</color>
+    <color name="care_tile">#28322E</color>
+    <color name="care_ink">#FAF7F2</color>
+    <color name="care_accent">#9ECBB5</color>
+</resources>

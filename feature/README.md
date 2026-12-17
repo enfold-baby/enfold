@@ -1,7 +1,7 @@
 # Enfold — feature docs hub
 
-> **Last updated:** 2026-09-22 · **App version:** `1.0.2+28` · **Drift schema:** v16 · **Tests:** 223  
-> **Prod:** App Store live · Play pending · landing + API live · code public at github.com/enfold-baby/enfold
+> **2026-12-17** · Enfold `1.1.0+29` · Drift v16 · 284 Flutter tests passed, one skipped · 25 backend tests passed
+> Both stores received the [1.1.0 submission](./todos/STORE_RELEASE.md) with all six [app improvements](./todos/README.md#enfold-improvements-in-order). See [remaining device checks](./SESSION.md).
 
 Central index for what's built, what's next, and how to resume work.
 
@@ -31,19 +31,20 @@ Central index for what's built, what's next, and how to resume work.
 | App shell | ✅ 4 tabs (Today / Logs / Learn / Settings) + docked Add FAB |
 | Time format | ✅ Settings: 12-hour (AM/PM) or 24-hour |
 | Core logging (feed / diaper / sleep) | ✅ Still-sleeping + backdated start + date bounds |
+| Lock screen timers and home screen widgets | ✅ [iOS and Android](./features/STATUS.md#lock-screen-timers-and-widgets), English and Romanian |
 | Extended logs (meds / pump / tummy) | ✅ Daily vitamin reminder (one time of day) |
 | Growth + milestones | ✅ History trend charts (not WHO percentiles) |
 | Pregnancy | ✅ Full-screen route (not a tab) |
 | Learn + triage (25 cards) | ✅ Physician review pending |
 | Partner sharing + sync (create/edit/delete) | ✅ Leave family + caregiver profile |
-| Last logged by + gentle nudge | ✅ |
+| Partner handover, caregiver attribution and gentle nudges | ✅ |
 | FCM activity push | ✅ Wired (Android client + VPS sender). iOS needs APNs key |
 | Magic-code email | ✅ SES live from `noreply@enfold.baby`; Graph fallback |
-| Landing + legal + launch-notify form | ✅ Google Play soon, iOS shortly after |
+| Landing + legal | ✅ Both store links are available |
 | Help / support / credits | ✅ https://enfold.baby/support/ — Stripe links pending |
-| Play upload path | ✅ Upload keystore + AAB. Screenshots / listing still needed |
-| Romanian i18n | 🔲 Plan locked, not started |
-| Store listing live | 🔲 Play next · iOS TestFlight later |
+| Play upload path | ✅ Signed production bundle and localized screenshots submitted |
+| Romanian i18n | ✅ English and Romanian interface and store copy. Learn articles remain in English |
+| Stores | 1.0.2 was live on both platforms when 1.1.0 went to review |
 
 ## Continue work
 

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import '../../../core/datetime/clock_format.dart';
 import '../../../core/units/volume_units.dart';
 import 'log_type.dart';
+import 'nursing_session.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 class CareLogDetails {
@@ -11,6 +13,7 @@ class CareLogDetails {
     this.breastDelivery,
     this.bottleMl,
     this.feedDurationMinutes,
+    this.nursing,
     this.wet,
     this.dirty,
     this.stoolConsistency,
@@ -31,6 +34,7 @@ class CareLogDetails {
   final String? breastDelivery;
   final int? bottleMl;
   final int? feedDurationMinutes;
+  final NursingSession? nursing;
   final bool? wet;
   final bool? dirty;
   final String? stoolConsistency;
@@ -48,6 +52,14 @@ class CareLogDetails {
   static const empty = CareLogDetails();
   static const tummyTimeActivity = 'tummy_time';
 
+  factory CareLogDetails.fromNursing(NursingSession session) => CareLogDetails(
+    feedMode: 'breast',
+    breastDelivery: 'direct',
+    breastSide: session.breastSide,
+    feedDurationMinutes: session.inProgress ? null : session.total.inMinutes,
+    nursing: session,
+  );
+
   factory CareLogDetails.fromJsonString(String json) {
     if (json.isEmpty || json == '{}') return CareLogDetails.empty;
     final map = jsonDecode(json) as Map<String, dynamic>;
@@ -57,6 +69,7 @@ class CareLogDetails {
       breastDelivery: map['breast_delivery'] as String?,
       bottleMl: map['bottle_ml'] as int?,
       feedDurationMinutes: map['feed_duration_minutes'] as int?,
+      nursing: NursingSession.fromJson(map['nursing']),
       wet: map['wet'] as bool?,
       dirty: map['dirty'] as bool?,
       stoolConsistency: map['stool_consistency'] as String?,
@@ -85,6 +98,7 @@ class CareLogDetails {
     if (feedDurationMinutes != null) {
       map['feed_duration_minutes'] = feedDurationMinutes;
     }
+    if (nursing != null) map['nursing'] = nursing!.toJson();
     if (wet != null) map['wet'] = wet;
     if (dirty != null) map['dirty'] = dirty;
     if (stoolConsistency != null) map['stool_consistency'] = stoolConsistency;
@@ -107,6 +121,7 @@ class CareLogDetails {
       breastDelivery != null ||
       bottleMl != null ||
       feedDurationMinutes != null ||
+      nursing != null ||
       wet != null ||
       dirty != null ||
       stoolConsistency != null ||
@@ -132,6 +147,19 @@ class CareLogDetails {
   }) {
     switch (type) {
       case LogType.feed:
+        final session = nursing;
+        if (session != null) {
+          if (session.inProgress) return l10n.nursingTimerTitle;
+          return [
+            l10n.nursingTitle,
+            if (breastSide == 'both')
+              ClockFormat.timedDuration(l10n, session.total),
+            if (breastSide != 'right')
+              '${l10n.feedSideLeft} ${ClockFormat.timedDuration(l10n, session.left)}',
+            if (breastSide != 'left')
+              '${l10n.feedSideRight} ${ClockFormat.timedDuration(l10n, session.right)}',
+          ].join(' · ');
+        }
         final parts = <String>[];
         if (feedMode == 'breast') {
           parts.add(l10n.summaryBreast);

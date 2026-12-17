@@ -19,7 +19,10 @@ void main() {
       }),
     );
 
-    final token = await client.verifyMagicCode(email: 'a@b.com', code: '123456');
+    final token = await client.verifyMagicCode(
+      email: 'a@b.com',
+      code: '123456',
+    );
     expect(token, 'jwt-123');
   });
 
@@ -39,6 +42,24 @@ void main() {
       throwsA(isA<ApiException>()),
     );
   });
+
+  test(
+    'care sync requests running and paused feeds with its normal window',
+    () async {
+      final since = DateTime.utc(2026, 12, 12);
+      final client = EnfoldApiClient(
+        httpClient: MockClient((request) async {
+          expect(request.url.queryParameters, {
+            'child_id': 'baby',
+            'include_live_nursing': 'true',
+            'since': since.toIso8601String(),
+          });
+          return http.Response('[]', 200);
+        }),
+      );
+      await client.listCareEvents(token: 'jwt', childId: 'baby', since: since);
+    },
+  );
 
   test('plain-text 500 becomes ApiException, not FormatException', () async {
     final client = EnfoldApiClient(
@@ -84,10 +105,7 @@ void main() {
     );
     await client.unregisterDevice(token: 'jwt', fcmToken: 'token-1');
 
-    expect(paths, [
-      'POST /v1/devices',
-      'POST /v1/devices/unregister',
-    ]);
+    expect(paths, ['POST /v1/devices', 'POST /v1/devices/unregister']);
   });
 
   test('deleteAccount hits DELETE /v1/auth/me', () async {

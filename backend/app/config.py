@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,7 @@ class Settings(BaseSettings):
 
     jwt_secret: str = "dev-insecure-change-me"
     jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = 60 * 24 * 7
+    session_idle_days: PositiveInt = 7
 
     magic_code_expire_minutes: int = 10
     # A code is discarded after this many wrong guesses (6 digits, 10 minutes:

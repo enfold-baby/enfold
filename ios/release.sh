@@ -26,13 +26,24 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-KEY_ID=2HQ47C3P9P
-ISSUER_ID=57422db1-38af-473f-ba55-47f3058555be
+# App Store Connect identifiers are local to the release operator.
+# Set these in the environment or put KEY_ID=... and ISSUER_ID=... in
+# ios/.env.signing. Read only these fields, never execute a dotenv file.
+if [[ -f ios/.env.signing ]]; then
+  while IFS='=' read -r name value || [[ -n "$name" ]]; do
+    case "$name" in
+      KEY_ID) KEY_ID=${KEY_ID:-${(Q)value}} ;;
+      ISSUER_ID) ISSUER_ID=${ISSUER_ID:-${(Q)value}} ;;
+    esac
+  done < ios/.env.signing
+fi
+: "${KEY_ID:?Set KEY_ID in the environment or ios/.env.signing}"
+: "${ISSUER_ID:?Set ISSUER_ID in the environment or ios/.env.signing}"
 KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
 OUT=${TMPDIR:-/tmp}/enfold-ios-release
 UPLOAD=${1:-}
 
-[ -f "$KEY_PATH" ] || { echo "missing $KEY_PATH"; exit 1; }
+[ -f "$KEY_PATH" ] || { echo "Missing App Store Connect private key"; exit 1; }
 rm -rf "$OUT"; mkdir -p "$OUT"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
@@ -49,6 +60,9 @@ APP_IN_ARCHIVE="$OUT/Runner.xcarchive/Products/Applications/Runner.app"
 for f in "$APP_IN_ARCHIVE"/Frameworks/*.framework "$APP_IN_ARCHIVE"/Frameworks/*.dylib(N); do
   codesign --force --sign - "$f"
 done
+# The nested widget and its containing app both need the shared App Group.
+codesign --force --sign - --entitlements ios/CareWidgets/CareWidgets.entitlements \
+  "$APP_IN_ARCHIVE/PlugIns/CareWidgets.appex"
 codesign --force --sign - --entitlements ios/Runner/Runner.entitlements "$APP_IN_ARCHIVE"
 
 cat > "$OUT/exportOptions.plist" <<'PLIST'

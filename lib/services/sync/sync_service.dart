@@ -247,15 +247,7 @@ class SyncService {
         deleted++;
       }
 
-      final pendingUpserts = await (_db.select(_db.careEvents)
-            ..where(
-              (e) =>
-                  e.babyId.equals(baby.id) &
-                  e.pendingSync.equals(true) &
-                  e.deletedAt.isNull(),
-            )
-            ..orderBy([(e) => OrderingTerm.asc(e.occurredAt)]))
-          .get();
+      final pendingUpserts = await _db.careLogDao.pendingUpserts(baby.id);
 
       for (final event in pendingUpserts) {
         final details = _decodeDetails(event.detailsJson);
@@ -317,7 +309,15 @@ class SyncService {
           }
         }
 
-        await (_db.update(_db.careEvents)..where((e) => e.id.equals(event.id)))
+        // A timer may have changed locally during the network request.
+        // Acknowledge only the snapshot we actually uploaded.
+        await (_db.update(_db.careEvents)..where(
+              (e) =>
+                  e.id.equals(event.id) &
+                  e.deletedAt.isNull() &
+                  e.detailsJson.equals(event.detailsJson) &
+                  e.clientUpdatedAt.equals(event.clientUpdatedAt),
+            ))
             .write(const CareEventsCompanion(pendingSync: Value(false)));
         pushed++;
       }
@@ -363,6 +363,12 @@ class SyncService {
           const Duration(days: pullLookbackDays),
         );
         since = DateTime(lookback.year, lookback.month, lookback.day);
+        // A partner may reopen the app days after seeing a live feed.
+        // Include that row so a later finish or discard clears the timer.
+        final open = await _db.careLogDao.getOpenNursing(baby.id);
+        if (open != null && open.occurredAt.isBefore(since)) {
+          since = open.occurredAt;
+        }
       }
 
       final byId = <String, RemoteCareEvent>{};

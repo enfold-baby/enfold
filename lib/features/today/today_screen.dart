@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,13 +11,18 @@ import '../../services/auth/auth_providers.dart';
 import '../../services/database/database_provider.dart';
 import '../../services/sync/sync_providers.dart';
 import '../../services/sync/sync_service.dart';
+import '../../services/updates/update_controller.dart';
 import '../../widgets/bloom_brand_mark.dart';
 import '../../widgets/sync_refresh.dart';
 import '../../widgets/bloom_illustrations.dart';
 import '../../widgets/bloom_section_header.dart';
 import '../../widgets/bloom_surface.dart';
+import '../../widgets/care_surface_host.dart';
+import '../../widgets/store_update_notice.dart';
 import '../logs/providers/logs_providers.dart';
+import '../logs/widgets/active_nursing_banner.dart';
 import '../logs/widgets/active_sleep_banner.dart';
+import '../logs/widgets/nursing_timer_button.dart';
 import '../growth/providers/growth_providers.dart';
 import '../pregnancy/pregnancy_week_calculator.dart';
 import '../pregnancy/providers/pregnancy_providers.dart';
@@ -24,20 +31,24 @@ import '../logs/widgets/log_entry_tile.dart';
 import '../medication/providers/medication_providers.dart';
 import '../medication/providers/medication_routine_providers.dart';
 import '../medication/widgets/medication_entry_card.dart';
+import '../partner/providers/handover_providers.dart';
 import '../partner/providers/partner_providers.dart';
 import '../partner/widgets/gentle_nudge_banner.dart';
+import '../partner/widgets/partner_handover.dart';
 import '../pumping/providers/pumping_providers.dart';
 import '../settings/providers/time_format_providers.dart';
 import '../settings/providers/units_providers.dart';
 import '../settings/widgets/export_section.dart';
 import '../tummy_time/providers/tummy_time_providers.dart';
 import 'models/care_log_entry.dart';
+import 'models/last_log_summary.dart';
 import 'models/log_type.dart';
 import 'models/today_summary.dart';
 import 'providers/today_log_provider.dart';
 import 'widgets/activity_entry_card.dart';
 import 'widgets/awake_time_banner.dart';
 import 'widgets/growth_entry_card.dart';
+import 'widgets/quick_diaper_button.dart';
 import 'widgets/quick_log_tile.dart';
 import 'widgets/today_summary_cards.dart';
 
@@ -56,8 +67,27 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> {
-  var _autoSynced = false;
+  String? _autoSyncedUser;
   LogType? _dismissedNudgeType;
+
+  late final Timer _ticker;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) => _refreshTimes());
+    _lifecycle = AppLifecycleListener(onResume: _refreshTimes);
+  }
+
+  void _refreshTimes() => setState(() {});
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   void _openLogList(BuildContext context, LogType type) {
     context.go(AppRoutes.logList(type));
@@ -74,13 +104,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final isSignedIn = session != null;
     final lastSync = ref.watch(lastSyncResultProvider);
 
-    if (isSignedIn && !_autoSynced) {
-      _autoSynced = true;
+    if (session != null && _autoSyncedUser != session.user.id) {
+      _autoSyncedUser = session.user.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _autoSyncedUser != session.user.id) return;
         ref.read(syncActionsProvider).syncIfSignedIn();
       });
     }
-    if (!isSignedIn) _autoSynced = false;
+    if (!isSignedIn) _autoSyncedUser = null;
 
     final useImperial =
         ref.watch(useImperialUnitsProvider).valueOrNull ?? false;
@@ -101,13 +132,38 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final pumpingLogs =
         ref.watch(todayPumpingLogsProvider).valueOrNull ?? const [];
     final partnerNudge = ref.watch(partnerNudgeProvider).valueOrNull;
+    final nursing = ref.watch(openNursingProvider);
+    final openFeed = nursing.valueOrNull;
     final showPartnerNudge =
-        partnerNudge != null && partnerNudge.type != _dismissedNudgeType;
+        partnerNudge != null &&
+        partnerNudge.type != _dismissedNudgeType &&
+        !(openFeed != null && partnerNudge.type == LogType.feed);
     final showAttribution = isSignedIn;
     final now = DateTime.now();
+    final handoverData = isSignedIn ? ref.watch(handoverProvider) : null;
+    final handover = handoverData?.at(now);
+    final hasUpdates = handover != null && handover.unread.isNotEmpty;
     final expecting = ref.watch(isExpectingProvider);
     final pregnancy = ref.watch(pregnancyProfileProvider).valueOrNull;
-    final openSleep = ref.watch(openSleepProvider).valueOrNull;
+    final sleepState = ref.watch(openSleepProvider);
+    final openSleep = sleepState.valueOrNull;
+    final canCheckUpdates =
+        sleepState.asData != null &&
+        openSleep == null &&
+        nursing.asData != null &&
+        openFeed == null &&
+        ref.watch(careWritesProvider) == 0 &&
+        ref.watch(onboardedAtLaunchProvider).valueOrNull == true &&
+        CareSurfaceStatus.idleOf(context) &&
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true;
+    if (canCheckUpdates) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(ref.read(updateNoticeProvider.notifier).checkIfDue());
+      });
+    }
+    final showUpdate = canCheckUpdates && ref.watch(updateNoticeProvider);
     final l10n = AppL10n.of(context);
 
     return Scaffold(
@@ -121,6 +177,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ],
         ),
         actions: [
+          if (handoverData != null)
+            IconButton(
+              key: const Key('partner_handover_button'),
+              tooltip: hasUpdates
+                  ? '${l10n.handoverTitle} · ${l10n.todaySyncPartnerLogs(handover.unread.length)}'
+                  : l10n.handoverTitle,
+              icon: Badge(
+                isLabelVisible: hasUpdates,
+                backgroundColor: AppColors.bloomDeep,
+                child: const Icon(Icons.people_outline_rounded),
+              ),
+              onPressed: () => showPartnerHandover(context, handoverData.access),
+            ),
           IconButton.filledTonal(
             key: const Key('export_pdf_app_bar'),
             tooltip: l10n.todaySharePdfTooltip,
@@ -137,10 +206,24 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              _TodayHero(
-                greeting: TodayScreen.greetingForHour(l10n, now.hour),
-                syncCopy: isSignedIn ? _partnerSyncCopy(l10n, lastSync) : null,
-              ),
+              if (hasUpdates)
+                PartnerHandoverCard(
+                  handover: handover,
+                  access: handoverData!.access,
+                )
+              else
+                _TodayHero(
+                  greeting: TodayScreen.greetingForHour(l10n, now.hour),
+                  syncCopy: !isSignedIn
+                      ? null
+                      : handoverData?.access.cached == true
+                          ? l10n.todaySyncNeedsAttention
+                          : _partnerSyncCopy(l10n, lastSync),
+                ),
+              if (openFeed != null) ...[
+                const SizedBox(height: 16),
+                ActiveNursingBanner(entry: openFeed),
+              ],
               if (openSleep != null) ...[
                 const SizedBox(height: 16),
                 ActiveSleepBanner(
@@ -160,15 +243,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     AppRoutes.logEdit(LogType.sleep, openSleep.id),
                   ),
                 ),
-              ],
-              if (openSleep == null) const AwakeTimeBanner(),
+              ] else if (sleepState.asData != null)
+                AwakeTimeBanner(now: now),
               const SizedBox(height: 26),
               BloomSectionHeader(
                 title: l10n.todayQuickActionsTitle,
                 subtitle: l10n.todayQuickActionsSubtitle,
               ),
               const SizedBox(height: 12),
-              _quickActionGrid(),
+              _quickActionGrid(
+                now,
+                useImperial: useImperial,
+                canStartTimer: nursing.hasValue && openFeed == null,
+              ),
+              if (showUpdate) const StoreUpdateNotice(),
               if (expecting && pregnancy?.dueDate != null) ...[
                 const SizedBox(height: 18),
                 _PregnancyShortcutCard(
@@ -269,69 +357,56 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
-  Widget _quickActionGrid() {
+  Widget _quickActionGrid(
+    DateTime now, {
+    required bool useImperial,
+    required bool canStartTimer,
+  }) {
+    Widget tile(LogType type) {
+      final last = type == LogType.medication
+          ? null
+          : ref.watch(lastCompletedLogProvider(type)).valueOrNull;
+      final summary = last == null
+          ? null
+          : LastLogSummary.fromEntry(
+              last,
+              AppL10n.of(context),
+              now: now,
+              useImperial: useImperial,
+            );
+      return Expanded(
+        child: QuickLogTile(
+          key: type == LogType.medication
+              ? const Key('log_medication_quick')
+              : Key('log_${type.formSegment}'),
+          type: type,
+          color: type.color,
+          supportingText: summary?.when,
+          detailText: summary?.detail,
+          trailing: switch (type) {
+            LogType.feed when canStartTimer => const NursingTimerButton(),
+            LogType.diaper => const QuickDiaperButton(),
+            _ => null,
+          },
+          onTap: () => _openLogList(context, type),
+          onLongPress: () => _openLogForm(context, type),
+        ),
+      );
+    }
+
+    Widget tileRow(LogType first, LogType second) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [tile(first), const SizedBox(width: 12), tile(second)],
+      ),
+    );
+
     return Column(
       key: const Key('today_quick_actions_heading'),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 148,
-                child: QuickLogTile(
-                  key: const Key('log_feed'),
-                  type: LogType.feed,
-                  color: AppColors.sage,
-                  onTap: () => _openLogList(context, LogType.feed),
-                  onLongPress: () => _openLogForm(context, LogType.feed),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: 148,
-                child: QuickLogTile(
-                  key: const Key('log_diaper'),
-                  type: LogType.diaper,
-                  color: AppColors.bloom,
-                  onTap: () => _openLogList(context, LogType.diaper),
-                  onLongPress: () => _openLogForm(context, LogType.diaper),
-                ),
-              ),
-            ),
-          ],
-        ),
+        tileRow(LogType.feed, LogType.diaper),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: 148,
-                child: QuickLogTile(
-                  key: const Key('log_sleep'),
-                  type: LogType.sleep,
-                  color: AppColors.sleepBlue,
-                  onTap: () => _openLogList(context, LogType.sleep),
-                  onLongPress: () => _openLogForm(context, LogType.sleep),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: 148,
-                child: QuickLogTile(
-                  key: const Key('log_medication_quick'),
-                  type: LogType.medication,
-                  color: AppColors.medicationAmber,
-                  onTap: () => _openLogList(context, LogType.medication),
-                  onLongPress: () => _openLogForm(context, LogType.medication),
-                ),
-              ),
-            ),
-          ],
-        ),
+        tileRow(LogType.sleep, LogType.medication),
       ],
     );
   }
@@ -423,7 +498,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   String _partnerSyncCopy(AppL10n l10n, SyncResult? lastSync) {
     if (lastSync == null) return l10n.todaySyncing;
     if (!lastSync.ok) return l10n.todaySyncNeedsAttention;
-    if (lastSync.pulled > 0) return l10n.todaySyncPartnerLogs(lastSync.pulled);
+    // The sync count includes growth records and our own entries. Only the
+    // handover knows which partner entries are actually new to this user.
     return l10n.todaySyncUpToDate;
   }
 }

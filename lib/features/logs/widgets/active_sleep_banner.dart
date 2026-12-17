@@ -89,9 +89,5 @@ class ActiveSleepBanner extends ConsumerWidget {
 String formatSleepElapsed(AppL10n l10n, DateTime start, DateTime now) {
   final minutes = now.difference(start).inMinutes;
   if (minutes < 1) return l10n.elapsedJustNow;
-  if (minutes < 60) return l10n.elapsedMinutes(minutes);
-  final hours = minutes ~/ 60;
-  final remainder = minutes % 60;
-  if (remainder == 0) return l10n.elapsedHours(hours);
-  return l10n.elapsedHoursMinutes(hours, remainder);
+  return ClockFormat.shortDuration(l10n, minutes);
 }

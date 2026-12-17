@@ -1,0 +1,63 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/care_root" android:background="@drawable/care_background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="10dp">
+    <TextView android:id="@+id/care_idle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="5dp" android:text="@string/care_widget_name"
+        android:textSize="15sp" android:textStyle="bold"
+        android:textColor="@color/care_ink" android:maxLines="1" />
+    <LinearLayout android:id="@+id/care_first" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="5dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/care_first_title"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textSize="13sp" android:textColor="@color/care_ink" android:maxLines="1"
+            android:ellipsize="end" android:textStyle="bold" />
+        <Chronometer android:id="@+id/care_first_clock"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textStyle="bold" android:textColor="@color/care_accent" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/care_second" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="5dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/care_second_title"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textSize="13sp" android:textColor="@color/care_ink" android:maxLines="1"
+            android:ellipsize="end" android:textStyle="bold" />
+        <Chronometer android:id="@+id/care_second_clock"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textStyle="bold" android:textColor="@color/care_accent" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="6dp" android:gravity="center">
+        <TextView android:id="@+id/care_feed" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginHorizontal="2dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:drawableTop="@drawable/care_feed" android:drawablePadding="3dp"
+            android:text="@string/care_feed" android:textSize="12sp" android:maxLines="1"
+            android:textColor="@color/care_ink" android:textStyle="bold" android:background="@drawable/care_tile" />
+        <TextView android:id="@+id/care_diaper" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginHorizontal="2dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:drawableTop="@drawable/care_diaper" android:drawablePadding="3dp"
+            android:text="@string/care_diaper" android:textSize="12sp" android:maxLines="1"
+            android:textColor="@color/care_ink" android:textStyle="bold" android:background="@drawable/care_tile" />
+        <TextView android:id="@+id/care_sleep" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginHorizontal="2dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:drawableTop="@drawable/care_sleep" android:drawablePadding="3dp"
+            android:text="@string/care_sleep" android:textSize="12sp" android:maxLines="1"
+            android:textColor="@color/care_ink" android:textStyle="bold" android:background="@drawable/care_tile" />
+        <TextView android:id="@+id/care_nurse" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginHorizontal="2dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:drawableTop="@drawable/care_nurse" android:drawablePadding="3dp"
+            android:text="@string/care_nurse" android:textSize="12sp" android:maxLines="1"
+            android:textColor="@color/care_ink" android:textStyle="bold" android:background="@drawable/care_tile" />
+    </LinearLayout>
+</LinearLayout>

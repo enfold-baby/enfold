@@ -1,5 +1,40 @@
 # Last session
 
+## 2026-12-17 · Enfold 1.1.0 submitted to both stores
+
+`1.1.0+29` · Drift v16 · 284 Flutter tests passed, one skipped · 25 backend tests passed.
+
+- Submitted the signed iOS app and widget and the Android production bundle. Apple is waiting for review. Google finished the automated checks and confirmed the changes are in review. Both stores are set to release after approval. See [release notes and verification](./todos/STORE_RELEASE.md).
+- Verified English and Romanian release notes, listings and screenshots. The captures use sample data. Registered the iOS widget, linked the shared App Group and verified both distribution profiles in the signed archive.
+- Deployed the care events API change. Build 29 requests live nursing records. Older clients receive completed feeds only. Partner notifications wait until Finish. Verified production health and the new query parameter.
+
+Next, confirm both reviews and the public versions. Check widgets, notifications and sync on two physical phones, including a partner on build 28. See [store update tests](./todos/APP_VERSION_UPDATE.md#verify-with-store-builds) for the next eligible release.
+
+<details>
+<summary>December 16 feature work before submission</summary>
+
+## 2026-12-16 · Care logging, partner handover, widgets and store updates in English and Romanian
+
+Enfold `1.0.2+28` · Drift v16 · 283 Flutter tests passed, one skipped · 24 backend tests passed. No release or deployment.
+
+- Today shows the latest feed, diaper and sleep, plus one-tap sleep and quick diapers with Undo.
+- The timer on Feed starts on either side, tracks separate durations, supports pausing and switching, and survives app restarts. Finish saves one feed at its start time. Editing the time or note retains the measured breakdown. Changing duration, mode or side replaces it with the manual entry.
+- Partners see the timer after sync. The updated API defers the existing feed notification until Finish. Include the server change when releasing the timer.
+- Linked caregivers see “While you were away” / “Cât ai lipsit” on Today. Tap it for new updates or the last 24 hours, including active timers and notes attached to care entries. The people icon reopens the summary after marking it read.
+- Read state stays on each device, scoped by account, baby and family. Edits and late arrivals within 24 hours appear as new. The handover uses existing sync and needs no API or database change.
+- Added home screen widgets and opt-in sleep and nursing timers. iOS uses WidgetKit, Live Activities and Dynamic Island. Android uses a launcher widget and quiet ongoing notifications. Controls open Enfold and check the active record before saving.
+- Verified a nursing shortcut and Dynamic Island Pause on the iPhone simulator. Check the home screen widgets, Android notifications and signed iOS build before release. The Android emulator could not install its test helper. See [native setup](./features/STATUS.md#lock-screen-timers-and-widgets).
+- Checked EN and RO in light and dark Flutter widget renders, including 320 logical pixels and enlarged text. Two-device sync and real push delivery still need device verification.
+- Completed [item 6](./features/STATUS.md#store-updates). Today checks eligible store releases daily and offers a seven-day reminder. Settings → About works during a reminder. The store handles installation.
+- Verified store eligibility and timing with simulated responses, plus EN and RO card layouts. The Android release bundle and iOS simulator app built locally. The version is unchanged and nothing was uploaded.
+
+All six [ordered improvements](./todos/README.md#enfold-improvements-in-order) are implemented. Next, verify [store behavior on real releases](./todos/APP_VERSION_UPDATE.md#verify-with-store-builds) and finish the widget and two-device checks above.
+
+</details>
+
+<details>
+<summary>Previous session and launch notes from September</summary>
+
 **Date:** 2026-09-22 (app dev session, after the launch sessions on 21 and 22)  
 **Version:** `1.0.2+28` · Drift schema **v16** · 223 tests passing  
 **API:** `https://api.enfold.baby` · local `http://127.0.0.1:8282` (emulator `http://10.0.2.2:8282`)  
@@ -88,3 +123,5 @@ Enfold 1.0.2+28, Drift v16, 223 tests. App Store live on 1.0.1; Play still in re
 Romanian UI is in (603 ARB keys, Settings > Language, learn cards stay English). Next: native check and screenshots for overflow.
 Keep markdown current as we ship (feature/MAINTAIN.md). No em dashes. Public posts, logins and payments are Raul's keyboard.
 ```
+
+</details>

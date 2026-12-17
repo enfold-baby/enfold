@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,31 +10,39 @@ import '../../logs/widgets/active_sleep_banner.dart';
 import '../../settings/providers/awake_time_providers.dart';
 import '../../settings/providers/time_format_providers.dart';
 import '../models/awake_window.dart';
+import '../providers/today_log_provider.dart';
 
-/// "Awake for 1h 20m" after the last logged sleep. Hidden while asleep, when
-/// switched off in Settings, or when no recent sleep is on record.
+/// Start a sleep from Today, alongside the awake timer when available.
 class AwakeTimeBanner extends ConsumerStatefulWidget {
-  const AwakeTimeBanner({super.key});
+  const AwakeTimeBanner({super.key, required this.now});
+
+  final DateTime now;
 
   @override
   ConsumerState<AwakeTimeBanner> createState() => _AwakeTimeBannerState();
 }
 
 class _AwakeTimeBannerState extends ConsumerState<AwakeTimeBanner> {
-  Timer? _ticker;
+  bool _startingSleep = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _ticker = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
+  Future<void> _startSleep() async {
+    final sleepState = ref.read(openSleepProvider).asData;
+    if (_startingSleep || sleepState == null || sleepState.value != null) {
+      return;
+    }
 
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
+    // Keep the button disabled until Today replaces it with the wake button.
+    // The local write can finish before the sleep stream delivers the change.
+    setState(() => _startingSleep = true);
+    try {
+      await ref.read(careLogActionsProvider).startSleepNow();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _startingSleep = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppL10n.of(context).sleepStartFailed)),
+      );
+    }
   }
 
   @override
@@ -44,12 +50,31 @@ class _AwakeTimeBannerState extends ConsumerState<AwakeTimeBanner> {
     final enabled = ref.watch(showAwakeTimeProvider).valueOrNull ?? false;
     final sleeps = ref.watch(recentSleepsProvider).valueOrNull ?? const [];
     final use24Hour = ref.watch(use24HourTimeProvider).valueOrNull ?? false;
-    final now = DateTime.now();
+    final now = widget.now;
     final window = enabled ? AwakeWindow.fromSleeps(sleeps, now: now) : null;
-    if (window == null) return const SizedBox.shrink();
-
     final brightness = Theme.of(context).brightness;
     final isDark = brightness == Brightness.dark;
+    final l10n = AppL10n.of(context);
+    final startButton = FilledButton.icon(
+      key: const Key('fell_asleep_button'),
+      onPressed: _startingSleep ? null : _startSleep,
+      style: FilledButton.styleFrom(
+        backgroundColor: isDark
+            ? AppColors.readableInk(AppColors.sleepBlue, brightness)
+            : Color.lerp(AppColors.sleepBlue, AppColors.night, 0.25),
+        foregroundColor: isDark ? AppColors.night : AppColors.cream,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+      ),
+      icon: const Icon(Icons.bedtime_rounded, size: 18),
+      label: Text(l10n.sleepFellAsleep),
+    );
+    if (window == null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: startButton,
+      );
+    }
+
     final ink = AppColors.readableInk(AppColors.medicationAmber, brightness);
     // Amber on its own tint is about 2:1 in light mode, so text uses bark
     // and the icon a deeper amber there.
@@ -57,7 +82,6 @@ class _AwakeTimeBannerState extends ConsumerState<AwakeTimeBanner> {
     final iconInk = isDark
         ? ink
         : Color.lerp(AppColors.medicationAmber, AppColors.bark, 0.45)!;
-    final l10n = AppL10n.of(context);
     final elapsed = formatSleepElapsed(l10n, window.wokeAt, now);
     final title = elapsed == l10n.elapsedJustNow
         ? l10n.awakeJustWokeUp
@@ -70,37 +94,45 @@ class _AwakeTimeBannerState extends ConsumerState<AwakeTimeBanner> {
         key: const Key('awake_time_banner'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: ink.withValues(
-            alpha: isDark ? 0.16 : 0.12,
-          ),
+          color: ink.withValues(alpha: isDark ? 0.16 : 0.12),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
+        child: OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          spacing: 8,
+          overflowSpacing: 8,
+          overflowAlignment: OverflowBarAlignment.end,
           children: [
-            Icon(Icons.wb_sunny_outlined, color: iconInk),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.nunito(
-                      fontWeight: FontWeight.w800,
-                      color: titleInk,
-                    ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.wb_sunny_outlined, color: iconInk),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.nunito(
+                          fontWeight: FontWeight.w800,
+                          color: titleInk,
+                        ),
+                      ),
+                      Text(
+                        l10n.awakeSince(since),
+                        style: GoogleFonts.nunito(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mutedText(brightness),
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    l10n.awakeSince(since),
-                    style: GoogleFonts.nunito(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.mutedText(brightness),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+            startButton,
           ],
         ),
       ),
