@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v16** · [Store release status](../todos/STORE_RELEASE.md) · Production API updated.
+> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v16** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and awaiting iOS review. The CSV API is pending deployment.
 
 ## App shell
 
@@ -21,7 +21,7 @@
 
 | Type | Quick log | Detailed form | List + filter | Sync |
 |---|---|---|---|---|
-| Feed | ✅ live breastfeeding timer and [quick bottles](#quick-bottles) (next release) | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
+| Feed | ✅ live breastfeeding timer and [quick bottles](#quick-bottles) (build 30) | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
 | Diaper | ✅ | ✅ wet/dirty/consistency | ✅ | ✅ create + edit + delete |
 | Sleep | ✅ | ✅ start / end **or still sleeping** (backdated start OK) | ✅ | ✅ create + edit + delete |
 | Medication | ✅ Today tile + FAB + daily reminder | ✅ presets (vit D, etc.) + optional daily ping | ✅ | ✅ create + edit + delete |
@@ -54,7 +54,7 @@
 
 ## Quick bottles
 
-**Implemented for the next app release** · Open **+ Bottle** or **+ Biberon** on Today or in Feed history. Tap an amount to log it now. The Feed tile still opens history, and holding it opens the full form.
+**Build 30** · Open **+ Bottle** or **+ Biberon** on Today or in Feed history. Tap an amount to log it now. The Feed tile still opens history, and holding it opens the full form.
 
 - Pick Formula / Formulă or Expressed milk / Lapte muls. The picker starts with the latest bottle’s milk type, defaulting to formula. The first amount with the history icon repeats the last volume for that milk. Other shortcuts favor frequently used amounts, with the most recent first on ties.
 - The picker reads up to 30 completed bottles for the current baby when opened. Local history reflects edits, synced bottles and Undo on the next open. Direct nursing, pumping, future and deleted entries stay out.
@@ -63,7 +63,7 @@
 
 ## Daily timeline
 
-**Implemented for the next app release** · Logs → Timeline / Jurnal → Cronologie. Use the date picker or arrows to browse up to three years of care. The Today button returns to the current date. Tap a category to filter entries or tap it again to see them all. List filters stay independent.
+**Build 30** · Logs → Timeline / Jurnal → Cronologie. Use the date picker or arrows to browse up to three years of care. The Today button returns to the current date. Tap a category to filter entries or tap it again to see them all. List filters stay independent.
 
 - Bars show sleep from start to wake or the current time. They stop at local midnight and continue on the next day. The entry keeps its original dates and full duration. The axis follows local clock changes.
 - Dots mark the recorded times of feeds, diapers, medications, pumping and tummy time. The chronological list gives each entry its own details, including any recorded duration. Overlapping records stay separate. Unstructured notes and deleted rows are excluded.
@@ -72,7 +72,7 @@
 
 ## Trends
 
-**Implemented for the next app release** · Logs → Trends / Jurnal → Tendințe. The original list and its date and type filters remain independent.
+**Build 30** · Logs → Trends / Jurnal → Tendințe. The original list and its date and type filters remain independent.
 
 - Seven or thirty local calendar days. Tap or drag across bars, step between dates, or tap a table row to change the chart. The table shows the selected day and the period total. The average includes only days with a value for that metric, including today so far.
 - Sleep merges overlapping intervals, splits them at local midnight and counts an active sleep up to now. Night hours are 19:00 to 07:00. Naps are completed sleeps starting during the complementary daytime window. Mean session length uses whole completed sleeps ending in the period.
@@ -130,7 +130,7 @@
 | Partner handover | ✅ Local read state for each account, baby and family. Late entries and edits reappear. Offline summaries use cached membership and show a warning. |
 | Gentle in-app nudge | ✅ opt-in |
 | Activity push (FCM) | ✅ Android + API. iOS needs APNs `.p8` |
-| Foreground updates | [Faster partner sync](#faster-partner-sync) implemented for the next release. Build 29 checks about every 45 seconds. |
+| Foreground updates | [Faster partner sync](#faster-partner-sync) in build 30. Build 29 checks about every 45 seconds. |
 
 ### Faster partner sync
 
@@ -152,12 +152,13 @@
 | Daily vitamin reminder | ✅ one time of day, local ping, no streak. 2×/day later |
 | Baby profile (name, birth date, preemie) | ✅ |
 | Pregnancy (due, kicks, appointments) | ✅ link to full-screen route |
+| [Care history CSV](./CSV.md) | English and Romanian export, template and reviewed import. Awaiting release. |
 | 7-day PDF export | ✅ confirm dialog, then share |
 | Metric / imperial units | ✅ |
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 725 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 762 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v16)
 
@@ -182,6 +183,7 @@ Sleep in-progress is stored in `care_events.details_json` (`sleep_in_progress`, 
 | `GET/PATCH/DELETE /v1/auth/me` | Profile + account deletion |
 | `GET/POST /v1/children` | Baby sync |
 | `GET/POST/PATCH/DELETE /v1/care-events` | Log sync |
+| `POST /v1/care-events/import` | Append up to 50 completed logs without partner alerts. Pending deployment. |
 | `GET /v1/families/me` | Partner info |
 | `POST /v1/families/invites` | Create invite |
 | `POST /v1/families/join` | Join family |
@@ -225,7 +227,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (725 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (762 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -240,8 +242,8 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 335 passed and one skipped, including the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
-| Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
+| Unit + widget | `test/`, 351 passed and one skipped, including bilingual CSV transfer, the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Backend | `backend/tests/`, 28 passed, including batch import, compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |
 

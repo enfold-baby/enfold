@@ -82,6 +82,13 @@ void main() {
           contains(language == 'en' ? 'Date and time' : 'Data și ora'),
         );
         expect(text, isNot(contains('private-')));
+        expect(
+          text,
+          contains(language == 'en' ? 'At breast' : 'Direct la sân'),
+        );
+        expect(text, contains(language == 'en' ? 'Left' : 'Stânga'));
+        expect(text, contains(language == 'en' ? 'soft' : 'moale'));
+        expect(text, contains(language == 'en' ? 'Vitamin,' : 'Vitamină,'));
         expect(bytes.take(3), [239, 187, 191]);
         final decoded = CareCsv.decode(bytes);
         expect(decoded.map((e) => e.issue), everyElement(isNull));
@@ -162,6 +169,7 @@ void main() {
         CsvIssue.columns,
       ]);
       expect(data[3].entry!.loggedAt, at);
+      expect(data[3].entry!.details.feedMode, 'bottle');
     },
   );
 
@@ -198,6 +206,48 @@ void main() {
       expect(CareCsv.decode(await store.export('ro')), hasLength(5));
     },
   );
+
+  test('a skipped row is never added after a concurrent edit', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final dao = db.careLogDao;
+    final id = await dao.ensureDefaultBaby();
+    final store = CsvStore(db, (await dao.getBaby(id))!, null, () => null);
+    final local = await dao.insertLog(
+      babyId: id,
+      type: 'diaper',
+      occurredAt: at,
+    );
+    final csv = utf8.encode(
+      'type,occurred_at,note\ndiaper,2026-12-16T02:10Z,\ndiaper,2026-12-16T02:10Z,new',
+    );
+    final preview = await store.preview(csv);
+    expect(preview.duplicates, hasLength(1));
+    expect(preview.ready, hasLength(1));
+    await dao.updateLog(logId: local, note: 'edited');
+    expect(await store.apply(preview), 1);
+    expect(
+      (await db.select(db.careEvents).get()).map((e) => e.note),
+      unorderedEquals(['edited', 'new']),
+    );
+  });
+
+  test('a profile change after review cancels the entire import', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    final dao = db.careLogDao;
+    final id = await dao.ensureDefaultBaby();
+    final store = CsvStore(db, (await dao.getBaby(id))!, null, () => null);
+    final preview = await store.preview(CareCsv.encode(entries, 'en'));
+    await dao.updateBabyProfile(
+      babyId: id,
+      name: 'Different',
+      birthDate: at,
+      isPreemie: false,
+    );
+    await expectLater(store.apply(preview), throwsA(CsvFailure.changed));
+    expect(await db.select(db.careEvents).get(), isEmpty);
+  });
 
   test(
     'cancelled or switched accounts cannot apply a previous preview',
@@ -257,6 +307,50 @@ void main() {
   );
 
   test(
+    'large histories survive background parsing, matching, insertion and export',
+    () async {
+      final db = createTestDatabase();
+      addTearDown(db.close);
+      final dao = db.careLogDao;
+      final baby = await dao.ensureDefaultBaby();
+      final store = CsvStore(db, (await dao.getBaby(baby))!, null, () => null);
+      final bytes = CareCsv.encode([
+        for (var i = 0; i < 1000; i++)
+          CareLogEntry(
+            id: 'key-$i',
+            type: LogType.diaper,
+            loggedAt: at.add(Duration(minutes: i)),
+            pendingSync: false,
+            note: 'Bună, $i',
+          ),
+      ], 'en');
+      expect(bytes.length, greaterThan(65536));
+      final preview = await store.preview(bytes);
+      expect(await store.apply(preview), 1000);
+      final ro = await store.export('ro');
+      final repeat = await store.preview(ro);
+      expect(repeat.duplicates, hasLength(1000));
+      expect(repeat.ready, isEmpty);
+      expect(repeat.rows.last.entry!.note, 'Bună, 999');
+      await expectLater(
+        store.preview(Uint8List(70000)),
+        throwsA(CsvFailure.format),
+      );
+    },
+  );
+
+  test('local sleep start and wake produce completed sleep intervals', () {
+    final sleep = CareCsv.decode(
+      utf8.encode(
+        'Tip;Data și ora;Început somn\nSomn;2026-03-26 14:12;2026-03-26 13:15',
+      ),
+    ).single.entry!;
+    expect(sleep.details.sleepEnd, sleep.loggedAt);
+    expect(sleep.details.durationMinutes, 57);
+    expect(sleep.details.sleepInProgress, isFalse);
+  });
+
+  test(
     'offline history retries in quiet batches while concurrent edits remain pending',
     () async {
       final db = createTestDatabase();
@@ -293,7 +387,9 @@ void main() {
       expect(await dao.pendingUpserts(baby), hasLength(51));
       expect((await service.syncPending(session: session)).ok, isTrue);
       expect(batches, [50, 50, 1]);
-      expect((await dao.pendingUpserts(baby)).single.note, 'edited');
+      final changed = (await dao.pendingUpserts(baby)).single;
+      expect(changed.note, 'edited');
+      expect(changed.detailsJson, isNot(contains('_csv_pending')));
     },
   );
 }

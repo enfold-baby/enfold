@@ -11,6 +11,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		538E02D19D681D8A4A1BB1E9 /* CareBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E5B2124778C380221FA72D /* CareBridge.swift */; };
+		08C7F808DCF68CA98BC33D31 /* CsvDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81A0422EEFE777323EFFB80 /* CsvDocuments.swift */; };
 		618655F620258FAA848AEF78 /* CareWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC100013CA813D1139ECA5E8 /* CareWidgets.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -71,6 +72,7 @@
 
 /* Begin PBXFileReference section */
 		03E5B2124778C380221FA72D /* CareBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CareBridge.swift; sourceTree = "<group>"; };
+		E81A0422EEFE777323EFFB80 /* CsvDocuments.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CsvDocuments.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		15C94A60A574FC92F81D9DB2 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -208,6 +210,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				03E5B2124778C380221FA72D /* CareBridge.swift */,
+				E81A0422EEFE777323EFFB80 /* CsvDocuments.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -497,6 +500,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				893419B84532CAD1920FBF76 /* CareData.swift in Sources */,
 				538E02D19D681D8A4A1BB1E9 /* CareBridge.swift in Sources */,
+				08C7F808DCF68CA98BC33D31 /* CsvDocuments.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

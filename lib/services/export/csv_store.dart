@@ -33,6 +33,7 @@ class CsvStore {
   final AuthUser? _user;
   final String? Function() _currentUserId;
   String get babyName => _baby.name;
+  String? get userId => _user?.id;
 
   Future<void> checkProfile() async {
     final current = await _db.careLogDao.getBaby(_baby.id);
@@ -45,7 +46,7 @@ class CsvStore {
     }
   }
 
-  Future<List<CareLogEntry>> _history({
+  Future<List<CareEvent>> _history({
     DateTime? start,
     DateTime? end,
     bool export = false,
@@ -61,8 +62,14 @@ class CsvStore {
       (e) => OrderingTerm.asc(e.occurredAt),
       (e) => OrderingTerm.asc(e.id),
     ]);
-    final entries = mapCareEvents(await query.get());
-    return entries
+    return query.get();
+  }
+
+  static List<CareLogEntry> _entries(
+    List<CareEvent> events, {
+    bool export = false,
+  }) {
+    return mapCareEvents(events)
         .where(
           (e) =>
               (e.type != LogType.tummyTime ||
@@ -80,56 +87,91 @@ class CsvStore {
     DateTime? end,
   }) async {
     await checkProfile();
-    final entries = await _history(start: start, end: end, export: true);
-    if (entries.isEmpty) throw CsvFailure.empty;
-    final bytes = await compute(_encode, (entries, language));
+    final events = await _history(start: start, end: end, export: true);
+    final input = (events, language);
+    final bytes = events.length < 100
+        ? _encode(input)
+        : await compute(_encode, input);
     await checkProfile();
     return bytes;
   }
 
-  static Uint8List _encode((List<CareLogEntry>, String) input) =>
-      CareCsv.encode(input.$1, input.$2);
+  static Uint8List _encode((List<CareEvent>, String) input) {
+    final entries = _entries(input.$1, export: true);
+    if (entries.isEmpty) throw CsvFailure.empty;
+    return CareCsv.encode(entries, input.$2);
+  }
+
+  // Parsing, decoding details and indexing a long history can take many
+  // frames. Only send immutable data to workers, never a database connection.
+  static List<CsvRow> _check(
+    ({String baby, List<CareEvent> events, List<CsvRow> rows}) input,
+  ) {
+    final match = _Matches(input.baby, _entries(input.events));
+    return input.rows.map(match.check).toList();
+  }
+
+  Future<List<CsvRow>> _checked(List<CsvRow> rows) async {
+    final input = (baby: _baby.id, events: await _history(), rows: rows);
+    return input.events.length + rows.length < 100
+        ? _check(input)
+        : compute(_check, input);
+  }
 
   Future<CsvPreview> preview(Uint8List bytes) async {
-    final rows = await compute(CareCsv.decode, bytes);
+    final rows = bytes.length < 65536
+        ? CareCsv.decode(bytes)
+        : await compute(CareCsv.decode, bytes);
     await checkProfile();
-    final match = _Matches(_baby.id, await _history());
-    return CsvPreview(rows.map(match.check).toList());
+    final preview = CsvPreview(await _checked(rows));
+    await checkProfile();
+    return preview;
   }
 
   /// Only re-evaluate rows explicitly shown as new. A deletion or partner edit
   /// during review must never promote a skipped row into an unreviewed insert.
   Future<int> apply(CsvPreview preview) => _db.transaction(() async {
     await checkProfile();
-    final match = _Matches(_baby.id, await _history());
+    final checked = await _checked(preview.ready);
+    final input = (baby: _baby.id, user: _user, rows: checked);
+    final inserts = checked.length < 100
+        ? _prepare(input)
+        : await compute(_prepare, input);
+    await _db.batch((batch) => batch.insertAll(_db.careEvents, inserts));
+    await checkProfile();
+    return inserts.length;
+  });
+
+  static List<CareEventsCompanion> _prepare(
+    ({String baby, AuthUser? user, List<CsvRow> rows}) input,
+  ) {
     final inserts = <CareEventsCompanion>[];
     final now = DateTime.now();
-    for (final row in preview.ready) {
-      if (match.check(row).issue != null) continue;
+    final author = input.user == null ? null : authorLabelForUser(input.user!);
+    for (final row in input.rows) {
+      if (row.issue != null) continue;
       final e = row.entry!;
       final details =
           jsonDecode(e.details.toJsonString()) as Map<String, dynamic>;
       details['_csv_pending'] = true;
       inserts.add(
         CareEventsCompanion.insert(
-          id: e.id.isEmpty ? const Uuid().v4() : match.localId(e.id),
-          babyId: _baby.id,
+          id: e.id.isEmpty
+              ? const Uuid().v4()
+              : _Matches.localId(input.baby, e.id),
+          babyId: input.baby,
           type: e.type.apiType,
           occurredAt: e.loggedAt,
           detailsJson: Value(jsonEncode(details)),
           note: Value(e.note),
           clientUpdatedAt: now,
-          loggedByUserId: Value(_user?.id),
-          loggedByDisplayName: Value(
-            _user == null ? null : authorLabelForUser(_user),
-          ),
+          loggedByUserId: Value(input.user?.id),
+          loggedByDisplayName: Value(author),
         ),
       );
     }
-    await _db.batch((batch) => batch.insertAll(_db.careEvents, inserts));
-    await checkProfile();
-    return inserts.length;
-  });
+    return inserts;
+  }
 }
 
 class _Matches {
@@ -145,7 +187,7 @@ class _Matches {
   final ids = <String>{}, keys = <String>{}, content = <String>{};
   final seenKeys = <String>{}, seenContent = <String>{};
 
-  String localId(String key) =>
+  static String localId(String baby, String key) =>
       const Uuid().v5(Namespace.url.value, 'enfold:import:$baby:$key');
 
   CsvRow check(CsvRow row) {
@@ -154,7 +196,7 @@ class _Matches {
     final fingerprint = CareCsv.fingerprint(e);
     if (content.contains(fingerprint) ||
         (e.id.isNotEmpty &&
-            (keys.contains(e.id) || ids.contains(localId(e.id))))) {
+            (keys.contains(e.id) || ids.contains(localId(baby, e.id))))) {
       return row.skipped(CsvIssue.duplicate);
     }
     if ((e.id.isNotEmpty && !seenKeys.add(e.id)) ||

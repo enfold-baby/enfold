@@ -69,6 +69,21 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(height: 32),
           const ExportSection(),
+          const SizedBox(height: 8),
+          ListTile(
+            key: const Key('settings_csv'),
+            leading: const Icon(Icons.table_view_outlined),
+            title: Text(
+              l10n.csvTitle,
+              style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text(
+              l10n.csvSubtitle,
+              style: GoogleFonts.nunito(color: AppColors.mutedText(brightness)),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.csv),
+          ),
           const Divider(height: 32),
           const UnitsSection(),
           const Divider(height: 32),

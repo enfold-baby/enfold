@@ -23,6 +23,7 @@ import '../../features/tummy_time/tummy_time_logs_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/onboarding/providers/onboarding_providers.dart';
 import '../../features/pregnancy/pregnancy_screen.dart';
+import '../../features/settings/csv_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../features/today/models/bottle.dart';
 import '../../features/today/models/log_type.dart';
@@ -49,6 +50,7 @@ abstract final class AppRoutes {
   static const learn = '/learn';
   static const pregnancy = '/pregnancy';
   static const settings = '/settings';
+  static const csv = '/settings/csv';
   static const growth = '/growth';
   static const growthAdd = '/growth/add';
   static const logsGrowth = '/logs/growth';
@@ -305,6 +307,11 @@ GoRouter createAppRouter(Ref ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.csv,
+        builder: (context, state) => const CsvScreen(),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

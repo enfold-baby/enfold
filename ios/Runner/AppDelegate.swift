@@ -13,6 +13,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EnfoldCsv") {
+      CsvDocuments.register(registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EnfoldCare") {
       CareBridge.shared.register(with: registrar.messenger())
     }

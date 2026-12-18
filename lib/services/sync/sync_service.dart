@@ -597,7 +597,10 @@ class SyncService {
 
   // Edits, deletions and live timer changes during a request stay pending.
   Future<void> _acknowledge(CareEvent event, {bool imported = false}) async {
-    await (_db.update(_db.careEvents)..where(
+    final cleanDetails = imported
+        ? Value(jsonEncode(_decodeDetails(event.detailsJson)..remove('_csv_pending')))
+        : const Value<String>.absent();
+    final count = await (_db.update(_db.careEvents)..where(
           (e) =>
               e.id.equals(event.id) &
               e.deletedAt.isNull() &
@@ -609,10 +612,18 @@ class SyncService {
         ))
         .write(CareEventsCompanion(
           pendingSync: const Value(false),
-          detailsJson: imported
-              ? Value(jsonEncode(_decodeDetails(event.detailsJson)..remove('_csv_pending')))
-              : const Value.absent(),
+          detailsJson: cleanDetails,
         ));
+    // A note-only edit may keep the original details while an insert is in
+    // flight. The next sync must PATCH it, since batch retries never overwrite.
+    if (imported && count == 0) {
+      await (_db.update(_db.careEvents)..where(
+            (e) => e.id.equals(event.id) &
+                e.pendingSync.equals(true) &
+                e.detailsJson.equals(event.detailsJson),
+          ))
+          .write(CareEventsCompanion(detailsJson: cleanDetails));
+    }
   }
 
   Map<String, dynamic> _decodeDetails(String json) {

@@ -12,12 +12,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var documents: CsvDocuments? = null
     private var storeChannel: MethodChannel? = null
     private var careChannel: MethodChannel? = null
     private var pendingAction: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        documents = CsvDocuments(this, flutterEngine.dartExecutor.binaryMessenger)
         storeChannel = registerStoreUpdates(flutterEngine.dartExecutor.binaryMessenger)
         val surfaces = CareSurfaces(applicationContext)
         careChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "baby.enfold.app/care").apply {
@@ -52,7 +54,15 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (documents?.receive(requestCode, resultCode, data) != true) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        documents?.dispose()
+        documents = null
         storeChannel?.setMethodCallHandler(null)
         storeChannel = null
         careChannel?.setMethodCallHandler(null)

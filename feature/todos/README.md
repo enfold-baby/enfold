@@ -11,7 +11,7 @@ Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026. Stil
 2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Available on Android, awaiting iOS review.
 3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Available on Android, awaiting iOS review.
 4. [x] [Visual daily timeline](../features/STATUS.md#daily-timeline) in English and Romanian. Available on Android, awaiting iOS review.
-5. [ ] CSV export and import with a preview and duplicate checks. In progress in English and Romanian.
+5. [x] [CSV export and import](../features/CSV.md) in English and Romanian. Implemented, awaiting API deployment and app release.
 6. [ ] [Multiple babies and twins](./MULTI_CHILD.md).
 7. [ ] Solids and allergen tracking.
 8. [ ] In-app feedback and store reviews.
@@ -38,8 +38,8 @@ Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026. Stil
 | ✅ | ~~4-tab shell + docked Add FAB~~ | — | 2026-09 |
 | ✅ | ~~Growth history trend charts~~ | — | 2026-09 |
 | ✅ | ~~Launch posts (PH, X, dev.to)~~ | [LAUNCH_POSTS.md](./LAUNCH_POSTS.md) | PH Wed 2026-09-23; others parked |
-| 🟠 P1 | **Verify 1.1.0 and upcoming features on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Confirm widgets, timers, historical edits, Undo and faster sync with partner alerts on and off |
-| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | English and Romanian have 716 matching keys. Review phrasing and check for overflow on a phone. |
+| 🟠 P1 | **Verify 1.2.0 and CSV on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Check document pickers, offline import, widgets, timers, Undo and shared edits |
+| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | English and Romanian have 762 matching keys. Review phrasing and check for overflow on a phone. |
 | 🟠 P2 | **Learn card physician review** | [CONTENT_REVIEW.md](./CONTENT_REVIEW.md) | Pack sent to Oana 2026-09-17 |
 | 🟠 P2 | **Multiple children per family** | [MULTI_CHILD.md](./MULTI_CHILD.md) | Active child switcher |
 | 🟡 P3 | Replace Adobe-derived illustrations with original art | — | Then drop the carve-out in LICENSE-NOTES.md |
@@ -60,6 +60,7 @@ The app uses the App Store and Google Play. See [store verification and Android 
 
 ## Recently completed ✅
 
+- Added bilingual CSV export, import review and duplicate checks for six care activities (2026-12-18).
 - Submitted 1.2.0+30 for production review on both stores with English and Romanian release notes (2026-12-18).
 - Added the daily timeline in Logs with category filters, overnight sleep and live updates in English and Romanian (2026-12-18).
 - Added foreground partner refresh, automatic retries and shared restore handling in English and Romanian (2026-12-18).

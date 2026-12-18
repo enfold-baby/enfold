@@ -72,6 +72,30 @@ abstract final class CareCsv {
     'timp pe burtică': LogType.tummyTime,
   };
 
+  // Keep the content comparison language-independent. Both localized choices
+  // and their stable codes are understood regardless of the phone's language.
+  static Map<String, String> _labels(AppL10n l) => {
+    'breast': l.feedModeBreast,
+    'formula': l.feedModeFormula,
+    'bottle': l.quickBottleButton,
+    'direct': l.feedDeliveryDirect,
+    'pumped': l.feedDeliveryPumped,
+    'left': l.feedSideLeft,
+    'right': l.feedSideRight,
+    'both': l.feedSideBoth,
+    'normal': l.summaryStoolNormal,
+    'soft': l.summaryStoolSoft,
+    'hard': l.summaryStoolHard,
+    'loose': l.summaryStoolLoose,
+    'vitamin': l.medicationCategoryVitamin,
+    'supplement': l.medicationCategorySupplement,
+    'medication': l.medicationCategoryMedication,
+  };
+  static final _codes = {
+    for (final l in _locales)
+      for (final pair in _labels(l).entries) pair.value.toLowerCase(): pair.key,
+  };
+
   // A file cannot name an existing database ID or carry an account identifier.
   static String keyFor(String id) =>
       const Uuid().v5(Namespace.url.value, 'enfold:entry:$id');
@@ -91,7 +115,11 @@ abstract final class CareCsv {
     return _unsafe.hasMatch(s) ? "'$s" : s;
   }
 
-  static List<String> _values(CareLogEntry entry) {
+  static List<String> _values(
+    CareLogEntry entry, [
+    Map<String, String>? labels,
+  ]) {
+    String label(String? code) => _protect(labels?[code] ?? code);
     final d = entry.details;
     final n = d.nursing;
     return [
@@ -101,16 +129,16 @@ abstract final class CareCsv {
       (d.feedDurationMinutes ?? d.durationMinutes)?.toString() ?? '',
       _stamp(d.sleepStart),
       _stamp(d.sleepEnd),
-      d.feedMode ?? '',
-      d.breastDelivery ?? '',
-      d.breastSide ?? '',
+      label(d.feedMode),
+      label(d.breastDelivery),
+      label(d.breastSide),
       n?.left.inMilliseconds.toString() ?? '',
       n?.right.inMilliseconds.toString() ?? '',
-      n?.side.name ?? '',
+      label(n?.side.name),
       _flag(d.wet),
       _flag(d.dirty),
-      d.stoolConsistency ?? '',
-      d.medicationCategory ?? '',
+      label(d.stoolConsistency),
+      label(d.medicationCategory),
       _protect(d.medicationName),
       _protect(d.medicationDose),
     ];
@@ -122,13 +150,14 @@ abstract final class CareCsv {
   static Uint8List encode(List<CareLogEntry> entries, String language) {
     if (entries.length > maxRows) throw CsvFailure.tooLarge;
     final locale = lookupAppL10n(Locale(language));
+    final labels = _labels(locale);
     final table = [
       locale.csvHeaders.split('|'),
       for (final e in entries)
         if (e.deletedAt == null &&
             e.details.sleepInProgress != true &&
             e.details.nursing?.inProgress != true)
-          [e.type.label(locale), ..._values(e), keyFor(e.id)],
+          [e.type.label(locale), ..._values(e, labels), keyFor(e.id)],
     ];
     final csv = const ListToCsvConverter(eol: '\n').convert(table);
     final bytes = utf8.encode('\uFEFF$csv');
@@ -240,7 +269,8 @@ abstract final class CareCsv {
     }
 
     String? code(String field, List<String> allowed) {
-      final s = value(field)?.toLowerCase();
+      final raw = value(field)?.toLowerCase();
+      final s = _codes[raw] ?? raw;
       if (s != null && !allowed.contains(s)) throw CsvIssue.value;
       return s;
     }
@@ -302,7 +332,7 @@ abstract final class CareCsv {
           }
         }
         details = CareLogDetails(
-          feedMode: mode,
+          feedMode: mode ?? (ml == null ? null : 'bottle'),
           breastDelivery: delivery,
           breastSide: side,
           bottleMl: ml,
@@ -324,8 +354,8 @@ abstract final class CareCsv {
         if (from == null && minutes == null) throw CsvIssue.value;
         details = CareLogDetails(
           sleepStart: from,
-          sleepEnd: end == null ? null : until,
-          durationMinutes: minutes,
+          sleepEnd: from == null && end == null ? null : until,
+          durationMinutes: minutes ?? until.difference(from!).inMinutes,
           sleepInProgress: false,
         );
       case LogType.diaper:

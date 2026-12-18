@@ -1,5 +1,11 @@
 # Enfold store releases
 
+## Next mobile release · CSV
+
+- [ ] Deploy and verify the authenticated batch import API before distributing a build with CSV. No database migration is needed.
+- [ ] Follow the [CSV release checks](../features/CSV.md#release-checks) on iOS and Android, including cross-language files and shared history.
+- [ ] Assign a new version and build number and prepare English and Romanian release notes. CSV is outside build 30.
+
 ## 1.2.0 · Build 30 · 18 December 2026
 
 Build 29 remains the verified iOS version. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.

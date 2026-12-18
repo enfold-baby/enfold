@@ -2,7 +2,14 @@
 
 ## 2026-12-18 · CSV transfer
 
-English and Romanian care history export and import are in progress. Google Play shows 1.2.0 release notes. Apple still shows Waiting for Review. No CSV deployment yet.
+Implemented [CSV export and reviewed import](./features/CSV.md) in English and Romanian for a future build. Drift v16 · 351 Flutter tests passed, one skipped · 28 backend tests passed. Google Play shows 1.2.0 in both languages and Apple still reports Waiting for Review for 1.2.0. The iOS release remains 1.1.0.
+
+- Settings now includes a date range, native file pickers, a template and a local preview of new, duplicate and invalid entries. Checked both languages in light and dark Flutter renders at 320 and 390 logical pixels and up to 200% text. Android debug and iOS simulator builds passed.
+- A 1,000-row cross-language round trip and an offline retry passed. An isolated PostgreSQL 16 run verified batch replay, family isolation and full rollback on an ID conflict.
+- No API or app deployment. Deploy the authenticated import endpoint before distributing a new mobile build. Follow the [physical-device checks](./features/CSV.md#release-checks).
+- Published only the [roadmap](https://enfold.baby/roadmap/) and [Open summary](https://enfold.baby/open/#roadmap) and verified both live sections against source. CSV remains under Next.
+
+Next in the [work queue](./todos/README.md#after-110) is support for multiple babies and twins.
 
 ## 2026-12-18 · Enfold 1.2.0+30
 

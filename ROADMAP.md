@@ -21,7 +21,7 @@ Google Play now lists [1.2.0 (build 30)](feature/todos/STORE_RELEASE.md) in Engl
 
 ## Next
 
-5. **CSV export and import · In progress**. Preview care history and check for duplicates before adding entries.
+5. **[CSV export and import](feature/features/CSV.md) · Awaiting release**. Save all completed care entries or choose a period. Review new, duplicate and invalid rows before adding anything. English and Romanian files work in either language.
 
 ## Later
 
