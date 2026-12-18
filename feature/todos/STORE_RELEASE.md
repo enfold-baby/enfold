@@ -2,12 +2,12 @@
 
 ## 1.2.0 · Build 30 · 18 December 2026
 
-Build 29 remains the verified store version. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.
+Build 29 remains the verified iOS version. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.
 
 | Store | Status | Release setting |
 |---|---|---|
 | [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) | Apple validated build 30 and its widget. Waiting for review. | Automatic after approval |
-| [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app) | Google confirmed submission of the production release for review. | Full rollout after approval, managed publishing off |
+| [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app) | Verified the new English and Romanian release notes on Google Play on 18 December 2026. | Full rollout after approval, managed publishing off |
 
 - [x] Verify iOS app and widget versions, distribution profiles, shared App Group, production push environment and App Store validation.
 - [x] Verify the Android bundle, upload certificate, version code 30, target SDK 36 and unchanged supported devices.

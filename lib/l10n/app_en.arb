@@ -326,6 +326,65 @@
   "settingsAboutTitle": "About",
   "settingsAboutTagline": "Grow with confidence. · Enfold.baby",
   "settingsAboutDisclaimer": "Enfold provides general educational information. It does not replace professional medical advice, diagnosis, or treatment. In an emergency, call your local emergency number.",
+  "csvTitle": "Care history (CSV)",
+  "csvSubtitle": "Save a copy or preview entries before importing.",
+  "csvExport": "Export CSV",
+  "csvImport": "Import CSV",
+  "csvPeriod": "Time period",
+  "csvAll": "All history",
+  "csvExportBody": "Includes completed care entries and notes on this device. Active timers, deleted entries, growth and personal profiles are excluded.",
+  "csvPrivacy": "The file may contain private information. Save it somewhere you trust.",
+  "csvSaved": "CSV saved.",
+  "csvEmpty": "No completed entries in this period.",
+  "csvPick": "Choose a CSV file",
+  "csvImportBody": "Use an Enfold CSV in English or Romanian. You can check every row before adding anything.",
+  "csvTemplate": "Save a blank template",
+  "csvHelp": "File format",
+  "csvFormat": "Use the template columns with UTF-8 text. Type and date are required. Use a comma or semicolon as the separator. Enter dates as 2026-12-18 14:30 in local time or include a time zone. Volumes are in ml. Use 1 for yes and 0 for no. A file can contain up to 20,000 entries and 8 MB.",
+  "csvPreview": "Review import",
+  "csvPreviewBody": "Only new entries will be added to this baby’s history. Existing entries stay unchanged. New entries sync with your account and any linked partner.",
+  "csvReady": "New",
+  "csvDuplicates": "Duplicates",
+  "csvInvalid": "Invalid",
+  "csvLine": "Row {row}",
+  "@csvLine": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "csvDuplicate": "Already in history or recently deleted",
+  "csvRepeated": "Repeated in this file",
+  "csvInvalidDate": "Check the date and time.",
+  "csvInvalidType": "Unknown care type.",
+  "csvInvalidValue": "Check the values for this activity.",
+  "csvInvalidRow": "The number of fields does not match the header.",
+  "csvNoNew": "There are no new entries to add.",
+  "csvApply": "{count, plural, =1{Add 1 entry} other{Add {count} entries}}",
+  "@csvApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvAdded": "{count, plural, =0{No new entries added.} =1{1 entry added.} other{{count} entries added.}}",
+  "@csvAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvBadFile": "Couldn’t read this CSV. Check the template and save as UTF-8.",
+  "csvTooLarge": "Choose a shorter period or a smaller file. The limit is 8 MB and 20,000 entries.",
+  "csvFailed": "Couldn’t finish the transfer. Try again.",
+  "csvChanged": "The account or baby changed. Open the file again to review it.",
+  "csvHeaders": "Type|Date and time|Note|Volume (ml)|Duration (min)|Sleep start|Sleep end|Feed mode|Milk delivery|Side|Left (ms)|Right (ms)|Last side|Wet|Dirty|Stool consistency|Medication category|Medication name|Dose|Entry key",
+  "@csvHeaders": {
+    "description": "CSV column titles in CareCsv field order. Keep the 20 titles separated by vertical bars."
+  },
   "settingsExportTitle": "Visit export",
   "settingsExportSubtitle": "7-day feed, diaper, and sleep summary for your pediatrician.",
   "settingsExportButton": "Export 7-day PDF",

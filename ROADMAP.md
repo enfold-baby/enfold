@@ -10,15 +10,18 @@ Updated 18 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 - A partner summary shows what changed while you were away. Settings includes a manual update check and Today can offer a seven-day reminder.
 - Pregnancy tools, growth charts, milestones, vitamins, pumping, tummy time and a seven-day visit PDF are available. The 25 Learn articles are in English with sources. Physician review is ongoing.
 
-## Next
+## Available on Android · Awaiting iOS review
 
-We submitted [1.2.0 (build 30)](feature/todos/STORE_RELEASE.md) to Apple and Google on 18 December 2026 in English and Romanian. Both stores will release the update automatically after approval.
+Google Play now lists [1.2.0 (build 30)](feature/todos/STORE_RELEASE.md) in English and Romanian. The App Store still offers 1.1.0.
 
 1. **[Trends in Logs](feature/features/STATUS.md#trends) · 1.2.0**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync.
 2. **[Quick bottles](feature/features/STATUS.md#quick-bottles) · 1.2.0**. Log formula or expressed milk from Today or Feed history, reuse recent amounts or enter a custom volume, and undo for six seconds.
 3. **[Faster partner sync](feature/features/STATUS.md#faster-partner-sync) · 1.2.0**. Check recent care about every 10 seconds while Enfold is open, refresh on partner notifications and retry interrupted sync.
 4. **[Visual daily timeline](feature/features/STATUS.md#daily-timeline) · 1.2.0**. In Logs, choose a day to see sleep intervals and care entries by time. Tap a row to filter the list.
-5. CSV export and import with a preview and duplicate checks.
+
+## Next
+
+5. **CSV export and import · In progress**. Preview care history and check for duplicates before adding entries.
 
 ## Later
 

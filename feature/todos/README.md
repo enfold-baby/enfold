@@ -5,13 +5,13 @@
 
 ## After 1.1.0
 
-Submitted [1.2.0+30](./STORE_RELEASE.md) to Apple and Google on 18 December 2026. Verify store availability before marking items 1–4 shipped.
+Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026. Still awaiting iOS review.
 
-1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Implemented, awaiting release.
-2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Implemented, awaiting release.
-3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Implemented, awaiting release.
-4. [x] [Visual daily timeline](../features/STATUS.md#daily-timeline) in English and Romanian. Implemented, awaiting release.
-5. [ ] CSV export and import with a preview and duplicate checks.
+1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Available on Android, awaiting iOS review.
+2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Available on Android, awaiting iOS review.
+3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Available on Android, awaiting iOS review.
+4. [x] [Visual daily timeline](../features/STATUS.md#daily-timeline) in English and Romanian. Available on Android, awaiting iOS review.
+5. [ ] CSV export and import with a preview and duplicate checks. In progress in English and Romanian.
 6. [ ] [Multiple babies and twins](./MULTI_CHILD.md).
 7. [ ] Solids and allergen tracking.
 8. [ ] In-app feedback and store reviews.

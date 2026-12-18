@@ -1,5 +1,9 @@
 # Last session
 
+## 2026-12-18 · CSV transfer
+
+English and Romanian care history export and import are in progress. Google Play shows 1.2.0 release notes. Apple still shows Waiting for Review. No CSV deployment yet.
+
 ## 2026-12-18 · Enfold 1.2.0+30
 
 Drift v16 · 335 Flutter tests passed, one skipped · 25 backend tests passed. [Release notes in English and Romanian](./todos/STORE_RELEASE.md). The last verified store version is 1.1.0+29.

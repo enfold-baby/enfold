@@ -341,6 +341,20 @@ class EnfoldApiClient {
     );
   }
 
+  Future<void> importCareEvents({
+    required String token,
+    required List<Map<String, dynamic>> events,
+  }) async {
+    final result = await _post(
+      '/v1/care-events/import',
+      {'events': events},
+      token: token,
+    );
+    if (result['accepted'] != events.length) {
+      throw ApiException(_l10n.syncFailedSafe);
+    }
+  }
+
   Future<void> createCareEvent({
     required String token,
     required String id,

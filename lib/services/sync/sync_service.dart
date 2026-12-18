@@ -258,8 +258,13 @@ class SyncService {
         deleted++;
       }
 
+      final imports = <CareEvent>[];
       for (final event in pendingUpserts) {
         final details = _decodeDetails(event.detailsJson);
+        if (details['_csv_pending'] == true) {
+          imports.add(event);
+          continue;
+        }
         final payload = (
           type: event.type,
           occurredAt: event.occurredAt,
@@ -318,20 +323,35 @@ class SyncService {
           }
         }
 
-        // A timer may have changed locally during the network request.
-        // Acknowledge only the snapshot we actually uploaded.
-        await (_db.update(_db.careEvents)..where(
-              (e) =>
-                  e.id.equals(event.id) &
-                  e.deletedAt.isNull() &
-                  e.type.equals(event.type) &
-                  e.note.equals(event.note) &
-                  e.occurredAt.equals(event.occurredAt) &
-                  e.detailsJson.equals(event.detailsJson) &
-                  e.clientUpdatedAt.equals(event.clientUpdatedAt),
-            ))
-            .write(const CareEventsCompanion(pendingSync: Value(false)));
+        await _acknowledge(event);
         pushed++;
+      }
+
+      // Regular writes go first. Never fall back to individual creates,
+      // which notify partners and would flood them during a history import.
+      for (var i = 0; i < imports.length; i += 50) {
+        final batch = imports.skip(i).take(50).toList();
+        if ((await _db.careLogDao.getBaby(baby.id))?.serverChildId != serverChildId) {
+          return SyncResult(pushed: pushed, deleted: deleted, error: _l10n.syncLinkBabyFailed);
+        }
+        await _api.importCareEvents(token: session.token, events: [
+          for (final e in batch)
+            {
+              'id': e.id,
+              'child_id': serverChildId,
+              'type': e.type,
+              'occurred_at': e.occurredAt.toUtc().toIso8601String(),
+              'details': _decodeDetails(e.detailsJson)..remove('_csv_pending'),
+              'note': e.note,
+              'client_updated_at': e.clientUpdatedAt.toUtc().toIso8601String(),
+            },
+        ]);
+        await _db.transaction(() async {
+          for (final event in batch) {
+            await _acknowledge(event, imported: true);
+          }
+        });
+        pushed += batch.length;
       }
 
       return SyncResult(pushed: pushed, deleted: deleted);
@@ -573,6 +593,26 @@ class SyncService {
       BabiesCompanion(serverChildId: Value(id)),
     );
     return id;
+  }
+
+  // Edits, deletions and live timer changes during a request stay pending.
+  Future<void> _acknowledge(CareEvent event, {bool imported = false}) async {
+    await (_db.update(_db.careEvents)..where(
+          (e) =>
+              e.id.equals(event.id) &
+              e.deletedAt.isNull() &
+              e.type.equals(event.type) &
+              e.note.equals(event.note) &
+              e.occurredAt.equals(event.occurredAt) &
+              e.detailsJson.equals(event.detailsJson) &
+              e.clientUpdatedAt.equals(event.clientUpdatedAt),
+        ))
+        .write(CareEventsCompanion(
+          pendingSync: const Value(false),
+          detailsJson: imported
+              ? Value(jsonEncode(_decodeDetails(event.detailsJson)..remove('_csv_pending')))
+              : const Value.absent(),
+        ));
   }
 
   Map<String, dynamic> _decodeDetails(String json) {

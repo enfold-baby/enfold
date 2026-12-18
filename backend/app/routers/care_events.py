@@ -3,12 +3,13 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user, require_family_id
 from app.db import get_db
 from app.models import CareEvent, Child, User
-from app.schemas import CareEventCreate, CareEventResponse, CareEventUpdate
+from app.schemas import CareEventCreate, CareEventResponse, CareEventUpdate, CareImportBatch
 from app.services.push import notify_family_partners
 
 router = APIRouter(prefix="/v1/care-events", tags=["care-events"])
@@ -101,6 +102,49 @@ async def list_care_events(
     if not include_live_nursing:
         return [event for event in events if not _nursing_in_progress(event)]
     return list(events)
+
+
+@router.post("/import")
+async def import_care_events(
+    payload: CareImportBatch,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, int]:
+    """Append completed history without sending a notification for every row."""
+    family_id = await require_family_id(user, db)
+    child_id = payload.events[0].child_id
+    await _assert_child_access(db, child_id, family_id)
+    rows = []
+    ids = set()
+    for entry in payload.events:
+        nursing = entry.details.get("nursing")
+        if (
+            entry.child_id != child_id
+            or entry.id in ids
+            or entry.details.get("sleep_in_progress")
+            or (isinstance(nursing, dict) and nursing.get("in_progress"))
+            or (entry.type == "note" and entry.details.get("activity") != "tummy_time")
+        ):
+            raise HTTPException(status_code=422, detail="Invalid care history")
+        ids.add(entry.id)
+        rows.append({
+            **entry.model_dump(),
+            "family_id": family_id,
+            "created_by_user_id": user.id,
+            "created_by_display_name": _author_display_name(user),
+        })
+
+    # A timeout can leave the phone unsure whether a batch was committed.
+    # A retry cannot overwrite subsequent changes or claim another child's IDs.
+    await db.execute(insert(CareEvent).values(rows).on_conflict_do_nothing(index_elements=["id"]))
+    saved = await db.scalars(select(CareEvent.id).where(
+        CareEvent.family_id == family_id, CareEvent.child_id == child_id, CareEvent.id.in_(ids)
+    ))
+    if set(saved.all()) != ids:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Conflicting care history")
+    await db.commit()
+    return {"accepted": len(ids)}
 
 
 @router.post("", response_model=CareEventResponse)

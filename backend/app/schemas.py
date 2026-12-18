@@ -59,6 +59,14 @@ class CareEventCreate(BaseModel):
     client_updated_at: datetime | None = None
 
 
+class ImportedCareEvent(CareEventCreate):
+    id: uuid.UUID
+
+
+class CareImportBatch(BaseModel):
+    events: list[ImportedCareEvent] = Field(min_length=1, max_length=50)
+
+
 class CareEventUpdate(BaseModel):
     type: str | None = Field(
         default=None,

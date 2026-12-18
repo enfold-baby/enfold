@@ -2,8 +2,10 @@
 
 Updated 18 December 2026 · [Product roadmap](../../ROADMAP.md)
 
-- **1.1.0+29** is available in English and Romanian. See the [release notes](../todos/STORE_RELEASE.md).
-- **1.2.0+30 submitted to Apple and Google** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are implemented in English and Romanian and await release.
+- **1.1.0+29** is the current iOS release. See the [release notes](../todos/STORE_RELEASE.md).
+- **1.2.0+30 on Google Play** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are available in English and Romanian on Android. Apple review is pending.
+
+- **Next** · CSV export and import are in progress for English and Romanian.
 
 <details>
 <summary>September 2026 planning history</summary>
