@@ -37,7 +37,8 @@ class CsvStore {
 
   Future<void> checkProfile() async {
     final current = await _db.careLogDao.getBaby(_baby.id);
-    if (_user?.id != _currentUserId() ||
+    if (await _db.careLogDao.selectedBabyId() != _baby.id ||
+        _user?.id != _currentUserId() ||
         current == null ||
         _baby.serverChildId != current.serverChildId ||
         current.name != _baby.name ||

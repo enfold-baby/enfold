@@ -1,5 +1,9 @@
 # Last session
 
+## 2026-12-18 · Multiple babies and twins
+
+English and Romanian profile switching and separate care and growth sync are in progress. Drift v17 and per-child sync are implemented. The profile picker is next. 355 Flutter tests passed, one skipped, and all 31 backend tests passed. No deployment for this feature yet.
+
 ## 2026-12-18 · CSV transfer
 
 Implemented [CSV export and reviewed import](./features/CSV.md) in English and Romanian for a future build. Drift v16 · 351 Flutter tests passed, one skipped · 28 backend tests passed. Google Play shows 1.2.0 in both languages and Apple still reports Waiting for Review for 1.2.0. The iOS release remains 1.1.0.

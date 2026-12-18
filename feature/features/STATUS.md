@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v16** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and awaiting iOS review. The CSV API is pending deployment.
+> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v17** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and awaiting iOS review. CSV and multiple profiles need an API deployment. Drift v17 is unreleased.
 
 ## App shell
 
@@ -160,15 +160,15 @@
 | About + legal (privacy / terms URLs) | ✅ |
 | Language (Device / English / Romanian) | ✅ gen-l10n, 762 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
-## Local database (Drift v16)
+## Local database (Drift v17)
 
 | Table | Purpose |
 |---|---|
-| `babies` | Local baby + `serverChildId` |
+| `babies` | One row per child with a server link and pending edits |
 | `care_events` | Unified log mirror of VPS `care_events` |
 | `pregnancy_profiles` | Due date, kick count |
 | `pregnancy_appointments` | Appointment notes |
-| `app_settings` | Onboarding, units, 12/24-hour clock, partner toggles, theme_mode, last_signed_in_user_id, care_reminders_enabled, show_awake_time, language_tag |
+| `app_settings` | Onboarding, units, 12/24-hour clock, partner toggles, theme_mode, last_signed_in_user_id, care_reminders_enabled, show_awake_time, language_tag, active_baby_id |
 | `growth_measurements` | Weight/length/head |
 | `milestone_achievements` | Milestone done dates |
 | `medication_routines` | Local daily vitamin reminder (name, clock time). Not a repeating log. |
@@ -242,8 +242,8 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 351 passed and one skipped, including bilingual CSV transfer, the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
-| Backend | `backend/tests/`, 28 passed, including batch import, compatibility with older clients and nursing notifications |
+| Unit + widget | `test/`, 355 passed and one skipped, including bilingual CSV transfer, the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Backend | `backend/tests/`, 31 passed, including batch import, compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |
 

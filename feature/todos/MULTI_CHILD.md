@@ -1,6 +1,6 @@
 # Todo — multiple children per family
 
-> **Priority:** P2 · **Status:** 🔲 Not started · **Depends on:** solid partner sync (partially shipped)
+> **Priority:** P2 · **Status:** In progress · 18 December 2026 · **Depends on:** solid partner sync (partially shipped)
 
 ## Why
 

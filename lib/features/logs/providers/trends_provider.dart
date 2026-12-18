@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../core/datetime/calendar_day.dart';
 import '../../../services/database/database_provider.dart';
 import '../../today/models/care_log_entry.dart';
@@ -21,7 +22,7 @@ final trendEntriesProvider = StreamProvider.autoDispose<List<CareLogEntry>>((
 ) {
   final start = ref.watch(trendsStartProvider);
   final dao = ref.watch(databaseProvider).careLogDao;
-  return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => dao.watchTrendLogs(babyId, start).map(mapCareEvents),
   );
 });

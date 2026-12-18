@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../services/database/app_database.dart';
 import '../../../services/database/database_provider.dart';
 import '../../today/models/care_log_details.dart';
@@ -53,7 +54,7 @@ final hubLogsVisibleCountProvider = StateProvider<int>(
 
 final deletedLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final db = ref.read(databaseProvider);
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao.watchSoftDeletedLogs(babyId).map(mapCareEvents),
   );
 });
@@ -65,7 +66,7 @@ final hubLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final day = ref.watch(currentCalendarDayProvider);
   final range = period.resolveRange(() => calendarDayEnd(day));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,
@@ -98,7 +99,7 @@ final feedLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final day = ref.watch(currentCalendarDayProvider);
   final range = period.resolveRange(() => calendarDayEnd(day));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,
@@ -138,7 +139,7 @@ final diaperLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final day = ref.watch(currentCalendarDayProvider);
   final range = period.resolveRange(() => calendarDayEnd(day));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,
@@ -175,7 +176,7 @@ final sleepLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final day = ref.watch(currentCalendarDayProvider);
   final range = period.resolveRange(() => calendarDayEnd(day));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,
@@ -198,7 +199,7 @@ final openSleepProvider = StreamProvider<CareLogEntry?>((ref) {
   final end = calendarDayEnd(ref.watch(currentCalendarDayProvider));
   final start = end.subtract(const Duration(days: 90));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,
@@ -223,7 +224,7 @@ final recentSleepsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final end = calendarDayEnd(ref.watch(currentCalendarDayProvider));
   final start = end.subtract(const Duration(days: 3));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,

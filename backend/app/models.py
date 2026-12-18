@@ -71,6 +71,8 @@ class Child(Base):
     family_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("families.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(120))
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    is_preemie: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    is_additional: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     family: Mapped["Family"] = relationship(back_populates="children")

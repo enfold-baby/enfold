@@ -74,6 +74,36 @@ class $BabiesTable extends Babies with TableInfo<$BabiesTable, Baby> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isAdditionalMeta = const VerificationMeta(
+    'isAdditional',
+  );
+  @override
+  late final GeneratedColumn<bool> isAdditional = GeneratedColumn<bool>(
+    'is_additional',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_additional" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _profilePendingMeta = const VerificationMeta(
+    'profilePending',
+  );
+  @override
+  late final GeneratedColumn<bool> profilePending = GeneratedColumn<bool>(
+    'profile_pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("profile_pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -82,6 +112,8 @@ class $BabiesTable extends Babies with TableInfo<$BabiesTable, Baby> {
     isPreemie,
     createdAt,
     serverChildId,
+    isAdditional,
+    profilePending,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -137,6 +169,24 @@ class $BabiesTable extends Babies with TableInfo<$BabiesTable, Baby> {
         ),
       );
     }
+    if (data.containsKey('is_additional')) {
+      context.handle(
+        _isAdditionalMeta,
+        isAdditional.isAcceptableOrUnknown(
+          data['is_additional']!,
+          _isAdditionalMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profile_pending')) {
+      context.handle(
+        _profilePendingMeta,
+        profilePending.isAcceptableOrUnknown(
+          data['profile_pending']!,
+          _profilePendingMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -170,6 +220,14 @@ class $BabiesTable extends Babies with TableInfo<$BabiesTable, Baby> {
         DriftSqlType.string,
         data['${effectivePrefix}server_child_id'],
       ),
+      isAdditional: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_additional'],
+      )!,
+      profilePending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}profile_pending'],
+      )!,
     );
   }
 
@@ -186,6 +244,10 @@ class Baby extends DataClass implements Insertable<Baby> {
   final bool isPreemie;
   final DateTime createdAt;
   final String? serverChildId;
+
+  /// Only the primary placeholder may adopt an existing family child.
+  final bool isAdditional;
+  final bool profilePending;
   const Baby({
     required this.id,
     required this.name,
@@ -193,6 +255,8 @@ class Baby extends DataClass implements Insertable<Baby> {
     required this.isPreemie,
     required this.createdAt,
     this.serverChildId,
+    required this.isAdditional,
+    required this.profilePending,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -207,6 +271,8 @@ class Baby extends DataClass implements Insertable<Baby> {
     if (!nullToAbsent || serverChildId != null) {
       map['server_child_id'] = Variable<String>(serverChildId);
     }
+    map['is_additional'] = Variable<bool>(isAdditional);
+    map['profile_pending'] = Variable<bool>(profilePending);
     return map;
   }
 
@@ -222,6 +288,8 @@ class Baby extends DataClass implements Insertable<Baby> {
       serverChildId: serverChildId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverChildId),
+      isAdditional: Value(isAdditional),
+      profilePending: Value(profilePending),
     );
   }
 
@@ -237,6 +305,8 @@ class Baby extends DataClass implements Insertable<Baby> {
       isPreemie: serializer.fromJson<bool>(json['isPreemie']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       serverChildId: serializer.fromJson<String?>(json['serverChildId']),
+      isAdditional: serializer.fromJson<bool>(json['isAdditional']),
+      profilePending: serializer.fromJson<bool>(json['profilePending']),
     );
   }
   @override
@@ -249,6 +319,8 @@ class Baby extends DataClass implements Insertable<Baby> {
       'isPreemie': serializer.toJson<bool>(isPreemie),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'serverChildId': serializer.toJson<String?>(serverChildId),
+      'isAdditional': serializer.toJson<bool>(isAdditional),
+      'profilePending': serializer.toJson<bool>(profilePending),
     };
   }
 
@@ -259,6 +331,8 @@ class Baby extends DataClass implements Insertable<Baby> {
     bool? isPreemie,
     DateTime? createdAt,
     Value<String?> serverChildId = const Value.absent(),
+    bool? isAdditional,
+    bool? profilePending,
   }) => Baby(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -268,6 +342,8 @@ class Baby extends DataClass implements Insertable<Baby> {
     serverChildId: serverChildId.present
         ? serverChildId.value
         : this.serverChildId,
+    isAdditional: isAdditional ?? this.isAdditional,
+    profilePending: profilePending ?? this.profilePending,
   );
   Baby copyWithCompanion(BabiesCompanion data) {
     return Baby(
@@ -279,6 +355,12 @@ class Baby extends DataClass implements Insertable<Baby> {
       serverChildId: data.serverChildId.present
           ? data.serverChildId.value
           : this.serverChildId,
+      isAdditional: data.isAdditional.present
+          ? data.isAdditional.value
+          : this.isAdditional,
+      profilePending: data.profilePending.present
+          ? data.profilePending.value
+          : this.profilePending,
     );
   }
 
@@ -290,14 +372,24 @@ class Baby extends DataClass implements Insertable<Baby> {
           ..write('birthDate: $birthDate, ')
           ..write('isPreemie: $isPreemie, ')
           ..write('createdAt: $createdAt, ')
-          ..write('serverChildId: $serverChildId')
+          ..write('serverChildId: $serverChildId, ')
+          ..write('isAdditional: $isAdditional, ')
+          ..write('profilePending: $profilePending')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, birthDate, isPreemie, createdAt, serverChildId);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    birthDate,
+    isPreemie,
+    createdAt,
+    serverChildId,
+    isAdditional,
+    profilePending,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -307,7 +399,9 @@ class Baby extends DataClass implements Insertable<Baby> {
           other.birthDate == this.birthDate &&
           other.isPreemie == this.isPreemie &&
           other.createdAt == this.createdAt &&
-          other.serverChildId == this.serverChildId);
+          other.serverChildId == this.serverChildId &&
+          other.isAdditional == this.isAdditional &&
+          other.profilePending == this.profilePending);
 }
 
 class BabiesCompanion extends UpdateCompanion<Baby> {
@@ -317,6 +411,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
   final Value<bool> isPreemie;
   final Value<DateTime> createdAt;
   final Value<String?> serverChildId;
+  final Value<bool> isAdditional;
+  final Value<bool> profilePending;
   final Value<int> rowid;
   const BabiesCompanion({
     this.id = const Value.absent(),
@@ -325,6 +421,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
     this.isPreemie = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.serverChildId = const Value.absent(),
+    this.isAdditional = const Value.absent(),
+    this.profilePending = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BabiesCompanion.insert({
@@ -334,6 +432,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
     this.isPreemie = const Value.absent(),
     required DateTime createdAt,
     this.serverChildId = const Value.absent(),
+    this.isAdditional = const Value.absent(),
+    this.profilePending = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -345,6 +445,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
     Expression<bool>? isPreemie,
     Expression<DateTime>? createdAt,
     Expression<String>? serverChildId,
+    Expression<bool>? isAdditional,
+    Expression<bool>? profilePending,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -354,6 +456,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
       if (isPreemie != null) 'is_preemie': isPreemie,
       if (createdAt != null) 'created_at': createdAt,
       if (serverChildId != null) 'server_child_id': serverChildId,
+      if (isAdditional != null) 'is_additional': isAdditional,
+      if (profilePending != null) 'profile_pending': profilePending,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -365,6 +469,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
     Value<bool>? isPreemie,
     Value<DateTime>? createdAt,
     Value<String?>? serverChildId,
+    Value<bool>? isAdditional,
+    Value<bool>? profilePending,
     Value<int>? rowid,
   }) {
     return BabiesCompanion(
@@ -374,6 +480,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
       isPreemie: isPreemie ?? this.isPreemie,
       createdAt: createdAt ?? this.createdAt,
       serverChildId: serverChildId ?? this.serverChildId,
+      isAdditional: isAdditional ?? this.isAdditional,
+      profilePending: profilePending ?? this.profilePending,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -399,6 +507,12 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
     if (serverChildId.present) {
       map['server_child_id'] = Variable<String>(serverChildId.value);
     }
+    if (isAdditional.present) {
+      map['is_additional'] = Variable<bool>(isAdditional.value);
+    }
+    if (profilePending.present) {
+      map['profile_pending'] = Variable<bool>(profilePending.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -414,6 +528,8 @@ class BabiesCompanion extends UpdateCompanion<Baby> {
           ..write('isPreemie: $isPreemie, ')
           ..write('createdAt: $createdAt, ')
           ..write('serverChildId: $serverChildId, ')
+          ..write('isAdditional: $isAdditional, ')
+          ..write('profilePending: $profilePending, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2000,6 +2116,17 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _activeBabyIdMeta = const VerificationMeta(
+    'activeBabyId',
+  );
+  @override
+  late final GeneratedColumn<String> activeBabyId = GeneratedColumn<String>(
+    'active_baby_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2013,6 +2140,7 @@ class $AppSettingsTable extends AppSettings
     use24HourTime,
     showAwakeTime,
     languageTag,
+    activeBabyId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2116,6 +2244,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('active_baby_id')) {
+      context.handle(
+        _activeBabyIdMeta,
+        activeBabyId.isAcceptableOrUnknown(
+          data['active_baby_id']!,
+          _activeBabyIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2169,6 +2306,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}language_tag'],
       ),
+      activeBabyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_baby_id'],
+      ),
     );
   }
 
@@ -2200,6 +2341,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
 
   /// Forced UI language as a BCP 47 tag ("ro", "en"). Null follows the device.
   final String? languageTag;
+  final String? activeBabyId;
   const AppSetting({
     required this.id,
     required this.onboardingCompleted,
@@ -2212,6 +2354,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.use24HourTime,
     required this.showAwakeTime,
     this.languageTag,
+    this.activeBabyId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2235,6 +2378,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     if (!nullToAbsent || languageTag != null) {
       map['language_tag'] = Variable<String>(languageTag);
     }
+    if (!nullToAbsent || activeBabyId != null) {
+      map['active_baby_id'] = Variable<String>(activeBabyId);
+    }
     return map;
   }
 
@@ -2255,6 +2401,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       languageTag: languageTag == null && nullToAbsent
           ? const Value.absent()
           : Value(languageTag),
+      activeBabyId: activeBabyId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeBabyId),
     );
   }
 
@@ -2285,6 +2434,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       use24HourTime: serializer.fromJson<bool>(json['use24HourTime']),
       showAwakeTime: serializer.fromJson<bool>(json['showAwakeTime']),
       languageTag: serializer.fromJson<String?>(json['languageTag']),
+      activeBabyId: serializer.fromJson<String?>(json['activeBabyId']),
     );
   }
   @override
@@ -2306,6 +2456,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'use24HourTime': serializer.toJson<bool>(use24HourTime),
       'showAwakeTime': serializer.toJson<bool>(showAwakeTime),
       'languageTag': serializer.toJson<String?>(languageTag),
+      'activeBabyId': serializer.toJson<String?>(activeBabyId),
     };
   }
 
@@ -2321,6 +2472,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     bool? use24HourTime,
     bool? showAwakeTime,
     Value<String?> languageTag = const Value.absent(),
+    Value<String?> activeBabyId = const Value.absent(),
   }) => AppSetting(
     id: id ?? this.id,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -2337,6 +2489,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     use24HourTime: use24HourTime ?? this.use24HourTime,
     showAwakeTime: showAwakeTime ?? this.showAwakeTime,
     languageTag: languageTag.present ? languageTag.value : this.languageTag,
+    activeBabyId: activeBabyId.present ? activeBabyId.value : this.activeBabyId,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -2369,6 +2522,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       languageTag: data.languageTag.present
           ? data.languageTag.value
           : this.languageTag,
+      activeBabyId: data.activeBabyId.present
+          ? data.activeBabyId.value
+          : this.activeBabyId,
     );
   }
 
@@ -2385,7 +2541,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('careRemindersEnabled: $careRemindersEnabled, ')
           ..write('use24HourTime: $use24HourTime, ')
           ..write('showAwakeTime: $showAwakeTime, ')
-          ..write('languageTag: $languageTag')
+          ..write('languageTag: $languageTag, ')
+          ..write('activeBabyId: $activeBabyId')
           ..write(')'))
         .toString();
   }
@@ -2403,6 +2560,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     use24HourTime,
     showAwakeTime,
     languageTag,
+    activeBabyId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2418,7 +2576,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.careRemindersEnabled == this.careRemindersEnabled &&
           other.use24HourTime == this.use24HourTime &&
           other.showAwakeTime == this.showAwakeTime &&
-          other.languageTag == this.languageTag);
+          other.languageTag == this.languageTag &&
+          other.activeBabyId == this.activeBabyId);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -2433,6 +2592,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<bool> use24HourTime;
   final Value<bool> showAwakeTime;
   final Value<String?> languageTag;
+  final Value<String?> activeBabyId;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
@@ -2445,6 +2605,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.use24HourTime = const Value.absent(),
     this.showAwakeTime = const Value.absent(),
     this.languageTag = const Value.absent(),
+    this.activeBabyId = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -2458,6 +2619,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.use24HourTime = const Value.absent(),
     this.showAwakeTime = const Value.absent(),
     this.languageTag = const Value.absent(),
+    this.activeBabyId = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -2471,6 +2633,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<bool>? use24HourTime,
     Expression<bool>? showAwakeTime,
     Expression<String>? languageTag,
+    Expression<String>? activeBabyId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2489,6 +2652,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (use24HourTime != null) 'use24_hour_time': use24HourTime,
       if (showAwakeTime != null) 'show_awake_time': showAwakeTime,
       if (languageTag != null) 'language_tag': languageTag,
+      if (activeBabyId != null) 'active_baby_id': activeBabyId,
     });
   }
 
@@ -2504,6 +2668,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<bool>? use24HourTime,
     Value<bool>? showAwakeTime,
     Value<String?>? languageTag,
+    Value<String?>? activeBabyId,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -2519,6 +2684,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       use24HourTime: use24HourTime ?? this.use24HourTime,
       showAwakeTime: showAwakeTime ?? this.showAwakeTime,
       languageTag: languageTag ?? this.languageTag,
+      activeBabyId: activeBabyId ?? this.activeBabyId,
     );
   }
 
@@ -2566,6 +2732,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (languageTag.present) {
       map['language_tag'] = Variable<String>(languageTag.value);
     }
+    if (activeBabyId.present) {
+      map['active_baby_id'] = Variable<String>(activeBabyId.value);
+    }
     return map;
   }
 
@@ -2582,7 +2751,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('careRemindersEnabled: $careRemindersEnabled, ')
           ..write('use24HourTime: $use24HourTime, ')
           ..write('showAwakeTime: $showAwakeTime, ')
-          ..write('languageTag: $languageTag')
+          ..write('languageTag: $languageTag, ')
+          ..write('activeBabyId: $activeBabyId')
           ..write(')'))
         .toString();
   }
@@ -4335,6 +4505,8 @@ typedef $$BabiesTableCreateCompanionBuilder =
       Value<bool> isPreemie,
       required DateTime createdAt,
       Value<String?> serverChildId,
+      Value<bool> isAdditional,
+      Value<bool> profilePending,
       Value<int> rowid,
     });
 typedef $$BabiesTableUpdateCompanionBuilder =
@@ -4345,6 +4517,8 @@ typedef $$BabiesTableUpdateCompanionBuilder =
       Value<bool> isPreemie,
       Value<DateTime> createdAt,
       Value<String?> serverChildId,
+      Value<bool> isAdditional,
+      Value<bool> profilePending,
       Value<int> rowid,
     });
 
@@ -4384,6 +4558,16 @@ class $$BabiesTableFilterComposer
 
   ColumnFilters<String> get serverChildId => $composableBuilder(
     column: $table.serverChildId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isAdditional => $composableBuilder(
+    column: $table.isAdditional,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get profilePending => $composableBuilder(
+    column: $table.profilePending,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4426,6 +4610,16 @@ class $$BabiesTableOrderingComposer
     column: $table.serverChildId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isAdditional => $composableBuilder(
+    column: $table.isAdditional,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get profilePending => $composableBuilder(
+    column: $table.profilePending,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BabiesTableAnnotationComposer
@@ -4454,6 +4648,16 @@ class $$BabiesTableAnnotationComposer
 
   GeneratedColumn<String> get serverChildId => $composableBuilder(
     column: $table.serverChildId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isAdditional => $composableBuilder(
+    column: $table.isAdditional,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get profilePending => $composableBuilder(
+    column: $table.profilePending,
     builder: (column) => column,
   );
 }
@@ -4492,6 +4696,8 @@ class $$BabiesTableTableManager
                 Value<bool> isPreemie = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> serverChildId = const Value.absent(),
+                Value<bool> isAdditional = const Value.absent(),
+                Value<bool> profilePending = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BabiesCompanion(
                 id: id,
@@ -4500,6 +4706,8 @@ class $$BabiesTableTableManager
                 isPreemie: isPreemie,
                 createdAt: createdAt,
                 serverChildId: serverChildId,
+                isAdditional: isAdditional,
+                profilePending: profilePending,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4510,6 +4718,8 @@ class $$BabiesTableTableManager
                 Value<bool> isPreemie = const Value.absent(),
                 required DateTime createdAt,
                 Value<String?> serverChildId = const Value.absent(),
+                Value<bool> isAdditional = const Value.absent(),
+                Value<bool> profilePending = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BabiesCompanion.insert(
                 id: id,
@@ -4518,6 +4728,8 @@ class $$BabiesTableTableManager
                 isPreemie: isPreemie,
                 createdAt: createdAt,
                 serverChildId: serverChildId,
+                isAdditional: isAdditional,
+                profilePending: profilePending,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5316,6 +5528,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> use24HourTime,
       Value<bool> showAwakeTime,
       Value<String?> languageTag,
+      Value<String?> activeBabyId,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -5330,6 +5543,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> use24HourTime,
       Value<bool> showAwakeTime,
       Value<String?> languageTag,
+      Value<String?> activeBabyId,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -5393,6 +5607,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get languageTag => $composableBuilder(
     column: $table.languageTag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activeBabyId => $composableBuilder(
+    column: $table.activeBabyId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5460,6 +5679,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.languageTag,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get activeBabyId => $composableBuilder(
+    column: $table.activeBabyId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -5521,6 +5745,11 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.languageTag,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get activeBabyId => $composableBuilder(
+    column: $table.activeBabyId,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -5565,6 +5794,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> use24HourTime = const Value.absent(),
                 Value<bool> showAwakeTime = const Value.absent(),
                 Value<String?> languageTag = const Value.absent(),
+                Value<String?> activeBabyId = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
@@ -5577,6 +5807,7 @@ class $$AppSettingsTableTableManager
                 use24HourTime: use24HourTime,
                 showAwakeTime: showAwakeTime,
                 languageTag: languageTag,
+                activeBabyId: activeBabyId,
               ),
           createCompanionCallback:
               ({
@@ -5591,6 +5822,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> use24HourTime = const Value.absent(),
                 Value<bool> showAwakeTime = const Value.absent(),
                 Value<String?> languageTag = const Value.absent(),
+                Value<String?> activeBabyId = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 onboardingCompleted: onboardingCompleted,
@@ -5603,6 +5835,7 @@ class $$AppSettingsTableTableManager
                 use24HourTime: use24HourTime,
                 showAwakeTime: showAwakeTime,
                 languageTag: languageTag,
+                activeBabyId: activeBabyId,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

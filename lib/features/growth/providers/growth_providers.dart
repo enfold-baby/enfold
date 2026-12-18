@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../services/database/app_database.dart';
 import '../../../services/database/database_provider.dart';
 import '../data/milestone_catalog.dart';
@@ -20,7 +21,7 @@ GrowthMeasurementEntry _mapMeasurement(GrowthMeasurement row) {
 final growthMeasurementsProvider =
     StreamProvider<List<GrowthMeasurementEntry>>((ref) {
   final db = ref.read(databaseProvider);
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.growthDao
         .watchMeasurements(babyId)
         .map((rows) => rows.map(_mapMeasurement).toList()),
@@ -29,7 +30,7 @@ final growthMeasurementsProvider =
 
 final milestoneStatusesProvider = StreamProvider<List<MilestoneStatus>>((ref) {
   final db = ref.read(databaseProvider);
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.growthDao.watchMilestoneAchievements(babyId).map((rows) {
       final achievedByKey = {
         for (final row in rows) row.milestoneKey: row.achievedAt,

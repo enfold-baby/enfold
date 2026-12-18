@@ -212,8 +212,13 @@ void main() {
     expect(await db.select(db.milestoneAchievements).get(), isEmpty);
   });
 
-  test('a clear removes the key from every family child', () async {
+  test('clearing one milestone preserves the same key on a sibling', () async {
     api.childIds = ['server-child-1', 'server-child-2'];
+    api.milestones['server-child-1|coos'] = RemoteMilestone(
+      childId: 'server-child-1',
+      milestoneKey: 'coos',
+      achievedAt: DateTime(2026, 8, 24),
+    );
     api.milestones['server-child-2|coos'] = RemoteMilestone(
       childId: 'server-child-2',
       milestoneKey: 'coos',
@@ -224,7 +229,10 @@ void main() {
 
     await sync.syncGrowth(session: _session);
 
-    expect(api.deletedMilestoneKeys, ['server-child-2|coos']);
+    expect(api.deletedMilestoneKeys, ['server-child-1|coos']);
+    expect(api.milestones.keys, ['server-child-2|coos']);
+    final sibling = (await db.careLogDao.profiles()).singleWhere((b)=>b.isAdditional);
+    expect((await db.growthDao.watchMilestoneAchievements(sibling.id).first).single.milestoneKey,'coos');
     expect(await db.growthDao.watchMilestoneAchievements(babyId).first, isEmpty);
   });
 

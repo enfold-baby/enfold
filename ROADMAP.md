@@ -23,9 +23,10 @@ Google Play now lists [1.2.0 (build 30)](feature/todos/STORE_RELEASE.md) in Engl
 
 5. **[CSV export and import](feature/features/CSV.md) · Awaiting release**. Save all completed care entries or choose a period. Review new, duplicate and invalid rows before adding anything. English and Romanian files work in either language.
 
+6. **[Multiple babies and twins](feature/todos/MULTI_CHILD.md) · In progress**. Switch profiles on Today or in Settings. Each child has separate care history, growth and timers.
+
 ## Later
 
-6. Separate profiles for twins and siblings, including independent care history and timers.
 7. Solids and allergen logs.
 8. In-app feedback and optional store review prompts.
 

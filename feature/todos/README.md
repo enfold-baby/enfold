@@ -12,7 +12,7 @@ Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026. Stil
 3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Available on Android, awaiting iOS review.
 4. [x] [Visual daily timeline](../features/STATUS.md#daily-timeline) in English and Romanian. Available on Android, awaiting iOS review.
 5. [x] [CSV export and import](../features/CSV.md) in English and Romanian. Implemented, awaiting API deployment and app release.
-6. [ ] [Multiple babies and twins](./MULTI_CHILD.md).
+6. [ ] [Multiple babies and twins](./MULTI_CHILD.md). In progress in English and Romanian.
 7. [ ] Solids and allergen tracking.
 8. [ ] In-app feedback and store reviews.
 

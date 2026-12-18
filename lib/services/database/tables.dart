@@ -9,6 +9,9 @@ class Babies extends Table {
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get serverChildId => text().nullable()();
+  /// Only the primary placeholder may adopt an existing family child.
+  BoolColumn get isAdditional => boolean().withDefault(const Constant(false))();
+  BoolColumn get profilePending => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -120,6 +123,7 @@ class AppSettings extends Table {
       boolean().withDefault(const Constant(true))();
   /// Forced UI language as a BCP 47 tag ("ro", "en"). Null follows the device.
   TextColumn get languageTag => text().nullable()();
+  TextColumn get activeBabyId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

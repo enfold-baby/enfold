@@ -204,7 +204,7 @@ void main() {
     expect(baby.serverChildId, goodId);
   });
 
-  test('pullRemote merges care events from all family children', () async {
+  test('pullRemote separates care events for each family child', () async {
     const localBabyId = 'local-baby';
     await db.into(db.babies).insert(
           BabiesCompanion.insert(
@@ -225,8 +225,11 @@ void main() {
 
     expect(result.ok, isTrue, reason: result.error);
     expect(result.pulled, 2);
-    final ids = (await db.select(db.careEvents).get()).map((e) => e.id).toSet();
-    expect(ids, {'feed-a', 'sleep-b'});
+    final profiles = await db.careLogDao.profiles();
+    final rows = await db.select(db.careEvents).get();
+    expect(profiles, hasLength(2));
+    expect(rows.singleWhere((e)=>e.id=='feed-a').babyId,profiles.first.id);
+    expect(rows.singleWhere((e)=>e.id=='sleep-b').babyId,profiles.last.id);
   });
 
   test('pullRemote fills a placeholder baby from the server child', () async {

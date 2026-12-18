@@ -42,9 +42,18 @@ class AccountSwitchService {
       await _db.delete(_db.milestoneAchievements).go();
       await _db.delete(_db.pregnancyAppointments).go();
       await _db.delete(_db.pregnancyProfiles).go();
-      await _db.update(_db.babies).write(
-            const BabiesCompanion(serverChildId: Value(null)),
-          );
+      final profiles = await _db.careLogDao.profiles();
+      if (profiles.isNotEmpty) {
+        final id = profiles.first.id;
+        await (_db.delete(_db.babies)..where((b) => b.id.equals(id).not())).go();
+        await _db.update(_db.babies).write(
+          const BabiesCompanion(
+            name: Value('Baby'), birthDate: Value(null), isPreemie: Value(false),
+            isAdditional: Value(false), profilePending: Value(false), serverChildId: Value(null),
+          ),
+        );
+        await _db.careLogDao.selectBaby(id);
+      }
     });
   }
 

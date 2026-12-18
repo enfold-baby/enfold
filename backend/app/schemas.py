@@ -37,11 +37,17 @@ class UserProfileUpdate(BaseModel):
 
 
 class ChildCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=120)
+    name: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    is_preemie: bool = False
     birth_date: date | None = None
 
 
+class AdditionalChildCreate(ChildCreate):
+    id: uuid.UUID
+
+
 class ChildResponse(BaseModel):
+    is_preemie: bool
     id: uuid.UUID
     family_id: uuid.UUID
     name: str

@@ -92,13 +92,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
 
   Future<String>? _ensureDefaultBabyInFlight;
 
-  /// Returns the one local baby, creating it on first launch.
-  ///
-  /// Many providers call this at the same time on a fresh install. Without
-  /// serialising them, each saw an empty table and inserted its own "Baby",
-  /// so the name typed in onboarding landed on a row other screens never
-  /// read. Concurrent callers now share one future and the oldest row wins.
-  /// Name of the placeholder baby a fresh install starts with.
+  /// Keep the v16 placeholder and its ID on first launch after upgrading.
   static const defaultBabyName = 'Baby';
 
   Future<String> ensureDefaultBaby() {
@@ -111,22 +105,80 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return future;
   }
 
-  Future<String> _ensureDefaultBabyOnce() async {
-    final existing = await (select(babies)
-          ..orderBy([(b) => OrderingTerm.asc(b.createdAt)])
-          ..limit(1))
-        .getSingleOrNull();
-    if (existing != null) return existing.id;
+  SimpleSelectStatement<$BabiesTable, Baby> _profiles() =>
+      select(babies)..orderBy([
+        (b) => OrderingTerm.asc(b.isAdditional),
+        (b) => OrderingTerm.asc(b.createdAt),
+        (b) => OrderingTerm.asc(b.id),
+      ]);
 
+  Future<List<Baby>> profiles() => _profiles().get();
+  Stream<List<Baby>> watchProfiles() => _profiles().watch();
+
+  // Read the selection and profiles in one query. A missing or stale setting
+  // falls back to the original profile. Changing a preference never relinks it.
+  Selectable<Baby> _selected() {
+    final settings = attachedDatabase.appSettings;
+    final query = select(babies).join([
+      leftOuterJoin(settings, settings.id.equals(1), useColumns: false),
+    ])..orderBy([
+      OrderingTerm.desc(babies.id.equalsExp(settings.activeBabyId)),
+      OrderingTerm.asc(babies.isAdditional),
+      OrderingTerm.asc(babies.createdAt),
+      OrderingTerm.asc(babies.id),
+    ])..limit(1);
+    return query.map((row) => row.readTable(babies));
+  }
+
+  Future<String?> selectedBabyId() async => (await _selected().getSingleOrNull())?.id;
+
+  Stream<Baby> watchSelectedBaby() async* {
+    await ensureDefaultBaby();
+    yield* _selected().watchSingle().distinct();
+  }
+
+  Future<String> _ensureDefaultBabyOnce() async {
+    final existing = await _selected().getSingleOrNull();
+    if (existing != null) return existing.id;
     final id = _uuid.v4();
     await into(babies).insert(
-      BabiesCompanion.insert(
-        id: id,
-        name: defaultBabyName,
-        createdAt: DateTime.now(),
-      ),
+      BabiesCompanion.insert(id: id, name: defaultBabyName, createdAt: DateTime.now()),
     );
     return id;
+  }
+
+  Future<void> selectBaby(String id) async {
+    if (await getBaby(id) == null) throw StateError('Unknown baby');
+    final settings = attachedDatabase.appSettings;
+    await attachedDatabase.settingsDao.ensureSettings();
+    await (update(settings)..where((s) => s.id.equals(1))).write(
+      AppSettingsCompanion(activeBabyId: Value(id)),
+    );
+  }
+
+  Future<String> addBaby({
+    required String name,
+    DateTime? birthDate,
+    required bool isPreemie,
+  }) async {
+    if (name.trim().isEmpty || name.trim().length > 120) {
+      throw ArgumentError('Invalid baby name');
+    }
+    await ensureDefaultBaby();
+    return transaction(() async {
+      final id = _uuid.v4();
+      await into(babies).insert(BabiesCompanion.insert(
+        id: id,
+        name: name.trim(),
+        createdAt: DateTime.now(),
+        birthDate: Value(birthDate),
+        isPreemie: Value(isPreemie),
+        isAdditional: const Value(true),
+        profilePending: const Value(true),
+      ));
+      await selectBaby(id);
+      return id;
+    });
   }
 
   /// The latest completed entry, independent of the calendar day and filters
@@ -452,6 +504,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
         name: Value(name),
         birthDate: Value(birthDate),
         isPreemie: Value(isPreemie),
+        profilePending: const Value(true),
       ),
     );
   }
@@ -511,6 +564,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
   Future<int> upsertRemoteCareEvents({
     required String babyId,
     required List<RemoteCareEvent> events,
+    bool splitLegacyHistory = false,
     DateTime? since,
   }) async {
     // Load matches in batches, including rows that have moved across the
@@ -536,9 +590,15 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
       if (existing != null) {
         // An acknowledged deletion can reappear when a partner restores it.
         // A pending local delete still wins until it has reached the server.
-        if (existing.babyId != babyId || existing.pendingSync) {
+        if (existing.babyId != babyId && splitLegacyHistory) {
+          // v16 stored several server children under the same local baby.
+          // Move by confirmed event ID, retaining any unsent edit or delete.
+          await (update(careEvents)..where((e) => e.id.equals(remote.id)))
+              .write(CareEventsCompanion(babyId: Value(babyId)));
+        } else if (existing.babyId != babyId) {
           continue;
         }
+        if (existing.pendingSync) continue;
         // Drift stores these dates as whole Unix seconds. Compare at that
         // precision, but still detect edits within a second (e.g. side changes).
         if (existing.deletedAt == null &&

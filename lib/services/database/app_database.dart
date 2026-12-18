@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +106,22 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 16) {
             await m.addColumn(appSettings, appSettings.languageTag);
+          }
+          if (from < 17) {
+            await m.addColumn(babies, babies.isAdditional);
+            await m.addColumn(babies, babies.profilePending);
+            if (from >= 4) await m.addColumn(appSettings, appSettings.activeBabyId);
+            // v16 profile edits were device-only. Preserve them on upgrade.
+            await customStatement(
+              "UPDATE babies SET profile_pending = 1 WHERE is_preemie = 1 "
+              "OR name <> 'Baby' OR birth_date IS NOT NULL",
+            );
+            // Keep the existing primary and its IDs. Additional family profiles
+            // are materialised by the first complete remote snapshot.
+            await customStatement(
+              'UPDATE app_settings SET active_baby_id = '
+              '(SELECT id FROM babies ORDER BY created_at, id LIMIT 1) WHERE id = 1',
+            );
           }
         },
       );

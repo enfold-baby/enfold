@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../services/database/database_provider.dart';
 import '../../logs/models/log_period_filter.dart';
 import '../../logs/providers/logs_providers.dart';
@@ -29,7 +30,7 @@ final pumpingLogsProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final day = ref.watch(currentCalendarDayProvider);
   final range = period.resolveRange(() => calendarDayEnd(day));
 
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchLogsInRange(
           babyId: babyId,

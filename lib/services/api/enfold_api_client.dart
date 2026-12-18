@@ -37,12 +37,14 @@ class ChildProfile {
     required this.name,
     this.familyId,
     this.birthDate,
+    this.isPreemie = false,
   });
 
   final String id;
   final String name;
   final String? familyId;
   final DateTime? birthDate;
+  final bool isPreemie;
 
   factory ChildProfile.fromJson(Map<String, dynamic> json) {
     final rawBirthDate = json['birth_date'] as String?;
@@ -50,6 +52,7 @@ class ChildProfile {
       id: json['id'] as String,
       name: json['name'] as String,
       familyId: json['family_id'] as String?,
+      isPreemie: json['is_preemie'] == true,
       birthDate: rawBirthDate == null ? null : DateTime.tryParse(rawBirthDate),
     );
   }
@@ -156,7 +159,7 @@ class EnfoldApiClient {
       _syncResponse(_http.get(uri, headers: _headers(token)));
 
   Future<List<ChildProfile>> listChildren(String token) async {
-    final response = await _syncRead(Uri.parse('$_baseUrl/v1/children'), token);
+    final response = await _syncRead(Uri.parse('$_baseUrl/v1/children?include_siblings=true'), token);
     final body = _decode(response);
     return [
       for (final item in body as List<dynamic>)
@@ -173,8 +176,28 @@ class EnfoldApiClient {
     if (birthDate != null) {
       payload['birth_date'] = birthDate.toIso8601String().split('T').first;
     }
-    final body = await _post('/v1/children', payload, token: token);
+    final body = await _post('/v1/children?primary_only=true', payload, token: token);
     return ChildProfile.fromJson(body);
+  }
+
+  Future<ChildProfile> saveChildProfile({
+    required String token,
+    required String id,
+    required String name,
+    required DateTime? birthDate,
+    required bool isPreemie,
+    required bool create,
+  }) async {
+    final body = <String, dynamic>{
+      'name': name,
+      'birth_date': birthDate?.toIso8601String().split('T').first,
+      'is_preemie': isPreemie,
+      if (create) 'id': id,
+    };
+    final result = create
+        ? await _post('/v1/children/additional', body, token: token)
+        : await _patch('/v1/children/$id', body, token: token);
+    return ChildProfile.fromJson(result);
   }
 
   /// With [since] the server returns every event from then on; without it,
@@ -424,7 +447,7 @@ class EnfoldApiClient {
     String path,
     Future<http.Response> request,
   ) {
-    if (path == '/v1/children' ||
+    if (path.startsWith('/v1/children') ||
         path.startsWith('/v1/care-events') ||
         path.startsWith('/v1/growth-measurements') ||
         path.startsWith('/v1/milestones')) {

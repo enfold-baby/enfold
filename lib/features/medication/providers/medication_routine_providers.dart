@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../services/care_surfaces/care_surfaces.dart';
 import '../../../services/database/app_database.dart';
 import '../../../services/database/database_provider.dart';
@@ -25,7 +26,7 @@ final medicationRoutineSchedulerProvider =
 final medicationRoutinesProvider =
     StreamProvider<List<MedicationRoutine>>((ref) {
   final db = ref.read(databaseProvider);
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.medicationRoutineDao.watchForBaby(babyId),
   );
 });
@@ -128,8 +129,12 @@ class MedicationRoutineActions {
   }
 
   Future<void> giveNow(MedicationRoutine routine) async {
-    if (await _loggedToday(routine.name)) return;
+    final dao = _ref.read(databaseProvider).careLogDao;
+    if (await dao.getBaby(routine.babyId) == null) return;
+    final logs = mapCareEvents(await dao.getTodayLogs(routine.babyId));
+    if (medicationLoggedToday(name:routine.name, todayLogs: logs)) return;
     await _ref.read(careLogActionsProvider).saveLog(
+          forBabyId: routine.babyId,
           type: LogType.medication,
           occurredAt: DateTime.now(),
           details: CareLogDetails(
@@ -174,44 +179,31 @@ class MedicationRoutineActions {
     }
   }
 
+  // Keep all siblings scheduled when the selected profile changes.
   Future<void> resync() async {
     final db = _ref.read(databaseProvider);
-    final baby = _ref.read(activeBabyProvider).valueOrNull;
-    final babyId = baby?.id ?? await db.careLogDao.ensureDefaultBaby();
-    final routines = await db.medicationRoutineDao.listForBaby(babyId);
-    final todayLogs =
-        _ref.read(todayMedicationLogsProvider).valueOrNull ?? const [];
-    final now = DateTime.now();
-    final jobs = <MedicationReminderJob>[
-      for (final routine in routines)
-        if (routine.enabled)
-          MedicationReminderJob(
-            routineId: routine.id,
-            name: routine.name,
-            when: nextMedicationReminderAt(
-              hour: routine.hour,
-              minute: routine.minute,
-              now: now,
-              alreadyLoggedToday: medicationLoggedToday(
-                name: routine.name,
-                todayLogs: todayLogs,
-              ),
-              snoozeUntil: routine.snoozeUntil,
-            ),
-          ),
-    ];
     final l10n = await _ref.read(appL10nProvider.future);
+    final now = DateTime.now();
+    final jobs = <MedicationReminderJob>[];
+    for (final baby in await db.careLogDao.profiles()) {
+      final routines = await db.medicationRoutineDao.listForBaby(baby.id);
+      if (routines.isEmpty) continue;
+      final logs = mapCareEvents(await db.careLogDao.getTodayLogs(baby.id));
+      for(final routine in routines.where((r)=>r.enabled)) {
+        jobs.add(MedicationReminderJob(
+          babyName: baby.name == 'Baby' ? l10n.commonBabyFallbackName : baby.name,
+          routineId: routine.id,
+          name: routine.name,
+          when: nextMedicationReminderAt(
+            hour: routine.hour, minute: routine.minute, now: now,
+            alreadyLoggedToday: medicationLoggedToday(name:routine.name,todayLogs:logs),
+            snoozeUntil:routine.snoozeUntil,
+          ),
+        ));
+      }
+    }
     await _ref.read(medicationRoutineSchedulerProvider).sync(
-          l10n: l10n,
-          jobs: jobs,
-          babyName: baby?.name ?? 'Baby',
-        );
-  }
-
-  Future<bool> _loggedToday(String name) async {
-    final db = _ref.read(databaseProvider);
-    final babyId = await db.careLogDao.ensureDefaultBaby();
-    final logs = mapCareEvents(await db.careLogDao.getTodayLogs(babyId));
-    return medicationLoggedToday(name: name, todayLogs: logs);
+      l10n: l10n, jobs: jobs, babyName: jobs.firstOrNull?.babyName ?? l10n.commonBabyFallbackName,
+    );
   }
 }

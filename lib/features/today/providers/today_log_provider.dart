@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../baby/providers/active_baby_provider.dart';
 import '../../../core/auth/display_name.dart';
 import '../../../services/auth/auth_providers.dart';
 import '../../../services/database/database_provider.dart';
@@ -18,7 +19,7 @@ import '../../../core/datetime/calendar_day.dart';
 
 final openNursingProvider = StreamProvider<CareLogEntry?>((ref) {
   final dao = ref.watch(databaseProvider).careLogDao;
-  return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => dao
         .watchOpenNursing(babyId)
         .map(
@@ -33,7 +34,7 @@ final bottleHistoryProvider = FutureProvider.autoDispose<BottleHistory>((
   ref,
 ) async {
   final dao = ref.watch(databaseProvider).careLogDao;
-  final rows = await dao.recentBottles(await dao.ensureDefaultBaby());
+  final rows = await dao.recentBottles(await ref.watch(activeBabyIdProvider.future));
   return BottleHistory([
     for (final row in rows) CareLogDetails.fromJsonString(row.detailsJson),
   ]);
@@ -41,7 +42,7 @@ final bottleHistoryProvider = FutureProvider.autoDispose<BottleHistory>((
 
 final lastNursingSideProvider = StreamProvider.autoDispose<NursingSide?>((ref) {
   final dao = ref.watch(databaseProvider).careLogDao;
-  return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => dao.watchLastBreastfeed(babyId).map((row) {
       if (row == null) return null;
       final details = CareLogDetails.fromJsonString(row.detailsJson);
@@ -58,7 +59,7 @@ final lastNursingSideProvider = StreamProvider.autoDispose<NursingSide?>((ref) {
 final lastCompletedLogProvider = StreamProvider.autoDispose
     .family<CareLogEntry?, LogType>((ref, type) {
       final dao = ref.read(databaseProvider).careLogDao;
-      return Stream.fromFuture(dao.ensureDefaultBaby()).asyncExpand(
+      return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
         (babyId) => dao
             .watchLastCompletedLog(babyId, type.apiType)
             .map((rows) => mapCareEvents(rows).firstOrNull),
@@ -69,7 +70,7 @@ final todayLogProvider = StreamProvider<List<CareLogEntry>>((ref) {
   final db = ref.read(databaseProvider);
   // Re-subscribe after midnight so "today" moves with the calendar.
   final dayStart = ref.watch(currentCalendarDayProvider);
-  return Stream.fromFuture(db.careLogDao.ensureDefaultBaby()).asyncExpand(
+  return Stream.fromFuture(ref.watch(activeBabyIdProvider.future)).asyncExpand(
     (babyId) => db.careLogDao
         .watchTodayLogs(babyId)
         .map(mapCareEvents)
@@ -157,9 +158,10 @@ class CareLogActions {
     required CareLogDetails details,
     String note = '',
     Future<bool> Function()? offerUndo,
+    String? forBabyId,
   }) => _saving(() async {
     final db = _ref.read(databaseProvider);
-    final babyId = await db.careLogDao.ensureDefaultBaby();
+    final babyId = forBabyId ?? await db.careLogDao.ensureDefaultBaby();
     final author = _authorStamp();
     final id = await db.careLogDao.insertLog(
       babyId: babyId,
@@ -207,7 +209,7 @@ class CareLogActions {
     final userId = _authorStamp().userId;
     final changed = await db.transaction(() async {
       final row = await db.careLogDao.getActiveLog(id);
-      if (row == null || row.type != LogType.feed.apiType) return false;
+      if (row == null || row.babyId != await db.careLogDao.selectedBabyId() || row.type != LogType.feed.apiType) return false;
       if (row.loggedByUserId != null && row.loggedByUserId != userId) {
         return false;
       }
@@ -263,7 +265,7 @@ class CareLogActions {
     final end = DateTime.now();
     final changed = await db.transaction(() async {
       final row = await db.careLogDao.getActiveLog(logId);
-      if (row == null || row.type != LogType.sleep.apiType) return false;
+      if (row == null || row.babyId != await db.careLogDao.selectedBabyId() || row.type != LogType.sleep.apiType) return false;
       final details = CareLogDetails.fromJsonString(row.detailsJson);
       final start = details.sleepStart ?? row.occurredAt;
       if (details.sleepInProgress != true || start.isAfter(end) ||

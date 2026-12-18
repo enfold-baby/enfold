@@ -16,11 +16,13 @@ int medicationNotificationId(String routineId) {
 class MedicationReminderJob {
   const MedicationReminderJob({
     required this.routineId,
+    this.babyName,
     required this.name,
     required this.when,
   });
 
   final String routineId;
+  final String? babyName;
   final String name;
   final DateTime when;
 }
@@ -108,7 +110,7 @@ class LocalMedicationRoutineScheduler implements MedicationRoutineScheduler {
       await plugin.zonedSchedule(
         id,
         'Enfold',
-        medicationReminderBody(l10n, job.name, babyName),
+        medicationReminderBody(l10n, job.name, job.babyName ?? babyName),
         tz.TZDateTime.from(job.when, tz.local),
         details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
