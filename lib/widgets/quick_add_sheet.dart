@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../features/baby/widgets/baby_switcher.dart';
 import '../core/router/app_router.dart';
 import '../core/theme/app_colors.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -54,6 +55,7 @@ Future<void> showQuickAddSheet(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const BabyContext(),
               Text(
                 l10n.quickAddTitle,
                 style: GoogleFonts.nunito(

@@ -2,7 +2,14 @@
 
 ## 2026-12-18 · Multiple babies and twins
 
-English and Romanian profile switching and separate care and growth sync are in progress. Drift v17 and per-child sync are implemented. The profile picker is next. 355 Flutter tests passed, one skipped, and all 31 backend tests passed. No deployment for this feature yet.
+Implemented [multiple babies and twins](./todos/MULTI_CHILD.md) in English and Romanian. Drift v17 · 362 Flutter tests passed, one skipped · 31 backend tests passed. Google Play has 1.2.0. Apple still lists 1.2.0 as Waiting for Review and 1.1.0 as available.
+
+- Today and Settings support adding and switching babies. Logs and Growth include the switcher for siblings. Each caregiver’s selection stays on their phone. Timers keep running across switches.
+- Android debug and iOS simulator builds passed. Verified narrow Flutter layouts in both languages, light and dark themes and up to 200% text. An isolated PostgreSQL test covered migration 0007, concurrent creation, retries, older app visibility and family isolation.
+- Published only the [roadmap](https://enfold.baby/roadmap/) and [Open summary](https://enfold.baby/open/#roadmap) and verified both live sections against source. Multiple profiles and CSV remain under Next.
+- No production API, database or mobile release for this work. Apply migration 0007, deploy the profile and CSV APIs and complete the [device checks](./todos/STORE_RELEASE.md) before the next release.
+
+Next in the [work queue](./todos/README.md#after-110) is solids and allergen tracking.
 
 ## 2026-12-18 · CSV transfer
 

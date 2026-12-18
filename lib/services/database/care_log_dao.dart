@@ -161,7 +161,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     DateTime? birthDate,
     required bool isPreemie,
   }) async {
-    if (name.trim().isEmpty || name.trim().length > 120) {
+    if (name.trim().isEmpty || name.trim().runes.length > 120) {
       throw ArgumentError('Invalid baby name');
     }
     await ensureDefaultBaby();
@@ -484,6 +484,18 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
         .go();
   }
 
+  /// One query for the picker, including paused nursing and overnight sleep.
+  Stream<List<CareEvent>> watchRunningTimers() => _runningTimers().watch();
+
+  Future<List<CareEvent>> runningTimers() => _runningTimers().get();
+
+  Selectable<CareEvent> _runningTimers() {
+    return (select(careEvents)..where((e) => _isActive(e) & (
+      (e.type.equals('sleep') & _detail<bool>(e, r'$.sleep_in_progress').equals(true)) |
+      (e.type.equals('feeding') & _detail<bool>(e, r'$.nursing.in_progress').equals(true))
+    )));
+  }
+
   Future<Baby?> getBaby(String babyId) {
     return (select(babies)..where((b) => b.id.equals(babyId)))
         .getSingleOrNull();
@@ -499,6 +511,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     DateTime? birthDate,
     required bool isPreemie,
   }) async {
+    if (name.trim().runes.length > 120) throw ArgumentError('Invalid baby name');
     await (update(babies)..where((b) => b.id.equals(babyId))).write(
       BabiesCompanion(
         name: Value(name),

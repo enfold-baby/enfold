@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/router/app_router.dart';
+import '../features/baby/widgets/baby_switcher.dart';
 import '../features/logs/providers/logs_providers.dart';
 import '../features/logs/widgets/nursing_timer_button.dart';
 import '../features/onboarding/providers/onboarding_providers.dart';
@@ -17,6 +18,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../services/auth/auth_providers.dart';
 import '../services/care_surfaces/care_snapshot.dart';
 import '../services/care_surfaces/care_surfaces.dart';
+import '../services/database/database_provider.dart';
 
 /// Lets descendants inside a nested tab navigator see root sheets and startup.
 class CareSurfaceStatus extends InheritedWidget {
@@ -177,6 +179,29 @@ class _CareSurfaceHostState extends ConsumerState<CareSurfaceHost> {
   Future<void> _handle(String command) async {
     final router = GoRouter.of(context);
     final l10n = AppL10n.of(context);
+    // The launcher has no baby name. Confirm the recipient before opening
+    // a logging flow, and read timers for that selection even if the UI
+    // streams are still switching. Revision-bound controls stay separate.
+    if (const {'feed', 'diaper', 'nurse', 'sleep'}.contains(command)) {
+      final dao = ref.read(databaseProvider).careLogDao;
+      final multiple = (await dao.profiles()).length > 1;
+      if (!mounted) return;
+      if (multiple) {
+        router.go(AppRoutes.today);
+        if (await showBabyPicker(context) != true || !mounted) return;
+        if (command == 'sleep' || command == 'nurse') {
+          final id = await dao.selectedBabyId();
+          final timers = await dao.runningTimers();
+          final type = command == 'sleep' ? 'sleep' : 'feeding';
+          if (!mounted || timers.any((e) => e.babyId == id && e.type == type)) {
+            return;
+          }
+          if (command == 'nurse') return NursingTimerButton.pick(context, ref);
+          router.push(AppRoutes.logSleepAdd);
+          return;
+        }
+      }
+    }
     final sleep = ref.read(openSleepProvider).valueOrNull;
     final nursing = ref.read(openNursingProvider).valueOrNull;
     switch (command) {

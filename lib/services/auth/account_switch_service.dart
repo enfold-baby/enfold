@@ -34,14 +34,16 @@ class AccountSwitchService {
   }
 
   /// Clear care logs, routines, growth, milestones, pregnancy; unlink server child.
-  Future<void> clearLocalCareData() async {
+  Future<void> clearLocalCareData({bool clearPregnancy = true}) async {
     await _db.transaction(() async {
       await _db.delete(_db.careEvents).go();
       await _db.delete(_db.medicationRoutines).go();
       await _db.delete(_db.growthMeasurements).go();
       await _db.delete(_db.milestoneAchievements).go();
-      await _db.delete(_db.pregnancyAppointments).go();
-      await _db.delete(_db.pregnancyProfiles).go();
+      if (clearPregnancy) {
+        await _db.delete(_db.pregnancyAppointments).go();
+        await _db.delete(_db.pregnancyProfiles).go();
+      }
       final profiles = await _db.careLogDao.profiles();
       if (profiles.isNotEmpty) {
         final id = profiles.first.id;

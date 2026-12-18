@@ -216,11 +216,12 @@ void main() {
         );
 
     final multi = SyncService(api: _MultiChildPullApi(), db: db);
+    const session = AuthSession(
+      token: '',
+      user: AuthUser(id: 'u1', email: '', displayName: ''),
+    );
     final result = await multi.pullRemote(
-      session: const AuthSession(
-        token: 'token',
-        user: AuthUser(id: 'u1', email: 'a@b.com', displayName: ''),
-      ),
+      session: session,
     );
 
     expect(result.ok, isTrue, reason: result.error);
@@ -230,6 +231,20 @@ void main() {
     expect(profiles, hasLength(2));
     expect(rows.singleWhere((e)=>e.id=='feed-a').babyId,profiles.first.id);
     expect(rows.singleWhere((e)=>e.id=='sleep-b').babyId,profiles.last.id);
+
+    // In v16 both siblings' remote rows could live on the first profile.
+    await db.careLogDao.selectBaby(profiles.last.id);
+    await (db.update(db.careEvents)..where((row) => row.id.equals('sleep-b')))
+        .write(CareEventsCompanion(babyId: Value(localBabyId)));
+    final repaired = await multi.pullRemote(
+      session: session,
+      fullHistory: true,
+    );
+    expect(repaired.ok, isTrue, reason: repaired.error);
+    final moved = await (db.select(db.careEvents)..where((r) => r.id.equals('sleep-b'))).getSingle();
+    expect(moved.babyId, profiles.last.id);
+    expect(moved.deletedAt, null);
+    expect(await db.careLogDao.selectedBabyId(), profiles.last.id);
   });
 
   test('pullRemote fills a placeholder baby from the server child', () async {

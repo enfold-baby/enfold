@@ -12,7 +12,7 @@ import '../../services/database/database_provider.dart';
 import '../../services/sync/sync_providers.dart';
 import '../../services/sync/sync_service.dart';
 import '../../services/updates/update_controller.dart';
-import '../../widgets/bloom_brand_mark.dart';
+import '../baby/widgets/baby_switcher.dart';
 import '../../widgets/sync_refresh.dart';
 import '../../widgets/bloom_illustrations.dart';
 import '../../widgets/bloom_section_header.dart';
@@ -169,14 +169,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BloomBrandMark(size: 30, showBackdrop: false),
-            const SizedBox(width: 8),
-            Text('Enfold', style: Theme.of(context).textTheme.titleLarge),
-          ],
-        ),
+        title: const BabySwitcher(today: true),
         actions: [
           if (handoverData != null)
             IconButton(

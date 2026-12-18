@@ -2,7 +2,7 @@
 
 > **Priority:** P2 · **Status:** UI done, native check pending  
 > **Shipped in:** `1.0.2+28` (built locally 2026-09-22, not uploaded)  
-> **Files:** `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_ro.arb` (762 keys each)
+> **Files:** `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_ro.arb` (777 keys each)
 
 ## What is done
 
@@ -10,12 +10,12 @@
   `lib/l10n/generated/` (gitignored, rebuilt by `flutter pub get`).
 - Every UI string extracted: shell, Today, Logs hub and the six log forms and lists,
   Growth and milestones, Pregnancy, Onboarding, all of Settings, the Learn chrome,
-  local notifications, the visit PDF and CSV care history.
-- Romanian draft for all 762 keys, with diacritics and ICU plurals (`few` / `other` for
+  local notifications, the visit PDF, CSV care history and multiple baby profiles.
+- Romanian draft for all 777 keys, with diacritics and ICU plurals (`few` / `other` for
   Romanian's 2-to-19 rule).
 - Device language decides: Romanian device → Romanian, anything else → English.
 - **Settings → Language**: Device / English / Romanian, per device, stored in
-  `app_settings.language_tag` (Drift **v16**, null means follow the device).
+  `app_settings.language_tag` (Drift **v17**, null means follow the device).
 - Strings outside the widget tree (notifications, sync errors) go through
   `appL10nProvider`, which resolves the override first and the device language second.
 

@@ -1,43 +1,29 @@
-# Todo — multiple children per family
+# Multiple babies and twins
 
-> **Priority:** P2 · **Status:** In progress · 18 December 2026 · **Depends on:** solid partner sync (partially shipped)
+Implemented in English and Romanian on 18 December 2026. Awaiting API deployment, device checks and app release.
 
-## Why
+## Using profiles
 
-Families often have twins, a newborn + toddler, or nanny care for more than one child.  
-Server already allows **many `children` rows per family**; the Flutter app still assumes **one active local baby**.
+1. Tap the name or Enfold at the top of Today, or open Settings. Choose **Add a baby** / **Adaugă un copil**.
+2. Enter a name or nickname. The birth date and premature birth setting are optional. If the selected child has a birth date, the twin shortcut copies that date only.
+3. Save to switch to the new baby. The picker shows running sleep and nursing timers. Logs and Growth also let you switch when you have more than one profile.
 
-## Today
+Each caregiver chooses a baby independently on their device. Changes to a shared profile sync to the family. The selected baby determines logging, handover, history, Trends, Timeline, growth, milestones, PDF and CSV. Medication reminders can run for all profiles and record doses against the original baby. Pregnancy remains separate.
 
-| Layer | Behavior |
-|---|---|
-| API | `list/create children` — multi OK |
-| Local Drift | One default baby (`ensureDefaultBaby`) |
-| Sync | Pulls **all** family children’s care events into one local baby (workaround) |
-| UX | Baby profile = single name / birth date |
+Home screen logging shortcuts ask which baby when the family has several profiles. Lock screen timers follow the selected baby and omit personal details. Stale controls cannot change another baby’s timer.
 
-## Target UX
+## Data and compatibility
 
-1. **Children list** in Settings (or Today header picker)
-2. **Active child** switcher — logs, Today, growth scoped to active child
-3. **Add child** (name, birth date, preemie) → server + local row
-4. Sync maps `serverChildId` **per local baby** (not one global link)
-5. Partner devices see the same child list after join
+- Drift v17 keeps the existing profile, ID and history. It stores the local selection in `app_settings.active_baby_id`. Each profile has a separate server link and pending edit flag.
+- New clients request siblings through `GET /v1/children?include_siblings=true`. The default response hides newly added siblings from older builds that combine all returned histories.
+- Primary creation serializes concurrent requests for the same family. Additional profiles use a stable, family-specific ID so retries are safe. Twins are never matched by birthday or name.
+- The first care pull for a newly discovered sibling reads full history. Confirmed event and measurement IDs move legacy rows to the correct baby before deletion reconciliation. Milestones use the child and milestone key together.
+- Joining a different family from a phone with multiple profiles asks before replacing local child data. To share the existing profiles, invite the other caregiver. Export important local history before changing families.
 
-## Implementation sketch
+## Release checks
 
-1. Local `babies` already multi-row capable — stop `limit(1)` defaults  
-2. `active_baby_id` in `app_settings` (schema bump)  
-3. DAOs filter care/growth by active baby  
-4. Sync: push/pull per baby’s `serverChildId`; create child only when missing for that baby  
-5. UI: child switcher chip on Today + Settings list  
-
-## Until shipped
-
-Treat the app as **one child per install**, even if the server has multiple orphan children from earlier partner join bugs. Prefer one parent creates the baby, then partner joins.
-
-### Partner hygiene (2026-08-11)
-
-- Join rebinds to the **host family’s oldest child** — never creates a second child when the family already has one.
-- Periodic foreground sync (~45s) while the app is open keeps partners fresher without multi-child UI.
-- Full multi-child switcher still required for twins/siblings.
+- [ ] Apply Alembic `20261218_0007` and deploy the updated child and CSV APIs. Verify the original client sees no newly added siblings.
+- [ ] Upgrade a populated build 30 install on each platform. Check name, birthday, prior logs, measurements and an active sleep. Relaunch with a sibling selected.
+- [ ] Add twins with the same birthday, then switch independently on two physical phones. Check offline logging, simultaneous timers, edits, Undo, dose notifications, widget shortcuts and reconnecting after an interrupted sync.
+- [ ] Verify Trends, Timeline, handover and each export against separate histories. Test a partner joining, cancelling a family change and leaving a family. Review English and Romanian at large text sizes.
+- [ ] Verify store availability before moving this item to Shipped.

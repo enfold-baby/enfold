@@ -1,10 +1,11 @@
 # Enfold store releases
 
-## Next mobile release · CSV
+## Next mobile release · CSV and multiple babies
 
-- [ ] Deploy and verify the authenticated batch import API before distributing a build with CSV. No database migration is needed.
+- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile and authenticated CSV batch endpoints before distributing the app.
+- [ ] Follow the [multiple profile checks](./MULTI_CHILD.md#release-checks) with a build 30 upgrade, two caregivers, offline logging, reminders and an older partner app.
 - [ ] Follow the [CSV release checks](../features/CSV.md#release-checks) on iOS and Android, including cross-language files and shared history.
-- [ ] Assign a new version and build number and prepare English and Romanian release notes. CSV is outside build 30.
+- [ ] Assign a new version and build number and prepare English and Romanian release notes. Both features are outside build 30.
 
 ## 1.2.0 · Build 30 · 18 December 2026
 

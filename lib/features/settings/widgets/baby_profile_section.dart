@@ -22,6 +22,7 @@ class _BabyProfileSectionState extends ConsumerState<BabyProfileSection> {
   bool _dirty = false;
   bool _saving = false;
   String? _status;
+  String? _profileId;
 
   @override
   void dispose() {
@@ -30,8 +31,13 @@ class _BabyProfileSectionState extends ConsumerState<BabyProfileSection> {
   }
 
   void _syncFromBaby(Baby baby) {
+    if (_profileId != baby.id) {
+      _profileId = baby.id;
+      _dirty = false;
+      _status = null;
+    }
     if (_dirty) return;
-    _nameController.text = baby.name;
+    _nameController.text = baby.name == 'Baby' ? '' : baby.name;
     _birthDate = baby.birthDate;
     _isPreemie = baby.isPreemie;
   }
@@ -44,18 +50,20 @@ class _BabyProfileSectionState extends ConsumerState<BabyProfileSection> {
     });
     try {
       await ref.read(babyProfileActionsProvider).updateProfile(
+            profileId: _profileId,
             name: _nameController.text,
             birthDate: _birthDate,
             isPreemie: _isPreemie,
           );
+      if (!mounted) return;
       setState(() {
         _dirty = false;
         _status = l10n.settingsBabySaved;
       });
     } catch (_) {
-      setState(() => _status = l10n.settingsBabySaveFailed);
+      if (mounted) setState(() => _status = l10n.settingsBabySaveFailed);
     } finally {
-      setState(() => _saving = false);
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -63,11 +71,11 @@ class _BabyProfileSectionState extends ConsumerState<BabyProfileSection> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _birthDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 365 * 4)),
+      firstDate: DateTime(1900),
       lastDate: DateTime.now().add(const Duration(days: 30)),
       helpText: AppL10n.of(context).settingsBabyBirthDateLabel,
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
       _birthDate = picked;
       _dirty = true;
@@ -109,8 +117,10 @@ class _BabyProfileSectionState extends ConsumerState<BabyProfileSection> {
                   TextField(
                     key: const Key('baby_name'),
                     controller: _nameController,
+                    maxLength: 120,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
+                      counterText: '',
                       labelText: l10n.settingsBabyNameLabel,
                       hintText: l10n.commonBabyFallbackName,
                     ),

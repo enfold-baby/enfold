@@ -64,6 +64,7 @@ class SyncActions {
   final Ref _ref;
   bool _disposed = false;
   bool _busy = false;
+  Completer<void>? _idle;
   _SyncRequest? _queued;
   bool get busy => _busy;
   static const _skipped = SyncResult(pushed: 0);
@@ -75,6 +76,8 @@ class SyncActions {
   Future<T> duringSignIn<T>(Future<T> Function() prepare) async {
     _choosingAccount = true;
     try {
+      // Finish any old-family uploads before changing account or membership.
+      await _idle?.future;
       return await prepare();
     } finally {
       _choosingAccount = false;
@@ -112,6 +115,7 @@ class SyncActions {
 
   Future<void> _drain() async {
     _busy = true;
+    _idle = Completer<void>();
     while (_queued != null) {
       final request = _queued!;
       _queued = null;
@@ -122,6 +126,8 @@ class SyncActions {
       }
     }
     _busy = false;
+    _idle?.complete();
+    _idle = null;
   }
 
   Future<SyncResult> _run(_SyncRequest request) async {

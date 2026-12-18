@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../baby/widgets/baby_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../services/database/database_provider.dart';
@@ -190,7 +191,7 @@ class _LogMedicationScreenState extends ConsumerState<LogMedicationScreen> {
 
     if (_loading) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: BabyContext(title: Text(title))),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -198,7 +199,7 @@ class _LogMedicationScreenState extends ConsumerState<LogMedicationScreen> {
     final presets = MedicationPresets.forCategory(_category);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: BabyContext(title: Text(title))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

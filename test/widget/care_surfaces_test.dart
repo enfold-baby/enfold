@@ -188,6 +188,35 @@ void main() {
     },
   );
 
+  testWidgets('a shortcut asks which twin and respects a cancelled choice', (
+    tester,
+  ) async {
+    final bridge = _Bridge();
+    final container = await bridge.mount(tester, language: 'ro');
+    final db = container.read(databaseProvider);
+    final first = await db.careLogDao.ensureDefaultBaby();
+    final second = await db.careLogDao.addBaby(name: 'Eva', isPreemie: false);
+    await tester.pumpAndSettle();
+    await bridge.send(tester, 'diaper');
+    expect(find.byKey(const Key('quick_diaper_wet')), findsNothing);
+    await tester.tapAt(const Offset(15, 16));
+    await tester.pumpAndSettle();
+    expect(await db.careLogDao.selectedBabyId(), second);
+    expect(await db.select(db.careEvents).get(), isEmpty);
+    await bridge.send(tester, 'diaper');
+    await tester.tap(find.byKey(Key('baby_pick_$first')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('quick_diaper_wet')));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.careEvents).get()).single.babyId, first);
+    await tester.pump(const Duration(seconds: 7)); // Finish the Undo window.    await tester.pumpAndSettle();
+    await bridge.send(tester, 'feed');
+    await tester.tap(find.byKey(Key('baby_pick_$second')));
+    await tester.pumpAndSettle();
+    expect(find.text('Eva'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a stale notification cannot wake a later sleep', (tester) async {
     final bridge = _Bridge();
     final container = await bridge.mount(tester);

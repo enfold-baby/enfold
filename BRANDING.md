@@ -125,6 +125,7 @@ App talks to **our VPS API**, not Supabase. Local Drift schema mirrors server `c
 44. **Phase 43** · [Daily timeline](./feature/features/STATUS.md#daily-timeline) in Logs with a day picker, sleep bars and filters for six types of care in English and Romanian. Available on Android in 1.2.0, awaiting iOS review.
 45. **Phase 44** · Submitted [Enfold 1.2.0+30](./feature/todos/STORE_RELEASE.md) for production review on both stores with English and Romanian release notes on 18 December 2026.
 46. **Phase 45** · [CSV export and import](./feature/features/CSV.md) for completed care logs, with a local preview, duplicate checks and quiet partner sync in English and Romanian. Awaiting release.
+47. **Phase 46** · [Multiple babies and twins](./feature/todos/MULTI_CHILD.md) in English and Romanian, with individual histories, timers and growth charts and a shared family profile list. Awaiting release.
 
 **Docs hub:** [`feature/README.md`](./feature/README.md)
 

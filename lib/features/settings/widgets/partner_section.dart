@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/api/api_exception.dart';
 import '../../../services/auth/account_switch_service.dart';
 import '../../../services/auth/auth_providers.dart';
+import '../../../services/database/database_provider.dart';
 import '../../../services/sync/family_providers.dart';
 import '../../../services/sync/sync_providers.dart';
 
@@ -85,11 +86,43 @@ class _PartnerSectionState extends ConsumerState<PartnerSection> {
       _status = null;
     });
     try {
-      await ref.read(apiClientProvider).joinFamily(
-            token: session.token,
-            code: code,
-          );
-      // Rebind to the host family's baby (never create a second child).
+      final profiles = await ref.read(databaseProvider).careLogDao.profiles();
+      if (!mounted) return;
+      final multiple = profiles.length > 1;
+      if (multiple) {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            title: Text(l10n.babyJoinTitle),
+            content: Text(l10n.babyJoinBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                key: const Key('partner_replace_confirm'),
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.babyJoinReplace),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || confirmed != true) return;
+      }
+      final api = ref.read(apiClientProvider);
+      final local = ref.read(accountSwitchServiceProvider);
+      final sync = ref.read(syncActionsProvider);
+      await sync.duringSignIn(() async {
+        final current = multiple ? await api.getFamily(session.token) : null;
+        final joined = await api.joinFamily(token: session.token, code: code);
+        // Never reassign a previous family's twins by position or by name.
+        if (current != null && current.id != joined.id) {
+          await local.clearLocalCareData(clearPregnancy: false);
+        }
+      });
+      if (!mounted) return;
       ref.invalidate(familyInfoProvider);
       final joined = await ref.read(syncActionsProvider).syncAfterFamilyJoin();
       final syncResult = joined.result;

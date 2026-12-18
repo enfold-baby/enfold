@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import '../helpers/pump_until.dart';
 import '../helpers/test_database.dart';
@@ -95,6 +96,66 @@ void main() {
     expect(find.byKey(const Key('partner_create_invite')), findsOneWidget);
     expect(find.byKey(const Key('partner_join_code')), findsOneWidget);
     expect(find.byKey(const Key('partner_join')), findsOneWidget);
+  });
+
+  testWidgets('joining a different family requires an explicit choice for twins', (tester) async {
+    final db = createTestDatabase();
+    var joined = false;
+    final api = EnfoldApiClient(httpClient: MockClient((req) async {
+      final path = req.url.path;
+      if (path == '/v1/families/join') joined = true;
+      if (path.startsWith('/v1/families/')) {
+        final family = joined ? 'new' : 'old';
+        return http.Response('{"id":"$family","members":[]}', 200);
+      }
+      if (req.method != 'GET') fail('Unexpected old-family upload');
+      if (path == '/v1/children') {
+        return http.Response('[{"id":"a","family_id":"new","name":"Ada"},'
+            '{"id":"b","family_id":"new","name":"Mihai"}]', 200);
+      }
+      return http.Response('[]', 200);
+    }));
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        apiClientProvider.overrideWithValue(api),
+        authSessionProvider.overrideWith(_SignedInAuthNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(db.close);
+    await db.careLogDao.ensureDefaultBaby();
+    final twin = await db.careLogDao.addBaby(name: 'Eva', isPreemie: false);
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: localizedApp(const Scaffold(body: PartnerSection())),
+      ),
+    );
+    await pumpUntilFound(tester, find.byKey(const Key('partner_join_code')));
+    await tester.enterText(find.byKey(const Key('partner_join_code')), 'SAMPLE');
+    await tester.tap(find.byKey(const Key('partner_join')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('partner_replace_confirm')), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await db.careLogDao.profiles(), hasLength(2));
+    expect(await db.careLogDao.selectedBabyId(), twin);
+    expect(joined, isFalse);
+    await db.careLogDao.insertLog(babyId: twin, type: 'diaper', occurredAt: DateTime.now());
+    await tester.tap(find.byKey(const Key('partner_join')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('partner_replace_confirm')));
+    await tester.pumpAndSettle();
+    expect(joined, isTrue);
+    final babies = await db.careLogDao.profiles();
+    expect(babies.map((b) => b.name), ['Ada', 'Mihai']);
+    expect(await db.careLogDao.selectedBabyId(), babies.first.id);
+    expect(await db.select(db.careEvents).get(), isEmpty);
   });
 
   testWidgets('leave family button shows when shared and confirms', (tester) async {

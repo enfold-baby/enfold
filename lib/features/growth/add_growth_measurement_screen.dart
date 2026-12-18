@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../baby/widgets/baby_switcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/units/growth_units.dart';
@@ -90,7 +91,7 @@ class _AddGrowthMeasurementScreenState
     final l10n = AppL10n.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.growthAddTitle)),
+      appBar: AppBar(title: BabyContext(title: Text(l10n.growthAddTitle))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

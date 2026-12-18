@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../baby/widgets/baby_switcher.dart';
 import '../../core/datetime/log_date_bounds.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
@@ -38,7 +39,10 @@ class GrowthScreen extends ConsumerWidget {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.growthTitle)),
+      appBar: AppBar(
+        title: Text(l10n.growthTitle),
+        actions: const [BabySwitcher()],
+      ),
       floatingActionButton: FloatingActionButton(
         key: const Key('add_growth_measurement'),
         onPressed: () {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../baby/widgets/baby_switcher.dart';
 import '../../core/datetime/calendar_day.dart';
 import '../../core/datetime/clock_format.dart';
 import '../../core/theme/app_colors.dart';
@@ -166,6 +167,7 @@ class _CsvScreenState extends ConsumerState<CsvScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const BabyContext(profileOnly: true),
             BloomSurface(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

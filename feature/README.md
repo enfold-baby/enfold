@@ -1,7 +1,7 @@
 # Enfold — feature docs hub
 
-> **2026-12-18** · Enfold `1.2.0+30` · Drift v17 · 355 Flutter tests passed, one skipped · 31 backend tests passed
-> [Enfold 1.2.0](./todos/STORE_RELEASE.md) is available on Google Play and awaiting iOS review. [CSV export and import](./features/CSV.md) are implemented for the next release. See [remaining device checks](./SESSION.md).
+> **2026-12-18** · Enfold `1.2.0+30` · Drift v17 · 362 Flutter tests passed, one skipped · 31 backend tests passed
+> [Enfold 1.2.0](./todos/STORE_RELEASE.md) is available on Google Play and awaiting iOS review. [CSV transfer](./features/CSV.md) and [multiple baby profiles](./todos/MULTI_CHILD.md) are implemented for the next release. See [remaining device checks](./SESSION.md).
 
 Central index for what's built, what's next, and how to resume work.
 

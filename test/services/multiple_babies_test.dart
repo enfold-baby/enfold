@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:enfold/features/baby/providers/baby_profile_providers.dart';
@@ -58,6 +59,43 @@ void main() {
         (await db.customSelect('SELECT baby_id FROM care_events').getSingle())
             .read<String>('baby_id'),
         'original',
+      );
+    },
+  );
+
+  test(
+    'a relaunch preserves the selected twin even with identical names and birthdays',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('profile-test-');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/test.sqlite');
+      final db = AppDatabase.forTesting(NativeDatabase(file));
+      final a = await db.careLogDao.ensureDefaultBaby();
+      final date = DateTime(2026, 2, 1);
+      await db.careLogDao.updateBabyProfile(
+        babyId: a,
+        name: 'Alex',
+        birthDate: date,
+        isPreemie: false,
+      );
+      final b = await db.careLogDao.addBaby(
+        name: 'Alex',
+        birthDate: date,
+        isPreemie: true,
+      );
+      await db.close();
+      final reopened = AppDatabase.forTesting(NativeDatabase(file));
+      addTearDown(reopened.close);
+      expect(await reopened.careLogDao.ensureDefaultBaby(), b);
+      expect((await reopened.careLogDao.profiles()).map((b) => b.id), [a, b]);
+      expect(
+        (await reopened.careLogDao.watchSelectedBaby().first).isPreemie,
+        isTrue,
+      );
+      await reopened.careLogDao.selectBaby(a);
+      expect(
+        (await reopened.careLogDao.watchSelectedBaby().first).isPreemie,
+        isFalse,
       );
     },
   );
@@ -143,12 +181,15 @@ void main() {
       ];
       final care = <Map<String, dynamic>>[];
       var interrupt = true;
+      var interruptPull = false;
+      String? lastSince;
       final api = EnfoldApiClient(
         httpClient: MockClient((request) async {
           final path = request.url.path;
           dynamic data;
-          if (request.body.isNotEmpty)
+          if (request.body.isNotEmpty) {
             data = jsonDecode(utf8.decode(request.bodyBytes));
+          }
           http.Response ok(Object o) => http.Response.bytes(
             utf8.encode(jsonEncode(o)),
             200,
@@ -181,6 +222,8 @@ void main() {
             return ok(data);
           }
           if (path == '/v1/care-events' && request.method == 'GET') {
+            if (interruptPull) return http.Response('{}', 403);
+            lastSince = request.url.queryParameters['since'];
             return ok(
               care
                   .where(
@@ -191,10 +234,12 @@ void main() {
                   .toList(),
             );
           }
-          if (path.startsWith('/v1/care-events/'))
+          if (path.startsWith('/v1/care-events/')) {
             return http.Response('{}', 404);
-          if (path == '/v1/milestones' || path == '/v1/growth-measurements')
+          }
+          if (path == '/v1/milestones' || path == '/v1/growth-measurements') {
             return ok([]);
+          }
           fail('Unexpected request: $path');
         }),
       );
@@ -232,7 +277,12 @@ void main() {
       expect(children, hasLength(2));
       expect(care.map((e) => e['child_id']), ['one', children.last['id']]);
       await other.rebindToFamilyPrimaryChild(session: session);
-      final result = await other.syncAll(session: session, fullHistory: true);
+      interruptPull = true;
+      expect((await other.syncAll(session: session)).ok, isFalse);
+      expect(await partner.careLogDao.profiles(), hasLength(1));
+      interruptPull = false;
+      final result = await other.syncAll(session: session);
+      expect(lastSince, startsWith('2000-'));
       expect(result.ok, isTrue, reason: result.error);
       final profiles = await partner.careLogDao.profiles();
       expect(profiles.map((b) => b.name), ['Mia', 'Eva']);

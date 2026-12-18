@@ -62,7 +62,10 @@ class SyncService {
     );
 
     // Growth runs on its own so a failure there never holds back care logs.
-    final growthResult = await syncGrowth(session: session);
+    final growthResult = await syncGrowth(
+      session: session,
+      discoverProfiles: false,
+    );
 
     return SyncResult(
       pushed: pushResult.pushed + growthResult.pushed,
@@ -73,7 +76,10 @@ class SyncService {
   }
 
   /// Keep measurement IDs and milestone keys scoped to their server child.
-  Future<SyncResult> syncGrowth({required AuthSession session}) async {
+  Future<SyncResult> syncGrowth({
+    required AuthSession session,
+    bool discoverProfiles = true,
+  }) async {
     try {
       final profiles = await _db.careLogDao.profiles();
       if (profiles.isEmpty) return const SyncResult(pushed: 0);
@@ -138,6 +144,15 @@ class SyncService {
           }
           await _db.growthDao.markMilestonePushed(row);
         }
+      }
+
+      // A failed care pull (or a sibling added between the two requests)
+      // must still trigger the first full care download on the next pass.
+      if (!discoverProfiles) {
+        final known = (await _db.careLogDao.profiles())
+            .map((baby) => baby.serverChildId)
+            .toSet();
+        children.removeWhere((child) => !known.contains(child.id));
       }
 
       final measurements = <String, List<RemoteGrowthMeasurement>>{};
