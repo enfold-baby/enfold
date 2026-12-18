@@ -211,6 +211,38 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     );
   }
 
+  /// Keep live feeds in this view. A finished sleep is stamped at wake-up,
+  /// possibly after the selected day. Dart clips spans using local time.
+  Stream<List<CareEvent>> watchTimelineLogs(
+    String babyId,
+    DateTime start,
+    DateTime end,
+  ) {
+    return (select(careEvents)
+          ..where((e) {
+            final inDay = e.occurredAt.isBiggerOrEqualValue(start) &
+                e.occurredAt.isSmallerThanValue(end);
+            final sleep = e.type.equals('sleep');
+            final open = _detail<bool>(e, r'$.sleep_in_progress').equals(true);
+            final tummy = e.type.equals('note') &
+                _detail<String>(e, r'$.activity').equals('tummy_time');
+            final point = e.type.isIn([
+              'feeding', 'diaper', 'pumping', 'medication',
+            ]) | tummy;
+            // Avoid reading every later night when browsing old dates.
+            // ISO starts may be UTC or local. Leave a day of margin and
+            // keep duration-only legacy sleeps for exact clipping in Dart.
+            final began = _detail<String>(e, r'$.sleep_start');
+            final cutoff = DateTime(end.year, end.month, end.day + 1);
+            final possibleOverlap = e.occurredAt.isBiggerOrEqualValue(start) &
+                (began.isNull() | began.isSmallerThanValue(cutoff.toIso8601String()));
+            return _isActive(e) &
+                e.babyId.equals(babyId) &
+                ((point & inDay) | (sleep & (open | possibleOverlap)));
+          }))
+        .watch();
+  }
+
   /// Finished sleeps are stamped at wake-up. An open sleep is stamped
   /// at its start and can overlap the left edge of the chart.
   Stream<List<CareEvent>> watchTrendLogs(String babyId, DateTime start) {

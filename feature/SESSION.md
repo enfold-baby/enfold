@@ -1,5 +1,9 @@
 # Last session
 
+## 2026-12-18 · Daily timeline
+
+Work in progress on the 24-hour view in Logs in English and Romanian. No deployment yet.
+
 ## 2026-12-18 · Faster partner sync
 
 Enfold 1.1.0+29 remains the store release. Drift v16 · 325 Flutter tests passed, one skipped · 25 backend tests passed.
