@@ -1,5 +1,13 @@
 # Last session
 
+## 2026-12-18 · Enfold 1.2.0+30
+
+Drift v16 · 335 Flutter tests passed, one skipped · 25 backend tests passed. [Release notes in English and Romanian](./todos/STORE_RELEASE.md). The last verified store version is 1.1.0+29.
+
+- Apple validated the signed app and widget and confirmed Waiting for Review. Google Play confirmed the production submission for 100% rollout. Both stores are set to release automatically after approval.
+- No backend or database change. Physical device verification of overnight timers, shared edits, offline recovery, bottle Undo and the update prompt from build 29 is still open.
+- The four features remain under Next until store availability is verified. Published only the [roadmap](https://enfold.baby/roadmap/) and [Open summary](https://enfold.baby/open/#roadmap) and verified both live sections against source.
+
 ## 2026-12-18 · Daily timeline
 
 Enfold 1.1.0+29 remains the store release. Drift v16 · 335 Flutter tests passed, one skipped · 25 backend tests passed. The [daily timeline](./features/STATUS.md#daily-timeline) joins Trends, quick bottles and faster partner sync in the next build.

@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-18** · Enfold **`1.1.0+29`** · Drift **v16** · [Current store release](../todos/STORE_RELEASE.md) · Production API updated.
+> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v16** · [Store release status](../todos/STORE_RELEASE.md) · Production API updated.
 
 ## App shell
 

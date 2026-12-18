@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.1.0+29, Drift schema v16, 335 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends, quick bottles, faster partner sync and the daily timeline are implemented in both languages and await a new store build. CSV export and import are next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
+Enfold 1.2.0+30, Drift schema v16, 335 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends, quick bottles, faster partner sync and the daily timeline are in build 30, submitted to Apple and Google in both languages. Verify availability on both stores before moving them to Shipped. CSV export and import are next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).
@@ -125,7 +125,7 @@ Due countdown: due.enfold.baby. Do not rename VPS linux user or Postgres role bl
 | Layer | Detail |
 |---|---|
 | **Flutter** | Riverpod, go_router, Drift SQLite, offline-first |
-| **Version** | `1.1.0+29` · Drift **v16** |
+| **Version** | `1.2.0+30` · Drift **v16** |
 | **Shell** | Today / Logs / Learn / Settings + docked Add FAB |
 | **API** | debug local docker / release `https://api.enfold.baby` |
 | **Client** | `EnfoldApiClient` (`lib/services/api/enfold_api_client.dart`) |

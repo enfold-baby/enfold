@@ -123,6 +123,7 @@ App talks to **our VPS API**, not Supabase. Local Drift schema mirrors server `c
 42. **Phase 41** · [Quick bottles](./feature/features/STATUS.md#quick-bottles) on Today and in Feed history with recent amounts, custom volumes and six-second Undo in English and Romanian. Implemented for the next release.
 43. **Phase 42** · [Faster partner sync](./feature/features/STATUS.md#faster-partner-sync) with foreground updates, retry messages and offline recovery in English and Romanian. Implemented for the next release.
 44. **Phase 43** · [Daily timeline](./feature/features/STATUS.md#daily-timeline) in Logs with a day picker, sleep bars and filters for six types of care in English and Romanian. Implemented for the next release.
+45. **Phase 44** · Submitted [Enfold 1.2.0+30](./feature/todos/STORE_RELEASE.md) for production review on both stores with English and Romanian release notes on 18 December 2026.
 
 **Docs hub:** [`feature/README.md`](./feature/README.md)
 

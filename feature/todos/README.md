@@ -5,6 +5,8 @@
 
 ## After 1.1.0
 
+Submitted [1.2.0+30](./STORE_RELEASE.md) to Apple and Google on 18 December 2026. Verify store availability before marking items 1–4 shipped.
+
 1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Implemented, awaiting release.
 2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Implemented, awaiting release.
 3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Implemented, awaiting release.
@@ -58,6 +60,7 @@ The app uses the App Store and Google Play. See [store verification and Android 
 
 ## Recently completed ✅
 
+- Submitted 1.2.0+30 for production review on both stores with English and Romanian release notes (2026-12-18).
 - Added the daily timeline in Logs with category filters, overnight sleep and live updates in English and Romanian (2026-12-18).
 - Added foreground partner refresh, automatic retries and shared restore handling in English and Romanian (2026-12-18).
 - Added quick bottles with six-second Undo in English and Romanian (2026-12-18).

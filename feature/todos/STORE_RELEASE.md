@@ -1,8 +1,39 @@
 # Enfold store releases
 
+## 1.2.0 · Build 30 · 18 December 2026
+
+Build 29 remains the verified store version. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.
+
+| Store | Status | Release setting |
+|---|---|---|
+| [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) | Apple validated build 30 and its widget. Waiting for review. | Automatic after approval |
+| [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app) | Google confirmed submission of the production release for review. | Full rollout after approval, managed publishing off |
+
+- [x] Verify iOS app and widget versions, distribution profiles, shared App Group, production push environment and App Store validation.
+- [x] Verify the Android bundle, upload certificate, version code 30, target SDK 36 and unchanged supported devices.
+- [x] Verify English and Romanian release notes on both stores. Reuse the existing localized listings and screenshots.
+- [ ] Verify public availability on both platforms before moving the four features to Shipped.
+- [ ] Check the [update reminder](./APP_VERSION_UPDATE.md#verify-with-store-builds) from build 29 on eligible devices. Check overnight sleep, a partner edit, offline recovery and quick bottle Undo on two physical phones.
+
+### English release notes
+
+See the whole day in Logs → Timeline. Tap a row to focus on sleep, feeds or other care. Open Trends to explore the last 7 or 30 days.
+
+Log a bottle of formula or expressed milk from Today or Feed logs. Reuse a recent amount or enter your own. You have six seconds to undo.
+
+Shared entries appear faster while Enfold is open, even with notifications off. If the connection drops, Enfold retries automatically.
+
+### Noutăți în română
+
+În Jurnal → Cronologie vezi întreaga zi. Atinge un rând pentru a vedea doar somnul, mesele sau alte activități. În Tendințe poți urmări ultimele 7 sau 30 de zile.
+
+Notează un biberon cu formulă sau lapte matern muls din Azi sau din istoricul meselor. Alege o cantitate recentă sau introdu alta. Ai șase secunde pentru a anula.
+
+Ce notează partenerul apare mai repede cât timp aplicația e deschisă, chiar și cu notificările oprite. Dacă se întrerupe conexiunea, Enfold reîncearcă automat.
+
 ## 1.1.0 · Build 29 · 17 December 2026
 
-The previous production version on both platforms was 1.0.2 (28). Check the consoles for the latest review decisions before uploading again.
+Build 29 followed 1.0.2 (28) and was verified live on both platforms.
 
 | Store | At submission | Release setting |
 |---|---|---|

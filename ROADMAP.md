@@ -12,10 +12,12 @@ Updated 18 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 
 ## Next
 
-1. **[Trends in Logs](feature/features/STATUS.md#trends) · Implemented**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync. Store release pending.
-2. **[Quick bottles](feature/features/STATUS.md#quick-bottles) · Implemented**. Log formula or expressed milk from Today or Feed history, reuse recent amounts or enter a custom volume, and undo for six seconds. Store release pending.
-3. **[Faster partner sync](feature/features/STATUS.md#faster-partner-sync) · Implemented**. Check recent care about every 10 seconds while Enfold is open, refresh on partner notifications and retry interrupted sync. Store release pending.
-4. **[Visual daily timeline](feature/features/STATUS.md#daily-timeline) · Implemented**. In Logs, choose a day to see sleep intervals and care entries by time. Tap a row to filter the list. Available in English and Romanian in the next build. Store release pending.
+We submitted [1.2.0 (build 30)](feature/todos/STORE_RELEASE.md) to Apple and Google on 18 December 2026 in English and Romanian. Both stores will release the update automatically after approval.
+
+1. **[Trends in Logs](feature/features/STATUS.md#trends) · 1.2.0**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync.
+2. **[Quick bottles](feature/features/STATUS.md#quick-bottles) · 1.2.0**. Log formula or expressed milk from Today or Feed history, reuse recent amounts or enter a custom volume, and undo for six seconds.
+3. **[Faster partner sync](feature/features/STATUS.md#faster-partner-sync) · 1.2.0**. Check recent care about every 10 seconds while Enfold is open, refresh on partner notifications and retry interrupted sync.
+4. **[Visual daily timeline](feature/features/STATUS.md#daily-timeline) · 1.2.0**. In Logs, choose a day to see sleep intervals and care entries by time. Tap a row to filter the list.
 5. CSV export and import with a preview and duplicate checks.
 
 ## Later
