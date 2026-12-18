@@ -19,6 +19,7 @@ Future<void> saveQuickLogWithUndo(
 }) async {
   final l10n = AppL10n.of(context);
   final messenger = ScaffoldMessenger.of(context);
+  final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
   var undoRequested = false;
 
   Future<bool> offerUndo() async {
@@ -29,6 +30,7 @@ Future<void> saveQuickLogWithUndo(
         content: Text(confirmation),
         duration: const Duration(seconds: 6),
         persist: false,
+        actionOverflowThreshold: largeText ? 0 : null,
         action: SnackBarAction(
           label: l10n.commonUndo,
           textColor: AppColors.nightAccent,

@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.1.0+29, Drift schema v16, 306 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends and quick bottles are implemented in both languages and await a new store build. Faster partner sync is next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
+Enfold 1.1.0+29, Drift schema v16, 307 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends and quick bottles are implemented in both languages and await a new store build. Faster partner sync is next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).

@@ -236,45 +236,7 @@ class _BottleSheetState extends ConsumerState<_BottleSheet> {
           ),
         ],
         const SizedBox(height: 20),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextField(
-                key: const Key('quick_bottle_custom'),
-                controller: _amount,
-                decoration: InputDecoration(
-                  labelText: l10n.quickBottleOther,
-                  suffixText: imperial ? 'fl oz' : 'ml',
-                  errorText: !_invalid
-                      ? null
-                      : imperial
-                      ? l10n.quickBottleInvalidOz
-                      : l10n.quickBottleInvalidMl,
-                  errorMaxLines: 4,
-                ),
-                keyboardType: TextInputType.numberWithOptions(
-                  decimal: imperial,
-                ),
-                textInputAction: TextInputAction.done,
-                onChanged: (_) {
-                  if (_invalid) setState(() => _invalid = false);
-                },
-                onSubmitted: (_) => submit(),
-              ),
-            ),
-            const SizedBox(width: 10),
-            FilledButton(
-              key: const Key('quick_bottle_save'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 54),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-              ),
-              onPressed: submit,
-              child: Text(l10n.commonSave),
-            ),
-          ],
-        ),
+        _customAmount(l10n, imperial, submit),
         const SizedBox(height: 8),
         TextButton.icon(
           key: const Key('quick_bottle_details'),
@@ -283,6 +245,58 @@ class _BottleSheetState extends ConsumerState<_BottleSheet> {
           label: Text(l10n.quickLogDetails, textAlign: TextAlign.center),
         ),
       ],
+    );
+  }
+
+  Widget _customAmount(AppL10n l10n, bool imperial, VoidCallback submit) {
+    final field = TextField(
+      key: const Key('quick_bottle_custom'),
+      controller: _amount,
+      decoration: InputDecoration(
+        labelText: l10n.quickBottleOther,
+        suffixText: imperial ? 'fl oz' : 'ml',
+        errorText: !_invalid
+            ? null
+            : imperial
+            ? l10n.quickBottleInvalidOz
+            : l10n.quickBottleInvalidMl,
+        errorMaxLines: 4,
+      ),
+      keyboardType: TextInputType.numberWithOptions(decimal: imperial),
+      textInputAction: TextInputAction.done,
+      onChanged: (_) {
+        if (_invalid) setState(() => _invalid = false);
+      },
+      onSubmitted: (_) => submit(),
+    );
+    final save = FilledButton(
+      key: const Key('quick_bottle_save'),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 54),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
+      onPressed: submit,
+      child: Text(l10n.commonSave),
+    );
+    final inputFontSize = MediaQuery.textScalerOf(context).scale(16);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Give the label, entered amount and unit a full line at large text sizes.
+        if (constraints.maxWidth < inputFontSize * 15) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [field, const SizedBox(height: 10), save],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: field),
+            const SizedBox(width: 10),
+            save,
+          ],
+        );
+      },
     );
   }
 }

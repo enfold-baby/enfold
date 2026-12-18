@@ -2,10 +2,10 @@
 
 ## 2026-12-18 · Quick bottle logging
 
-Enfold 1.1.0+29 remains the store release. Trends and [quick bottles](./features/STATUS.md#quick-bottles) await a new build. Drift v16 · 306 Flutter tests passed, one skipped · 25 backend tests passed.
+Enfold 1.1.0+29 remains the store release. Trends and [quick bottles](./features/STATUS.md#quick-bottles) await a new build. Drift v16 · 307 Flutter tests passed, one skipped · 25 backend tests passed.
 
 - Added **+ Bottle / + Biberon** on Today and in Feed history. Formula and expressed milk use the existing feeding records. Six-second Undo shares the diaper flow. No API, schema or store deployment.
-- Checked English and Romanian Flutter renders, dark and light themes, small screens and keyboard insets. Test with physical phones before release, including a partner sync during Undo.
+- Checked English and Romanian Flutter renders for iOS and Android, light and dark themes, keyboard insets and text scaling up to 200%. On narrow layouts Save moves below the amount, and larger text gives Undo a separate line. Test with physical phones before release, including a partner sync during Undo.
 - Deployed only the two landing page changes. Verified [Roadmap](https://enfold.baby/roadmap/) and [Open](https://enfold.baby/open/#roadmap) against source. Both features remain under Next until store availability is verified.
 
 Next, [faster partner sync](./todos/README.md#after-110).

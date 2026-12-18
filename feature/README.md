@@ -1,6 +1,6 @@
 # Enfold — feature docs hub
 
-> **2026-12-18** · Enfold `1.1.0+29` · Drift v16 · 306 Flutter tests passed, one skipped · 25 backend tests passed
+> **2026-12-18** · Enfold `1.1.0+29` · Drift v16 · 307 Flutter tests passed, one skipped · 25 backend tests passed
 > [Enfold 1.1.0](./todos/STORE_RELEASE.md) is available. [Trends](./features/STATUS.md#trends) and [quick bottles](./features/STATUS.md#quick-bottles) are implemented for the next release. See [remaining device checks](./SESSION.md).
 
 Central index for what's built, what's next, and how to resume work.

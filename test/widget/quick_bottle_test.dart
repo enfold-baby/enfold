@@ -44,6 +44,23 @@ Future<void> _open(WidgetTester tester) async {
 void main() {
   final custom = find.byKey(const Key('quick_bottle_custom'));
 
+  testWidgets('large Romanian text gives the custom bottle field a full row', (
+    tester,
+  ) async {
+    await _today(tester, language: 'ro', imperial: true);
+    await _open(tester);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final save = find.byKey(const Key('quick_bottle_save'));
+    for (final scale in [1.3, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpAndSettle();
+      expect(tester.getRect(custom).bottom, lessThan(tester.getRect(save).top));
+      expect(tester.getSize(custom).width, tester.getSize(save).width);
+    }
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'a short screen keeps the custom amount and Save above the keyboard',
     (tester) async {
