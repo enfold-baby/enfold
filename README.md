@@ -91,5 +91,5 @@ Found something? Email support@enfold.baby instead of opening an issue. See
 ## Status
 
 Enfold is available in English and Romanian on the [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) and [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app).
-The current store release is [`1.1.0+29`](./feature/todos/STORE_RELEASE.md). This branch also includes [Trends in Logs](./feature/features/STATUS.md#trends) for the next release. See the [roadmap](./ROADMAP.md).
+The current store release is [`1.1.0+29`](./feature/todos/STORE_RELEASE.md). This branch also includes [Trends in Logs](./feature/features/STATUS.md#trends) and [quick bottles with Undo](./feature/features/STATUS.md#quick-bottles) for the next release. See the [roadmap](./ROADMAP.md).
 Where we left off: [`feature/SESSION.md`](./feature/SESSION.md).

@@ -7,7 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../models/care_log_details.dart';
 import '../models/log_type.dart';
-import '../providers/today_log_provider.dart';
+import 'quick_log_undo.dart';
 
 enum _DiaperChoice {
   wet(CareLogDetails(wet: true)),
@@ -23,7 +23,7 @@ enum _DiaperChoice {
     wet => l10n.quickDiaperWet,
     dirty => l10n.todayDiaperDirty,
     both => l10n.quickDiaperBoth,
-    details => l10n.quickDiaperDetails,
+    details => l10n.quickLogDetails,
   };
 }
 
@@ -61,49 +61,15 @@ class QuickDiaperButton extends ConsumerWidget {
     }
 
     final l10n = AppL10n.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    var undoRequested = false;
-
-    Future<bool> offerUndo() async {
-      if (!messenger.mounted) return false;
-      messenger.hideCurrentSnackBar();
-      final bar = messenger.showSnackBar(
-        SnackBar(
-          content: Text('${l10n.logTypeDiaperLogged} · ${choice.label(l10n)}'),
-          duration: const Duration(seconds: 6),
-          persist: false,
-          action: SnackBarAction(
-            label: l10n.commonUndo,
-            textColor: AppColors.nightAccent,
-            onPressed: () => undoRequested = true,
-          ),
-        ),
-      );
-      await bar.closed;
-      return undoRequested;
-    }
-
-    try {
-      await ref
-          .read(careLogActionsProvider)
-          .saveLog(
-            type: LogType.diaper,
-            occurredAt: DateTime.now(),
-            details: entry,
-            offerUndo: offerUndo,
-          );
-    } catch (_) {
-      if (!messenger.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            undoRequested
-                ? l10n.quickDiaperUndoFailed
-                : l10n.quickDiaperSaveFailed,
-          ),
-        ),
-      );
-    }
+    await saveQuickLogWithUndo(
+      context,
+      ref,
+      type: LogType.diaper,
+      details: entry,
+      confirmation: '${l10n.logTypeDiaperLogged} · ${choice.label(l10n)}',
+      saveFailed: l10n.quickDiaperSaveFailed,
+      undoFailed: l10n.quickDiaperUndoFailed,
+    );
   }
 }
 
@@ -199,7 +165,7 @@ class _DiaperSheet extends StatelessWidget {
               key: const Key('quick_diaper_details'),
               onPressed: () => choose(_DiaperChoice.details),
               icon: const Icon(Icons.edit_note_rounded),
-              label: Text(l10n.quickDiaperDetails, textAlign: TextAlign.center),
+              label: Text(l10n.quickLogDetails, textAlign: TextAlign.center),
             ),
           ],
         ),

@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-17** · Enfold **`1.1.0+29`** · Drift **v16** · [Current store release](../todos/STORE_RELEASE.md) · Production API updated.
+> **2026-12-18** · Enfold **`1.1.0+29`** · Drift **v16** · [Current store release](../todos/STORE_RELEASE.md) · Production API updated.
 
 ## App shell
 
@@ -21,7 +21,7 @@
 
 | Type | Quick log | Detailed form | List + filter | Sync |
 |---|---|---|---|---|
-| Feed | ✅ live breastfeeding timer | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
+| Feed | ✅ live breastfeeding timer and [quick bottles](#quick-bottles) (next release) | ✅ breast / pumped bottle / formula | ✅ | ✅ create + edit + delete |
 | Diaper | ✅ | ✅ wet/dirty/consistency | ✅ | ✅ create + edit + delete |
 | Sleep | ✅ | ✅ start / end **or still sleeping** (backdated start OK) | ✅ | ✅ create + edit + delete |
 | Medication | ✅ Today tile + FAB + daily reminder | ✅ presets (vit D, etc.) + optional daily ping | ✅ | ✅ create + edit + delete |
@@ -51,6 +51,15 @@
 - Pull-to-refresh sync
 - Pregnancy week shortcut while expecting
 - Daily vitamin reminder on the meds card (“not logged yet” / time + Given)
+
+## Quick bottles
+
+**Implemented for the next app release** · Open **+ Bottle** or **+ Biberon** on Today or in Feed history. Tap an amount to log it now. The Feed tile still opens history, and holding it opens the full form.
+
+- Pick Formula / Formulă or Expressed milk / Lapte muls. The picker starts with the latest bottle’s milk type, defaulting to formula. The first amount with the history icon repeats the last volume for that milk. Other shortcuts favor frequently used amounts, with the most recent first on ties.
+- The picker reads up to 30 completed bottles for the current baby when opened. Local history reflects edits, synced bottles and Undo on the next open. Direct nursing, pumping, future and deleted entries stay out.
+- Initial shortcuts are 60, 90, 120 and 150 ml or 2, 3, 4 and 5 US fl oz. Custom volumes accept whole ml or decimal fl oz with a comma or period. Repeating an amount keeps the original ml even if the display rounds it. The full form carries over the milk and typed amount.
+- Quick bottles and diapers share six-second Undo. The new entry is stored locally and held out of live sync while the action is available. Undo targets its ID. An active nursing timer continues independently. No database or API change.
 
 ## Trends
 
@@ -131,7 +140,7 @@
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 704 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 716 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v16)
 
@@ -199,7 +208,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (704 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (716 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -214,7 +223,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 295 passed and one skipped, including Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Unit + widget | `test/`, 306 passed and one skipped, including quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
 | Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |

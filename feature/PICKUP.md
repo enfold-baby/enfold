@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.1.0+29, Drift schema v16, 295 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends is implemented in both languages and awaits a new store build. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
+Enfold 1.1.0+29, Drift schema v16, 306 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends and quick bottles are implemented in both languages and await a new store build. Faster partner sync is next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).
@@ -76,7 +76,7 @@ Do not invent Play/App Store URLs.
 
 ```
 Read feature/todos/I18N_RO.md.
-The Romanian UI is already in: 704 keys in lib/l10n/app_en.arb and app_ro.arb, device-locale default, Settings > Language override (Drift v16, app_settings.language_tag). Learn card content stays English.
+The Romanian UI is already in: 716 keys in lib/l10n/app_en.arb and app_ro.arb, device-locale default, Settings > Language override (Drift v16, app_settings.language_tag). Learn card content stays English.
 Job: read the Romanian on a device and fix what sounds stiff, then screenshot phone and tablet, light and dark, and check for overflow (Romanian runs longer than English): bottom tabs, Settings segmented buttons, log form buttons.
 Adding a string means both ARB files plus flutter gen-l10n. Do not translate stored values (caregiver roles, medication categories, milestone keys).
 ```

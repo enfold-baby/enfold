@@ -1,5 +1,15 @@
 # Last session
 
+## 2026-12-18 · Quick bottle logging
+
+Enfold 1.1.0+29 remains the store release. Trends and [quick bottles](./features/STATUS.md#quick-bottles) await a new build. Drift v16 · 306 Flutter tests passed, one skipped · 25 backend tests passed.
+
+- Added **+ Bottle / + Biberon** on Today and in Feed history. Formula and expressed milk use the existing feeding records. Six-second Undo shares the diaper flow. No API, schema or store deployment.
+- Checked English and Romanian Flutter renders, dark and light themes, small screens and keyboard insets. Test with physical phones before release, including a partner sync during Undo.
+- Deployed only the two landing page changes. Verified [Roadmap](https://enfold.baby/roadmap/) and [Open](https://enfold.baby/open/#roadmap) against source. Both features remain under Next until store availability is verified.
+
+Next, [faster partner sync](./todos/README.md#after-110).
+
 ## 2026-12-17 · Trends in Logs
 
 Enfold 1.1.0+29 is the current store release. Trends is implemented for a future build. Drift v16 · 295 Flutter tests passed, one skipped · 25 backend tests passed.
@@ -8,8 +18,6 @@ Enfold 1.1.0+29 is the current store release. Trends is implemented for a future
 - Verified English and Romanian Flutter renders, dark and light mode, narrow layouts, overlap, daylight saving time and historical edits. Physical two-phone testing remains open.
 - Published and verified the [roadmap](https://enfold.baby/roadmap/) and [Open page](https://enfold.baby/open/#roadmap). Follow [AGENTS.md](../AGENTS.md) as priorities and release status change.
 - The Apple release script reads the App Store Connect key and issuer identifiers from the environment or ignored local configuration. Release preflight passed. No store upload for Trends.
-
-Next, check the charts on physical devices and continue with [quick bottle logging](./todos/README.md#after-110).
 
 ### Earlier on 17 December · Enfold 1.1.0 submission
 

@@ -8,6 +8,7 @@ import '../../services/database/database_provider.dart';
 import '../../widgets/bloom_section_header.dart';
 import '../../widgets/bloom_surface.dart';
 import '../settings/providers/units_providers.dart';
+import '../today/models/bottle.dart';
 import '../today/models/care_log_details.dart';
 import '../today/models/log_type.dart';
 import '../today/providers/today_log_provider.dart';
@@ -15,7 +16,9 @@ import 'widgets/chip_picker.dart';
 import 'widgets/time_field.dart';
 
 class LogFeedScreen extends ConsumerStatefulWidget {
-  const LogFeedScreen({super.key, this.logId});
+  const LogFeedScreen({super.key, this.logId, this.initialBottle});
+
+  final ({BottleMilk milk, String amount})? initialBottle;
 
   final String? logId;
 
@@ -44,6 +47,11 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
     if (widget.logId != null) {
       _loading = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadEntry());
+    } else if (widget.initialBottle case final bottle?) {
+      final details = bottle.milk.details(null);
+      _feedMode = details.feedMode;
+      _breastDelivery = details.breastDelivery;
+      _amountController.text = bottle.amount;
     }
   }
 
@@ -104,7 +112,7 @@ class _LogFeedScreenState extends ConsumerState<LogFeedScreen> {
     final amountText = _amountController.text.trim();
     if (amountText.isEmpty || !_showAmountField) return null;
     if (useImperial) {
-      final oz = double.tryParse(amountText);
+      final oz = double.tryParse(amountText.replaceAll(',', '.'));
       if (oz == null) return null;
       return VolumeUnits.mlFromFlOz(oz);
     }

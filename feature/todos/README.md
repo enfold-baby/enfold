@@ -6,7 +6,7 @@
 ## After 1.1.0
 
 1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Implemented, awaiting release.
-2. [ ] Quick bottle logging with Undo.
+2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Implemented, awaiting release.
 3. [ ] Faster partner sync.
 4. [ ] Visual daily timeline.
 5. [ ] CSV import and export.
@@ -36,8 +36,8 @@
 | ✅ | ~~4-tab shell + docked Add FAB~~ | — | 2026-09 |
 | ✅ | ~~Growth history trend charts~~ | — | 2026-09 |
 | ✅ | ~~Launch posts (PH, X, dev.to)~~ | [LAUNCH_POSTS.md](./LAUNCH_POSTS.md) | PH Wed 2026-09-23; others parked |
-| 🟠 P1 | **Verify 1.1.0 and Trends on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Confirm widgets, timers, historical edits and two-phone sync |
-| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | UI is fully translated (704 keys). Raul and Oana still read it on a phone; also screenshot for overflow |
+| 🟠 P1 | **Verify 1.1.0, Trends and quick bottles on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Confirm widgets, timers, historical edits, Undo and two-phone sync |
+| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | English and Romanian have 716 matching keys. Review phrasing and check for overflow on a phone. |
 | 🟠 P2 | **Learn card physician review** | [CONTENT_REVIEW.md](./CONTENT_REVIEW.md) | Pack sent to Oana 2026-09-17 |
 | 🟠 P2 | **Multiple children per family** | [MULTI_CHILD.md](./MULTI_CHILD.md) | Active child switcher |
 | 🟡 P3 | **Real-time partner sync** | — | Websocket or denser pull |
@@ -59,6 +59,7 @@ The app uses the App Store and Google Play. See [store verification and Android 
 
 ## Recently completed ✅
 
+- Added quick bottles with six-second Undo in English and Romanian (2026-12-18).
 - Added Trends in English and Romanian and published the roadmap refresh (2026-12-17).
 
 - Submitted 1.1.0+29 for production review on Apple and Google with English and Romanian release notes, listings and screenshots. Deployed compatibility for older phones during the rollout (2026-12-17).

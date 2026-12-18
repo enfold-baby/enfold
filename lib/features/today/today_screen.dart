@@ -48,6 +48,7 @@ import 'providers/today_log_provider.dart';
 import 'widgets/activity_entry_card.dart';
 import 'widgets/awake_time_banner.dart';
 import 'widgets/growth_entry_card.dart';
+import 'widgets/quick_bottle_button.dart';
 import 'widgets/quick_diaper_button.dart';
 import 'widgets/quick_log_tile.dart';
 import 'widgets/today_summary_cards.dart';
@@ -245,12 +246,30 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ),
               ] else if (sleepState.asData != null)
                 AwakeTimeBanner(now: now),
-              const SizedBox(height: 26),
-              BloomSectionHeader(
-                title: l10n.todayQuickActionsTitle,
-                subtitle: l10n.todayQuickActionsSubtitle,
-              ),
               const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      alignment: Alignment.centerLeft,
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        l10n.todayQuickActionsTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const QuickBottleButton(),
+                ],
+              ),
+              Text(
+                l10n.todayQuickActionsSubtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppColors.mutedText(Theme.of(context).brightness),
+                ),
+              ),
+              const SizedBox(height: 8),
               _quickActionGrid(
                 now,
                 useImperial: useImperial,

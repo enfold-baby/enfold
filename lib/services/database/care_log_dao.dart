@@ -48,6 +48,30 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
   Future<CareEvent?> getOpenNursing(String babyId) =>
       _openNursing(babyId).getSingleOrNull();
 
+  /// Use a snapshot so partner edits cannot move an amount under a
+  /// caregiver's finger while the quick bottle sheet is open.
+  Future<List<CareEvent>> recentBottles(String babyId) {
+    return (select(careEvents)
+          ..where((e) {
+            final mode = _detail<String>(e, r'$.feed_mode');
+            final delivery = _detail<String>(e, r'$.breast_delivery');
+            return _isLogged(e) &
+                e.babyId.equals(babyId) &
+                e.type.equals('feeding') &
+                e.occurredAt.isSmallerOrEqual(currentDateAndTime) &
+                _detail<int>(e, r'$.bottle_ml').isBiggerThanValue(0) &
+                (mode.isIn(['formula', 'bottle']) |
+                    (mode.equals('breast') & delivery.equals('pumped')));
+          })
+          ..orderBy([
+            (e) => OrderingTerm.desc(e.occurredAt),
+            (e) => OrderingTerm.desc(e.clientUpdatedAt),
+            (e) => OrderingTerm.desc(e.rowId),
+          ])
+          ..limit(30))
+        .get();
+  }
+
   Stream<CareEvent?> watchLastBreastfeed(String babyId) =>
       (select(careEvents)
             ..where(

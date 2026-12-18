@@ -1,6 +1,6 @@
 # Enfold roadmap
 
-Updated 17 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [Engineering queue](feature/todos/README.md)
+Updated 18 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [Engineering queue](feature/todos/README.md)
 
 ## Available in 1.1.0
 
@@ -13,7 +13,7 @@ Updated 17 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 ## Next
 
 1. **[Trends in Logs](feature/features/STATUS.md#trends) · Implemented**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync. Store release pending.
-2. **Quick bottles**. Reuse an amount, change the milk type or volume and undo a quick entry.
+2. **[Quick bottles](feature/features/STATUS.md#quick-bottles) · Implemented**. Log formula or expressed milk from Today or Feed history, reuse recent amounts or enter a custom volume, and undo for six seconds. Store release pending.
 3. **Faster partner sync**. Keep devices in step during handovers and recover gracefully offline.
 
 ## Later

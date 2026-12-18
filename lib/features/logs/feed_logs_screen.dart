@@ -7,6 +7,7 @@ import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../today/providers/today_log_provider.dart';
+import '../today/widgets/quick_bottle_button.dart';
 import 'providers/logs_providers.dart';
 import 'widgets/active_nursing_banner.dart';
 import 'widgets/nursing_timer_button.dart';
@@ -52,12 +53,20 @@ class FeedLogsScreen extends ConsumerWidget {
               ActiveNursingBanner(entry: entry),
               const SizedBox(height: 20),
             ],
-            Text(
-              l10n.feedLogsAll,
-              style: GoogleFonts.fraunces(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-              ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(
+                  l10n.feedLogsAll,
+                  style: GoogleFonts.fraunces(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const QuickBottleButton(),
+              ],
             ),
             const SizedBox(height: 16),
             LogPeriodBar(periodProvider: feedLogPeriodProvider),

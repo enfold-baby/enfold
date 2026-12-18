@@ -24,6 +24,7 @@ import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/onboarding/providers/onboarding_providers.dart';
 import '../../features/pregnancy/pregnancy_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/today/models/bottle.dart';
 import '../../features/today/models/log_type.dart';
 import '../../features/today/today_screen.dart';
 import '../../widgets/app_shell.dart';
@@ -150,7 +151,21 @@ GoRouter createAppRouter(Ref ref) {
                     routes: [
                       GoRoute(
                         path: 'add',
-                        builder: (context, state) => const LogFeedScreen(),
+                        builder: (context, state) => switch (state.extra) {
+                          {
+                            'expressed': final bool expressed,
+                            'amount': final String amount,
+                          } =>
+                            LogFeedScreen(
+                              initialBottle: (
+                                milk: expressed
+                                    ? BottleMilk.expressed
+                                    : BottleMilk.formula,
+                                amount: amount,
+                              ),
+                            ),
+                          _ => const LogFeedScreen(),
+                        },
                       ),
                       GoRoute(
                         path: ':logId',

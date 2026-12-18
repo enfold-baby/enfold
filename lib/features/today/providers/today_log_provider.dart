@@ -8,6 +8,7 @@ import '../../../services/auth/auth_providers.dart';
 import '../../../services/database/database_provider.dart';
 import '../../../services/sync/sync_providers.dart';
 import '../../logs/providers/logs_providers.dart' show mapCareEvents;
+import '../models/bottle.dart';
 import '../models/care_log_details.dart';
 import '../models/care_log_entry.dart';
 import '../models/log_type.dart';
@@ -26,6 +27,16 @@ final openNursingProvider = StreamProvider<CareLogEntry?>((ref) {
               .firstOrNull,
         ),
   );
+});
+
+final bottleHistoryProvider = FutureProvider.autoDispose<BottleHistory>((
+  ref,
+) async {
+  final dao = ref.watch(databaseProvider).careLogDao;
+  final rows = await dao.recentBottles(await dao.ensureDefaultBaby());
+  return BottleHistory([
+    for (final row in rows) CareLogDetails.fromJsonString(row.detailsJson),
+  ]);
 });
 
 final lastNursingSideProvider = StreamProvider.autoDispose<NursingSide?>((ref) {
@@ -87,7 +98,7 @@ List<CareLogEntry> entriesForToday(
   ];
 }
 
-// Includes the quick diaper Undo window and overlapping saves.
+// Includes the quick log Undo window and overlapping saves.
 final careWritesProvider = StateProvider<int>((ref) => 0);
 
 final careLogActionsProvider = Provider<CareLogActions>((ref) {
