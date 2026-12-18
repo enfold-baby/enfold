@@ -1,5 +1,12 @@
 # Last session
 
+## 2026-12-18 · Faster partner sync
+
+In progress. 321 Flutter tests passed, one skipped. No deployment for this feature yet.
+
+- Linked households check for recent care every ten seconds in the foreground and on partner activity messages. Sync requests share a follow-up and retry failures with backoff. English and Romanian copy added.
+- Verify the full path between two independent local databases, including Undo and offline recovery. Then publish the updated roadmap. No store release.
+
 ## 2026-12-18 · Quick bottle logging
 
 Enfold 1.1.0+29 remains the store release. Trends and [quick bottles](./features/STATUS.md#quick-bottles) await a new build. Drift v16 · 307 Flutter tests passed, one skipped · 25 backend tests passed.

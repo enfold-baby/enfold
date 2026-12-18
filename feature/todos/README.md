@@ -7,7 +7,7 @@
 
 1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Implemented, awaiting release.
 2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Implemented, awaiting release.
-3. [ ] Faster partner sync.
+3. [ ] Faster partner sync in English and Romanian. In progress.
 4. [ ] Visual daily timeline.
 5. [ ] CSV import and export.
 6. [ ] [Multiple babies and twins](./MULTI_CHILD.md).

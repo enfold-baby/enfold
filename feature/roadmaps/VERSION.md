@@ -3,7 +3,7 @@
 Updated 18 December 2026 · [Product roadmap](../../ROADMAP.md)
 
 - **1.1.0+29** is available in English and Romanian. See the [release notes](../todos/STORE_RELEASE.md).
-- **Next release** · [Trends in Logs](../features/STATUS.md#trends) and [quick bottles with Undo](../features/STATUS.md#quick-bottles) are implemented in English and Romanian and await release. Confirm the next version number when preparing a release.
+- **Next release** · [Trends in Logs](../features/STATUS.md#trends) and [quick bottles with Undo](../features/STATUS.md#quick-bottles) are implemented in English and Romanian and await release. Faster partner sync is in progress. Confirm the next version number when preparing a release.
 
 <details>
 <summary>September 2026 planning history</summary>

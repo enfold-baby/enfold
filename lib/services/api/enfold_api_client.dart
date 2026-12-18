@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -136,11 +137,26 @@ class EnfoldApiClient {
     await _delete('/v1/auth/me', token: token);
   }
 
+  // Bound each HTTP operation, not the whole sync. An old timed-out read
+  // must never reach the database after a newer sync has started.
+  Future<http.Response> _syncResponse(
+    Future<http.Response> request, {
+    bool write = false,
+  }) async {
+    try {
+      return await request.timeout(Duration(seconds: write ? 30 : 12));
+    } on TimeoutException {
+      throw ApiException(_l10n.syncConnectionError);
+    } on http.ClientException {
+      throw ApiException(_l10n.syncConnectionError);
+    }
+  }
+
+  Future<http.Response> _syncRead(Uri uri, String token) =>
+      _syncResponse(_http.get(uri, headers: _headers(token)));
+
   Future<List<ChildProfile>> listChildren(String token) async {
-    final response = await _http.get(
-      Uri.parse('$_baseUrl/v1/children'),
-      headers: _headers(token),
-    );
+    final response = await _syncRead(Uri.parse('$_baseUrl/v1/children'), token);
     final body = _decode(response);
     return [
       for (final item in body as List<dynamic>)
@@ -175,7 +191,7 @@ class EnfoldApiClient {
         if (since != null) 'since': since.toUtc().toIso8601String(),
       },
     );
-    final response = await _http.get(uri, headers: _headers(token));
+    final response = await _syncRead(uri, token);
     final body = _decode(response);
     return [
       for (final item in body as List<dynamic>)
@@ -190,7 +206,7 @@ class EnfoldApiClient {
     final uri = Uri.parse('$_baseUrl/v1/growth-measurements').replace(
       queryParameters: {'child_id': childId},
     );
-    final body = _decode(await _http.get(uri, headers: _headers(token)));
+    final body = _decode(await _syncRead(uri, token));
     return [
       for (final item in body as List<dynamic>)
         RemoteGrowthMeasurement.fromJson(item as Map<String, dynamic>),
@@ -235,7 +251,7 @@ class EnfoldApiClient {
     final uri = Uri.parse('$_baseUrl/v1/milestones').replace(
       queryParameters: {'child_id': childId},
     );
-    final body = _decode(await _http.get(uri, headers: _headers(token)));
+    final body = _decode(await _syncRead(uri, token));
     return [
       for (final item in body as List<dynamic>)
         RemoteMilestone.fromJson(item as Map<String, dynamic>),
@@ -271,8 +287,9 @@ class EnfoldApiClient {
   }
 
   Future<FamilyInfo> getFamily(String token) async {
-    final body = await _get('/v1/families/me', token: token);
-    return FamilyInfo.fromJson(body);
+    final uri = Uri.parse('$_baseUrl/v1/families/me');
+    final response = await _syncRead(uri, token);
+    return FamilyInfo.fromJson(_decode(response) as Map<String, dynamic>);
   }
 
   Future<FamilyInvite> createFamilyInvite(String token) async {
@@ -389,16 +406,30 @@ class EnfoldApiClient {
     return body as Map<String, dynamic>;
   }
 
+  Future<http.Response> _writeResponse(
+    String path,
+    Future<http.Response> request,
+  ) {
+    if (path == '/v1/children' ||
+        path.startsWith('/v1/care-events') ||
+        path.startsWith('/v1/growth-measurements') ||
+        path.startsWith('/v1/milestones')) {
+      return _syncResponse(request, write: true);
+    }
+    return request;
+  }
+
   Future<Map<String, dynamic>> _post(
     String path,
     Map<String, dynamic> payload, {
     String? token,
   }) async {
-    final response = await _http.post(
+    final request = _http.post(
       Uri.parse('$_baseUrl$path'),
       headers: _headers(token),
       body: jsonEncode(payload),
     );
+    final response = await _writeResponse(path, request);
     final body = _decode(response);
     if (body is Map<String, dynamic>) return body;
     return <String, dynamic>{};
@@ -409,11 +440,12 @@ class EnfoldApiClient {
     Map<String, dynamic> payload, {
     String? token,
   }) async {
-    final response = await _http.patch(
+    final request = _http.patch(
       Uri.parse('$_baseUrl$path'),
       headers: _headers(token),
       body: jsonEncode(payload),
     );
+    final response = await _writeResponse(path, request);
     final body = _decode(response);
     if (body is Map<String, dynamic>) return body;
     return <String, dynamic>{};
@@ -424,19 +456,21 @@ class EnfoldApiClient {
     Map<String, dynamic> payload, {
     String? token,
   }) async {
-    final response = await _http.put(
+    final request = _http.put(
       Uri.parse('$_baseUrl$path'),
       headers: _headers(token),
       body: jsonEncode(payload),
     );
+    final response = await _writeResponse(path, request);
     _decode(response);
   }
 
   Future<void> _delete(String path, {String? token}) async {
-    final response = await _http.delete(
+    final request = _http.delete(
       Uri.parse('$_baseUrl$path'),
       headers: _headers(token),
     );
+    final response = await _writeResponse(path, request);
     _decode(response);
   }
 

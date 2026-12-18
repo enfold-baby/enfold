@@ -14,7 +14,7 @@ Updated 18 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 
 1. **[Trends in Logs](feature/features/STATUS.md#trends) · Implemented**. Seven and thirty days of sleep, feeding, diapers, pumping and tummy time in English and Romanian, with interactive daily charts and historical sync. Store release pending.
 2. **[Quick bottles](feature/features/STATUS.md#quick-bottles) · Implemented**. Log formula or expressed milk from Today or Feed history, reuse recent amounts or enter a custom volume, and undo for six seconds. Store release pending.
-3. **Faster partner sync**. Keep devices in step during handovers and recover gracefully offline.
+3. **Faster partner sync · In progress**. Refresh shared care sooner while the app is open and retry interrupted sync.
 
 ## Later
 

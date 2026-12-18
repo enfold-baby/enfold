@@ -6,6 +6,7 @@ import '../../features/settings/providers/locale_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../auth/auth_providers.dart';
 import '../database/database_provider.dart';
+import 'family_providers.dart';
 import 'sync_service.dart';
 
 final syncServiceProvider = Provider<SyncService>((ref) {
@@ -31,48 +32,118 @@ final lastSuccessfulSyncProvider = StateProvider<DateTime?>((ref) {
 
 final syncActionsProvider = Provider<SyncActions>((ref) => SyncActions(ref));
 
+/// Requests arriving during an upload share one follow-up. Always take a fresh
+/// snapshot on that pass and preserve the widest history anyone requested.
+class _SyncRequest {
+  _SyncRequest(this.user, this.family, this.fullHistory, this.historyStart);
+
+  final String user;
+  // A non-null family means a read-only partner refresh. A normal sync also
+  // uploads pending writes, so it supersedes any queued read-only refresh.
+  String? family;
+  bool fullHistory;
+  DateTime? historyStart;
+  final result = Completer<SyncResult>();
+
+  void include(_SyncRequest next) {
+    if (next.family == null) family = null;
+    fullHistory |= next.fullHistory;
+    final start = next.historyStart;
+    if (start != null &&
+        (historyStart == null || start.isBefore(historyStart!))) {
+      historyStart = start;
+    }
+  }
+}
+
 class SyncActions {
-  SyncActions(this._ref);
+  SyncActions(this._ref) {
+    _ref.onDispose(() => _disposed = true);
+  }
 
   final Ref _ref;
-  Future<void>? _inFlight;
+  bool _disposed = false;
+  bool _busy = false;
+  _SyncRequest? _queued;
+  bool get busy => _busy;
+  static const _skipped = SyncResult(pushed: 0);
 
   Future<SyncResult> syncIfSignedIn({
     bool fullHistory = false,
     DateTime? historyStart,
-  }) async {
-    final userId = _ref.read(authSessionProvider).valueOrNull?.user.id;
-    if (userId == null) return const SyncResult(pushed: 0);
+  }) => _schedule(fullHistory: fullHistory, historyStart: historyStart);
 
-    // A quick switch or finish can arrive while a timer is being created.
-    // Push and pull in order so an older upload never overtakes a newer one.
-    final previous = _inFlight;
-    final done = Completer<void>();
-    _inFlight = done.future;
-    try {
-      if (previous != null) await previous;
-      final session = _ref.read(authSessionProvider).valueOrNull;
-      if (session == null || session.user.id != userId) {
-        return const SyncResult(pushed: 0);
+  Future<SyncResult> refreshPartnerCare(String family) =>
+      _schedule(family: family);
+
+  Future<SyncResult> _schedule({
+    String? family,
+    bool fullHistory = false,
+    DateTime? historyStart,
+  }) {
+    final user = _ref.read(authSessionProvider).valueOrNull?.user.id;
+    if (user == null) return Future.value(_skipped);
+    final request = _SyncRequest(user, family, fullHistory, historyStart);
+    final queued = _queued;
+    if (queued != null) {
+      if (queued.user == user) {
+        queued.include(request);
+        return queued.result.future;
       }
-      final result = await _ref
-          .read(syncServiceProvider)
-          .syncAll(
-            session: session,
-            fullHistory: fullHistory,
-            historyStart: historyStart,
-          );
-      if (_ref.read(authSessionProvider).valueOrNull?.user.id == userId) {
-        if (result.ok) {
-          _ref.read(lastSuccessfulSyncProvider.notifier).state = DateTime.now();
-        }
-        _ref.read(lastSyncResultProvider.notifier).state = result;
-      }
-      return result;
-    } finally {
-      if (_inFlight == done.future) _inFlight = null;
-      done.complete();
+      queued.result.complete(_skipped);
     }
+    _queued = request;
+    if (!_busy) unawaited(_drain());
+    return request.result.future;
+  }
+
+  Future<void> _drain() async {
+    _busy = true;
+    while (_queued != null) {
+      final request = _queued!;
+      _queued = null;
+      try {
+        request.result.complete(await _run(request));
+      } catch (error, stack) {
+        request.result.completeError(error, stack);
+      }
+    }
+    _busy = false;
+  }
+
+  Future<SyncResult> _run(_SyncRequest request) async {
+    if (_disposed) return _skipped;
+    final session = _ref.read(authSessionProvider).valueOrNull;
+    if (session == null || session.user.id != request.user) return _skipped;
+    final family = request.family;
+    bool current() =>
+        !_disposed &&
+        _ref.read(authSessionProvider).valueOrNull?.user.id == request.user &&
+        (family == null || _ref.read(linkedFamilyIdProvider) == family);
+
+    if (!current()) return _skipped;
+    final service = _ref.read(syncServiceProvider);
+    // A previous failure may have left unpushed changes on this phone.
+    // A successful download alone must not clear that error.
+    final retry = _ref.read(lastSyncResultProvider)?.ok == false;
+    final result = family != null && !retry
+        ? await service.pullRemote(
+            session: session,
+            expectedFamily: family,
+            canApply: current,
+          )
+        : await service.syncAll(
+            session: session,
+            fullHistory: request.fullHistory,
+            historyStart: request.historyStart,
+          );
+    if (current()) {
+      if (result.ok) {
+        _ref.read(lastSuccessfulSyncProvider.notifier).state = DateTime.now();
+      }
+      _ref.read(lastSyncResultProvider.notifier).state = result;
+    }
+    return result;
   }
 
   /// After joining a partner family: rebind to their baby, then full pull.

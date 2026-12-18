@@ -140,7 +140,7 @@
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 716 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 718 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v16)
 
@@ -208,7 +208,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (716 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (718 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -223,7 +223,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 307 passed and one skipped, including quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Unit + widget | `test/`, 321 passed and one skipped, including quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
 | Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |

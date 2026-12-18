@@ -213,6 +213,27 @@ class SyncService {
       final baby = await (_db.select(_db.babies)..limit(1)).getSingleOrNull();
       if (baby == null) return const SyncResult(pushed: 0);
 
+      var pushed = 0;
+      var deleted = 0;
+
+      final pendingDeletes =
+          await (_db.select(_db.careEvents)
+                ..where(
+                  (e) =>
+                      e.babyId.equals(baby.id) &
+                      e.pendingSync.equals(true) &
+                      e.deletedAt.isNotNull(),
+                )
+                ..orderBy([(e) => OrderingTerm.asc(e.occurredAt)]))
+              .get();
+
+      final pendingUpserts = await _db.careLogDao.pendingUpserts(baby.id);
+      if (pendingDeletes.isEmpty &&
+          pendingUpserts.isEmpty &&
+          baby.serverChildId != null) {
+        return const SyncResult(pushed: 0);
+      }
+
       final serverChildId = await _linkedServerChildId(
         session: session,
         baby: baby,
@@ -222,34 +243,20 @@ class SyncService {
         return SyncResult(pushed: 0, error: _l10n.syncLinkBabyFailed);
       }
 
-      var pushed = 0;
-      var deleted = 0;
-
-      final pendingDeletes = await (_db.select(_db.careEvents)
-            ..where(
-              (e) =>
-                  e.babyId.equals(baby.id) &
-                  e.pendingSync.equals(true) &
-                  e.deletedAt.isNotNull(),
-            )
-            ..orderBy([(e) => OrderingTerm.asc(e.occurredAt)]))
-          .get();
-
       for (final event in pendingDeletes) {
         try {
-          await _api.deleteCareEvent(
-            token: session.token,
-            eventId: event.id,
-          );
+          await _api.deleteCareEvent(token: session.token, eventId: event.id);
         } on ApiException catch (e) {
           if (e.statusCode != 404) rethrow;
         }
-        await (_db.update(_db.careEvents)..where((e) => e.id.equals(event.id)))
+        // A restore during the request is a new pending upload.
+        await (_db.update(_db.careEvents)..where(
+              (e) =>
+                  e.id.equals(event.id) & e.deletedAt.equals(event.deletedAt!),
+            ))
             .write(const CareEventsCompanion(pendingSync: Value(false)));
         deleted++;
       }
-
-      final pendingUpserts = await _db.careLogDao.pendingUpserts(baby.id);
 
       for (final event in pendingUpserts) {
         final details = _decodeDetails(event.detailsJson);
@@ -317,6 +324,9 @@ class SyncService {
               (e) =>
                   e.id.equals(event.id) &
                   e.deletedAt.isNull() &
+                  e.type.equals(event.type) &
+                  e.note.equals(event.note) &
+                  e.occurredAt.equals(event.occurredAt) &
                   e.detailsJson.equals(event.detailsJson) &
                   e.clientUpdatedAt.equals(event.clientUpdatedAt),
             ))
@@ -336,6 +346,8 @@ class SyncService {
     required AuthSession session,
     bool fullHistory = false,
     DateTime? historyStart,
+    String? expectedFamily,
+    bool Function()? canApply,
   }) async {
     try {
       final baby = await (_db.select(_db.babies)..limit(1)).getSingleOrNull();
@@ -347,18 +359,10 @@ class SyncService {
       final children = await _api.listChildren(session.token);
       if (children.isEmpty) return const SyncResult(pushed: 0);
 
-      final primaryId = _pickPrimaryChildId(
-        children: children,
-        preferredId: baby.serverChildId,
-      );
-      if (baby.serverChildId != primaryId) {
-        await (_db.update(_db.babies)..where((b) => b.id.equals(baby.id)))
-            .write(BabiesCompanion(serverChildId: Value(primaryId)));
+      if (expectedFamily != null &&
+          children.any((child) => child.familyId != expectedFamily)) {
+        return SyncResult(pushed: 0, error: _l10n.syncFailedSafe);
       }
-      await _adoptServerChildProfile(
-        baby: baby,
-        child: children.firstWhere((c) => c.id == primaryId),
-      );
 
       DateTime? since;
       if (!fullHistory) {
@@ -379,19 +383,16 @@ class SyncService {
 
       final byId = <String, RemoteCareEvent>{};
       for (final child in children) {
-        try {
-          final events = await _api.listCareEvents(
-            token: session.token,
-            childId: child.id,
-            // Deletions are reconciled over this window, so it must come back
-            // complete (the server caps requests without `since` at 200).
-            since: since ?? _fullHistorySince,
-          );
-          for (final event in events) {
-            byId[event.id] = event;
-          }
-        } on ApiException catch (e) {
-          if (!_isChildNotFound(e)) rethrow;
+        if (canApply?.call() == false) return const SyncResult(pushed: 0);
+        // Any failed child read makes the snapshot incomplete. Never infer
+        // deletions from a partial response, even if a link just changed.
+        final events = await _api.listCareEvents(
+          token: session.token,
+          childId: child.id,
+          since: since ?? _fullHistorySince,
+        );
+        for (final event in events) {
+          byId[event.id] = event;
         }
       }
       final remoteEvents = byId.values.toList();
@@ -399,6 +400,20 @@ class SyncService {
       // Publish one consistent snapshot to Drift listeners, even for
       // hundreds of historical rows.
       return await _db.transaction(() async {
+        if (canApply?.call() == false) return const SyncResult(pushed: 0);
+        final primaryId = _pickPrimaryChildId(
+          children: children,
+          preferredId: baby.serverChildId,
+        );
+        if (baby.serverChildId != primaryId) {
+          await (_db.update(_db.babies)..where((b) => b.id.equals(baby.id)))
+              .write(BabiesCompanion(serverChildId: Value(primaryId)));
+        }
+        await _adoptServerChildProfile(
+          baby: baby,
+          child: children.firstWhere((c) => c.id == primaryId),
+        );
+
         final pulled = await _db.careLogDao.upsertRemoteCareEvents(
           babyId: baby.id,
           events: remoteEvents,
@@ -409,8 +424,12 @@ class SyncService {
           remoteIds: byId.keys.toSet(),
           since: since,
         );
+        // Roll back if the account or family changed during the transaction.
+        if (canApply?.call() == false) throw const _DiscardPull();
         return SyncResult(pushed: 0, pulled: pulled, deleted: removed);
       });
+    } on _DiscardPull {
+      return const SyncResult(pushed: 0);
     } on ApiException catch (e) {
       return SyncResult(pushed: 0, error: e.message);
     } catch (e) {
@@ -561,4 +580,8 @@ class SyncService {
     final decoded = jsonDecode(json);
     return decoded is Map<String, dynamic> ? decoded : {};
   }
+}
+
+class _DiscardPull implements Exception {
+  const _DiscardPull();
 }

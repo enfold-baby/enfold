@@ -442,50 +442,82 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     required Set<String> remoteIds,
     DateTime? since,
   }) async {
-    final local = await (select(careEvents)
-          ..where(
-            (e) =>
-                e.babyId.equals(babyId) &
-                _isActive(e) &
-                e.pendingSync.equals(false),
-          ))
-        .get();
+    final local =
+        await (selectOnly(careEvents)
+              ..addColumns([careEvents.id])
+              ..where(
+                careEvents.babyId.equals(babyId) &
+                    _isActive(careEvents) &
+                    careEvents.pendingSync.equals(false) &
+                    (since == null
+                        ? const Constant(true)
+                        : careEvents.occurredAt.isBiggerOrEqualValue(since)),
+              ))
+            .map((row) => row.read(careEvents.id)!)
+            .get();
 
     var removed = 0;
     final now = DateTime.now();
-    for (final row in local) {
-      if (since != null && row.occurredAt.isBefore(since)) continue;
-      if (remoteIds.contains(row.id)) continue;
-      await (update(careEvents)..where((e) => e.id.equals(row.id))).write(
-        CareEventsCompanion(
-          deletedAt: Value(now),
-          pendingSync: const Value(false),
-        ),
-      );
-      removed++;
+    for (final id in local) {
+      if (remoteIds.contains(id)) continue;
+      removed +=
+          await (update(
+            careEvents,
+          )..where((e) => e.id.equals(id) & e.pendingSync.equals(false))).write(
+            CareEventsCompanion(
+              deletedAt: Value(now),
+              pendingSync: const Value(false),
+            ),
+          );
     }
     return removed;
   }
+
+  static bool _sameSecond(DateTime a, DateTime b) =>
+      a.millisecondsSinceEpoch ~/ 1000 == b.millisecondsSinceEpoch ~/ 1000;
 
   Future<int> upsertRemoteCareEvents({
     required String babyId,
     required List<RemoteCareEvent> events,
     DateTime? since,
   }) async {
+    // Load matches in batches, including rows that have moved across the
+    // window boundary. Keep each IN clause below SQLite's parameter limit.
+    final byId = <String, CareEvent>{};
+    for (var i = 0; i < events.length; i += 400) {
+      final ids = events.skip(i).take(400).map((event) => event.id);
+      final rows = await (select(
+        careEvents,
+      )..where((e) => e.id.isIn(ids))).get();
+      for (final row in rows) {
+        byId[row.id] = row;
+      }
+    }
+
     var merged = 0;
     for (final remote in events) {
       if (since != null && remote.occurredAt.isBefore(since)) continue;
-
-      final existing = await (select(careEvents)
-            ..where((e) => e.id.equals(remote.id)))
-          .getSingleOrNull();
-
+      final existing = byId[remote.id];
       final detailsJson = jsonEncode(remote.details);
       final updatedAt = remote.clientUpdatedAt ?? remote.occurredAt;
 
       if (existing != null) {
-        if (existing.pendingSync) continue;
-        if (existing.deletedAt != null) continue;
+        if (existing.babyId != babyId ||
+            existing.pendingSync ||
+            existing.deletedAt != null) {
+          continue;
+        }
+        // Drift stores these dates as whole Unix seconds. Compare at that
+        // precision, but still detect edits within a second (e.g. side changes).
+        if (existing.type == remote.type &&
+            existing.detailsJson == detailsJson &&
+            existing.note == remote.note &&
+            existing.loggedByUserId == remote.createdByUserId &&
+            existing.loggedByDisplayName == remote.createdByDisplayName &&
+            _sameSecond(existing.occurredAt, remote.occurredAt) &&
+            _sameSecond(existing.clientUpdatedAt, updatedAt)) {
+          continue;
+        }
         await (update(careEvents)..where(
               (e) =>
                   e.id.equals(remote.id) &

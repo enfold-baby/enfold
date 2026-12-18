@@ -67,6 +67,14 @@ class FirebaseFcmTokenSource extends FcmTokenSource {
     yield* FirebaseMessaging.onMessageOpenedApp.map((_) {});
   }
 
+  @override
+  Stream<void> partnerActivity() async* {
+    if (!await ensureInitialized()) return;
+    yield* FirebaseMessaging.onMessage
+        .where((message) => message.data['type'] == 'partner_activity')
+        .map((_) {});
+  }
+
   Stream<String> tokenRefreshes() async* {
     if (!await ensureInitialized()) return;
     yield* FirebaseMessaging.instance.onTokenRefresh;

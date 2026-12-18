@@ -74,7 +74,7 @@
       "time": {"type": "String"}
     }
   },
-  "handoverSaved": "Showing saved entries. Sync unavailable.",
+  "handoverSaved": "Showing saved entries. We’ll retry sync automatically.",
   "handoverFeeds": "{count, plural, =1{1 feed} other{{count} feeds}}",
   "@handoverFeeds": {
     "placeholders": {
@@ -186,7 +186,7 @@
     }
   },
   "todaySyncing": "Syncing shared care…",
-  "todaySyncNeedsAttention": "Sync needs a little attention",
+  "todaySyncNeedsAttention": "Sync paused · Retrying automatically",
   "todaySyncUpToDate": "Shared care is up to date",
   "todaySyncPartnerLogs": "{count, plural, =1{1 new partner log} other{{count} new partner logs}}",
   "@todaySyncPartnerLogs": {
@@ -261,6 +261,7 @@
   "logsPeriodLast30Days": "30 days",
   "logsPeriodCustom": "Period",
   "syncFailedSafe": "Couldn’t sync right now. Your local logs are safe.",
+  "syncConnectionError": "Couldn’t reach Enfold. We’ll retry automatically.",
   "syncFailedWithError": "Sync failed: {error}",
   "@syncFailedWithError": {
     "placeholders": {
@@ -479,6 +480,7 @@
   "settingsCaregiverRoleDad": "Dad",
   "settingsPartnerTitle": "Partner sharing",
   "settingsPartnerSubtitle": "Invite a co-parent to see the same today log.",
+  "settingsPartnerAutoSync": "While Enfold is open, it checks for new care entries about every 10 seconds, even with notifications off.",
   "settingsPartnerLoadFailed": "Could not load family info.",
   "settingsPartnerSharedWith": "{count, plural, =1{Shared with 1 partner} other{Shared with {count} partners}}",
   "@settingsPartnerSharedWith": {

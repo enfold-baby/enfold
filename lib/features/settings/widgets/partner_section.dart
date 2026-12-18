@@ -6,22 +6,12 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../services/api/api_exception.dart';
-import '../../../services/api/family_models.dart';
 import '../../../services/auth/account_switch_service.dart';
 import '../../../services/auth/auth_providers.dart';
+import '../../../services/sync/family_providers.dart';
 import '../../../services/sync/sync_providers.dart';
 
-final familyInfoProvider = FutureProvider<FamilyInfo?>((ref) async {
-  final session = ref.watch(authSessionProvider).valueOrNull;
-  if (session == null) return null;
-
-  try {
-    return await ref.read(apiClientProvider).getFamily(session.token);
-  } on ApiException catch (e) {
-    if (e.statusCode == 404) return null;
-    rethrow;
-  }
-});
+export '../../../services/sync/family_providers.dart' show familyInfoProvider;
 
 class PartnerSection extends ConsumerStatefulWidget {
   const PartnerSection({super.key});
@@ -209,7 +199,9 @@ class _PartnerSectionState extends ConsumerState<PartnerSection> {
             style: GoogleFonts.nunito(fontWeight: FontWeight.w800),
           ),
           subtitle: Text(
-            l10n.settingsPartnerSubtitle,
+            (familyAsync.valueOrNull?.members.length ?? 0) > 1
+                ? l10n.settingsPartnerAutoSync
+                : l10n.settingsPartnerSubtitle,
             style: GoogleFonts.nunito(color: AppColors.mutedText(brightness)),
           ),
         ),
