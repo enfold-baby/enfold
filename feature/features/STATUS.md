@@ -121,7 +121,15 @@
 | Partner handover | ✅ Local read state for each account, baby and family. Late entries and edits reappear. Offline summaries use cached membership and show a warning. |
 | Gentle in-app nudge | ✅ opt-in |
 | Activity push (FCM) | ✅ Android + API. iOS needs APNs `.p8` |
-| Real-time / websocket sync | 🔲 pull on actions + Today open + ~45s periodic + pull-to-refresh |
+| Foreground updates | [Faster partner sync](#faster-partner-sync) implemented for the next release. Build 29 checks about every 45 seconds. |
+
+### Faster partner sync
+
+- Linked caregivers get a read-only check for recent care about every 10 seconds while the app is active. Foreground FCM messages tagged `partner_activity` prompt a fresh authenticated pull after a 350 ms debounce. The payload provides no log data. No notification permission is required for periodic checks.
+- Full sync still runs on writes, manual refresh, opening and resuming, and roughly every 45 seconds in the foreground. This covers pending uploads, growth and membership changes. Concurrent requests share a follow-up that keeps the widest requested history.
+- Interrupted sync retries after 5, 10, 20 and then 45 seconds while open. A successful retry resumes the regular schedule. Today, Partner sharing and Partner handover explain automatic refresh and recovery in English and Romanian.
+- Incomplete downloads cannot trigger deletion reconciliation. Unchanged rows skip database writes. Pending edits, deletions and Undo stay protected. A partner’s restore makes a previously synced deletion visible again. Sign-in waits for the account switch decision before syncing.
+- Tested against an in-memory HTTP service with two independent Drift databases. Physical push delivery, backgrounding and reconnects on two phones remain release checks. No API or schema changes.
 
 ## Settings modules
 
@@ -223,7 +231,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 321 passed and one skipped, including quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Unit + widget | `test/`, 325 passed and one skipped, including two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
 | Backend | `backend/tests/`, 25 passed, including compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |

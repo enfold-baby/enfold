@@ -44,9 +44,9 @@ class PeriodicSyncController with WidgetsBindingObserver {
       ),
     );
     _listeners.add(
-      _ref.listenManual(linkedFamilyIdProvider, (_, _) {
+      _ref.listenManual(linkedFamilyIdProvider, (_, family) {
         _hint?.cancel();
-        _schedulePartner();
+        _schedulePartner(family);
       }),
     );
     _listeners.add(
@@ -104,16 +104,12 @@ class PeriodicSyncController with WidgetsBindingObserver {
     final auth = _ref.read(authSessionProvider);
     if (auth.valueOrNull == null && !auth.hasError) return;
     _regular = Timer.periodic(interval, (_) => unawaited(_sync()));
-    _schedulePartner();
+    _schedulePartner(_ref.read(linkedFamilyIdProvider));
   }
 
-  void _schedulePartner() {
+  void _schedulePartner(String? family) {
     _partner?.cancel();
-    if (!_active ||
-        _failures > 0 ||
-        _ref.read(linkedFamilyIdProvider) == null) {
-      return;
-    }
+    if (!_active || _failures > 0 || family == null) return;
     _partner = Timer.periodic(partnerInterval, (_) {
       if (!_ref.read(syncActionsProvider).busy && _hint?.isActive != true) {
         unawaited(_sync(careOnly: true));

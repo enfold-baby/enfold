@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.1.0+29, Drift schema v16, 321 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends and quick bottles are implemented in both languages and await a new store build. Faster partner sync is in progress. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
+Enfold 1.1.0+29, Drift schema v16, 325 Flutter tests passed, one skipped. All 25 backend tests passed. The public roadmap is current. Trends, quick bottles and faster partner sync are implemented in both languages and await a new store build. A visual daily timeline is next. Read AGENTS.md before changing the roadmap. See feature/todos/STORE_RELEASE.md and feature/SESSION.md for device checks.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).
@@ -129,7 +129,7 @@ Due countdown: due.enfold.baby. Do not rename VPS linux user or Postgres role bl
 | **Shell** | Today / Logs / Learn / Settings + docked Add FAB |
 | **API** | debug local docker / release `https://api.enfold.baby` |
 | **Client** | `EnfoldApiClient` (`lib/services/api/enfold_api_client.dart`) |
-| **Sync** | create + edit + delete + pull + ~45s periodic while open |
+| **Sync** | create + edit + delete + restore, foreground partner messages, ~10s linked care checks, ~45s regular sync and automatic retries |
 | **Auth** | Magic code → JWT; mail via SES (Graph fallback) |
 | **Partner** | Invite/join/leave, attribution, nudge, FCM when toggle on |
 | **Landing** | Legal, launch-notify `#notify`, `/open`, `/roadmap`, `/support/` |

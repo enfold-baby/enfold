@@ -502,14 +502,15 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
       final updatedAt = remote.clientUpdatedAt ?? remote.occurredAt;
 
       if (existing != null) {
-        if (existing.babyId != babyId ||
-            existing.pendingSync ||
-            existing.deletedAt != null) {
+        // An acknowledged deletion can reappear when a partner restores it.
+        // A pending local delete still wins until it has reached the server.
+        if (existing.babyId != babyId || existing.pendingSync) {
           continue;
         }
         // Drift stores these dates as whole Unix seconds. Compare at that
         // precision, but still detect edits within a second (e.g. side changes).
-        if (existing.type == remote.type &&
+        if (existing.deletedAt == null &&
+            existing.type == remote.type &&
             existing.detailsJson == detailsJson &&
             existing.note == remote.note &&
             existing.loggedByUserId == remote.createdByUserId &&
@@ -518,14 +519,12 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
             _sameSecond(existing.clientUpdatedAt, updatedAt)) {
           continue;
         }
-        await (update(careEvents)..where(
-              (e) =>
-                  e.id.equals(remote.id) &
-                  e.pendingSync.equals(false) &
-                  e.deletedAt.isNull(),
+        final updated = await (update(careEvents)..where(
+              (e) => e.id.equals(remote.id) & e.pendingSync.equals(false),
             ))
             .write(
               CareEventsCompanion(
+                deletedAt: const Value(null),
                 type: Value(remote.type),
                 occurredAt: Value(remote.occurredAt),
                 detailsJson: Value(detailsJson),
@@ -536,6 +535,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
                 pendingSync: const Value(false),
               ),
             );
+        if (existing.deletedAt != null) merged += updated;
         continue;
       }
 

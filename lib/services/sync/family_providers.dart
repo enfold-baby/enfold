@@ -22,7 +22,7 @@ final linkedFamilyIdProvider = Provider<String?>((ref) {
   final userId = ref.watch(authSessionProvider).valueOrNull?.user.id;
   if (userId == null) return null;
   final family = ref.watch(familyInfoProvider);
-  if (family.hasError) return null;
+  if (family.hasError || family.isLoading) return null;
   final value = family.valueOrNull;
   if (value == null ||
       !value.members.any((m) => m.id == userId) ||

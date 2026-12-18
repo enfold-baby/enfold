@@ -117,35 +117,39 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
     try {
       final switchService = ref.read(accountSwitchServiceProvider);
 
-      await ref.read(authSessionProvider.notifier).verifyMagicCode(
-            email: _emailController.text,
-            code: _codeController.text,
-          );
-      final session = ref.read(authSessionProvider).valueOrNull;
-      if (session == null) {
-        setState(() => _status = l10n.settingsAccountCodeInvalid);
-        return;
-      }
-
-      // First sign-in on this install (e.g. a reinstall): restore the whole
-      // history, not just the recent sync window.
-      var fullHistory = await switchService.lastSignedInUserId() == null;
-      if (await switchService.isAccountSwitch(session.user.id)) {
-        if (!mounted) return;
-        final choice = await _promptAccountSwitch();
-        if (choice == null) {
-          await ref.read(authSessionProvider.notifier).signOut();
-          setState(() => _status = l10n.settingsAccountSignInCancelled);
-          return;
+      final sync = ref.read(syncActionsProvider);
+      final account = await sync.duringSignIn(() async {
+        await ref.read(authSessionProvider.notifier).verifyMagicCode(
+              email: _emailController.text,
+              code: _codeController.text,
+            );
+        final session = ref.read(authSessionProvider).valueOrNull;
+        if (session == null) {
+          setState(() => _status = l10n.settingsAccountCodeInvalid);
+          return null;
         }
-        await switchService.applySwitchChoice(choice);
-        fullHistory = choice == AccountSwitchChoice.startFresh;
-      }
 
-      final result = await ref
-          .read(syncActionsProvider)
-          .syncIfSignedIn(fullHistory: fullHistory);
-      await switchService.setLastSignedInUserId(session.user.id);
+        // First sign-in on this install (e.g. a reinstall): restore the whole
+        // history, not just the recent sync window.
+        var fullHistory = await switchService.lastSignedInUserId() == null;
+        if (await switchService.isAccountSwitch(session.user.id)) {
+          if (!mounted) return null;
+          final choice = await _promptAccountSwitch();
+          if (choice == null) {
+            await ref.read(authSessionProvider.notifier).signOut();
+            setState(() => _status = l10n.settingsAccountSignInCancelled);
+            return null;
+          }
+          await switchService.applySwitchChoice(choice);
+          fullHistory = choice == AccountSwitchChoice.startFresh;
+        }
+
+        return (userId: session.user.id, fullHistory: fullHistory);
+      });
+      if (account == null) return;
+
+      final result = await sync.syncIfSignedIn(fullHistory: account.fullHistory);
+      await switchService.setLastSignedInUserId(account.userId);
 
       setState(() {
         _status = result.ok

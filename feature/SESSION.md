@@ -2,10 +2,13 @@
 
 ## 2026-12-18 · Faster partner sync
 
-In progress. 321 Flutter tests passed, one skipped. No deployment for this feature yet.
+Enfold 1.1.0+29 remains the store release. Drift v16 · 325 Flutter tests passed, one skipped · 25 backend tests passed.
 
-- Linked households check for recent care every ten seconds in the foreground and on partner activity messages. Sync requests share a follow-up and retry failures with backoff. English and Romanian copy added.
-- Verify the full path between two independent local databases, including Undo and offline recovery. Then publish the updated roadmap. No store release.
+- [Faster partner sync](./features/STATUS.md#faster-partner-sync) joins Trends and quick bottles in the next build. Linked caregivers get foreground checks about every ten seconds and a refresh on partner messages. English and Romanian copy covers automatic refresh and retries.
+- Two independent local databases and a simulated service verified Undo, offline catch-up, edits, deletion, restore and live nursing. Before release, check two physical phones with notifications on and off, confirm background and resume behavior, and interrupt one phone’s connection.
+- Published the [roadmap](https://enfold.baby/roadmap/) and [Open page](https://enfold.baby/open/#roadmap) and verified both against source. Faster sync remains under Next, awaiting release. No API or store deployment.
+
+Next, [visual daily timeline](./todos/README.md#after-110).
 
 ## 2026-12-18 · Quick bottle logging
 
@@ -14,8 +17,6 @@ Enfold 1.1.0+29 remains the store release. Trends and [quick bottles](./features
 - Added **+ Bottle / + Biberon** on Today and in Feed history. Formula and expressed milk use the existing feeding records. Six-second Undo shares the diaper flow. No API, schema or store deployment.
 - Checked English and Romanian Flutter renders for iOS and Android, light and dark themes, keyboard insets and text scaling up to 200%. On narrow layouts Save moves below the amount, and larger text gives Undo a separate line. Test with physical phones before release, including a partner sync during Undo.
 - Deployed only the two landing page changes. Verified [Roadmap](https://enfold.baby/roadmap/) and [Open](https://enfold.baby/open/#roadmap) against source. Both features remain under Next until store availability is verified.
-
-Next, [faster partner sync](./todos/README.md#after-110).
 
 ## 2026-12-17 · Trends in Logs
 

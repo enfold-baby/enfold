@@ -68,6 +68,19 @@ class SyncActions {
   bool get busy => _busy;
   static const _skipped = SyncResult(pushed: 0);
 
+  // Authentication becomes visible to Today before the user has decided
+  // whether to upload or clear a different account's local entries.
+  bool _choosingAccount = false;
+
+  Future<T> duringSignIn<T>(Future<T> Function() prepare) async {
+    _choosingAccount = true;
+    try {
+      return await prepare();
+    } finally {
+      _choosingAccount = false;
+    }
+  }
+
   Future<SyncResult> syncIfSignedIn({
     bool fullHistory = false,
     DateTime? historyStart,
@@ -82,7 +95,7 @@ class SyncActions {
     DateTime? historyStart,
   }) {
     final user = _ref.read(authSessionProvider).valueOrNull?.user.id;
-    if (user == null) return Future.value(_skipped);
+    if (_choosingAccount || user == null) return Future.value(_skipped);
     final request = _SyncRequest(user, family, fullHistory, historyStart);
     final queued = _queued;
     if (queued != null) {
@@ -118,6 +131,7 @@ class SyncActions {
     final family = request.family;
     bool current() =>
         !_disposed &&
+        !_choosingAccount &&
         _ref.read(authSessionProvider).valueOrNull?.user.id == request.user &&
         (family == null || _ref.read(linkedFamilyIdProvider) == family);
 

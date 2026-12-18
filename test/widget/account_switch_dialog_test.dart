@@ -126,6 +126,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('account_switch_dialog')), findsOneWidget);
+    // Neither Today's automatic sync nor a foreground activity hint may
+    // touch this account's entries before the local data decision.
+    await container.read(syncActionsProvider).syncIfSignedIn();
+    await container.read(syncActionsProvider).refreshPartnerCare('family');
+    expect(container.read(lastSyncResultProvider), isNull);
     await tester.tap(find.byKey(const Key('account_switch_fresh')));
     await tester.pumpAndSettle();
 

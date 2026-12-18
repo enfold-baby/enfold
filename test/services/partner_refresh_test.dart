@@ -158,6 +158,17 @@ void main() {
     },
   );
 
+  test('a partner check cannot resurrect a pending offline deletion', () async {
+    await refresh();
+    final dao = db.careLogDao;
+    const id = 'partner-event';
+    await dao.softDeleteLog(id);
+    await refresh();
+    final deleted = await dao.getLog(id);
+    expect(deleted!.deletedAt, isNotNull);
+    expect(deleted.pendingSync, isTrue);
+  });
+
   test(
     'restoring while delete is in flight keeps the restore pending',
     () async {
