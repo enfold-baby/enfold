@@ -1,7 +1,7 @@
 # Enfold — feature docs hub
 
-> **2026-12-18** · Enfold `1.1.0+29` · Drift v16 · 325 Flutter tests passed, one skipped · 25 backend tests passed
-> [Enfold 1.1.0](./todos/STORE_RELEASE.md) is available. [Trends](./features/STATUS.md#trends), [quick bottles](./features/STATUS.md#quick-bottles) and [faster partner sync](./features/STATUS.md#faster-partner-sync) are implemented for the next release. See [remaining device checks](./SESSION.md).
+> **2026-12-18** · Enfold `1.1.0+29` · Drift v16 · 335 Flutter tests passed, one skipped · 25 backend tests passed
+> [Enfold 1.1.0](./todos/STORE_RELEASE.md) is available. [Trends](./features/STATUS.md#trends), [quick bottles](./features/STATUS.md#quick-bottles), [faster partner sync](./features/STATUS.md#faster-partner-sync) and [the daily timeline](./features/STATUS.md#daily-timeline) are implemented for the next release. See [remaining device checks](./SESSION.md).
 
 Central index for what's built, what's next, and how to resume work.
 

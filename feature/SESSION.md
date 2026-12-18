@@ -2,7 +2,13 @@
 
 ## 2026-12-18 · Daily timeline
 
-Work in progress on the 24-hour view in Logs in English and Romanian. No deployment yet.
+Enfold 1.1.0+29 remains the store release. Drift v16 · 335 Flutter tests passed, one skipped · 25 backend tests passed. The [daily timeline](./features/STATUS.md#daily-timeline) joins Trends, quick bottles and faster partner sync in the next build.
+
+- Open **Logs → Timeline** or **Jurnal → Cronologie**. Pick a date, filter by tapping a row, and open an entry for its actions. Overnight sleep appears on both days.
+- Checked English and Romanian Flutter renders for iOS and Android at 320 and 390 logical pixels, light and dark themes and text scaling up to 200%. Before release, check a real overnight timer and a partner edit on physical devices.
+- Published only the [roadmap](https://enfold.baby/roadmap/) and [Open summary](https://enfold.baby/open/#roadmap) and verified both live sections against source. Timeline remains under Next, awaiting release. No API or store deployment.
+
+Next, [CSV export and import](./todos/README.md#after-110) with a preview and duplicate checks.
 
 ## 2026-12-18 · Faster partner sync
 

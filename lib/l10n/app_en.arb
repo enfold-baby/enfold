@@ -209,6 +209,18 @@
   "commonBabyFallbackName": "Baby",
   "commonPdfFailed": "Could not create PDF. Try again.",
   "logsList": "List",
+  "logsTimeline": "Timeline",
+  "timelinePickDay": "Choose a day",
+  "timelineNow": "Now",
+  "timelineHint": "Tap a row to filter the entries below.",
+  "timelineShowAll": "Show all",
+  "timelineEmpty": "No entries for this day",
+  "timelineCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@timelineCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "logsTrends": "Trends",
   "trendsFeeds": "Feeds",
   "trendsDiapers": "Diapers",

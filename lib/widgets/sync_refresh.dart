@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_colors.dart';
 import '../features/growth/providers/growth_providers.dart';
 import '../features/logs/providers/logs_providers.dart';
+import '../features/logs/providers/timeline_provider.dart';
 import '../features/logs/providers/trends_provider.dart';
 import '../features/medication/providers/medication_providers.dart';
 import '../features/partner/providers/partner_providers.dart';
@@ -42,13 +43,17 @@ class SyncRefresh extends ConsumerWidget {
         .read(syncActionsProvider)
         .syncIfSignedIn(fullHistory: fullHistory, historyStart: historyStart);
 
+    if (!context.mounted) return;
     // Force-refresh stream/future providers that might not rebuild UI.
     ref.invalidate(todayLogProvider);
     ref.invalidate(todayMedicationLogsProvider);
     ref.invalidate(todayTummyLogsProvider);
     ref.invalidate(todayPumpingLogsProvider);
     ref.invalidate(hubLogsProvider);
-    if (historyStart != null) ref.invalidate(trendEntriesProvider);
+    if (historyStart != null) {
+      ref.invalidate(trendEntriesProvider);
+      ref.invalidate(timelineEntriesProvider(historyStart));
+    }
     ref.invalidate(feedLogsProvider);
     ref.invalidate(diaperLogsProvider);
     ref.invalidate(sleepLogsProvider);
@@ -63,7 +68,6 @@ class SyncRefresh extends ConsumerWidget {
     ref.invalidate(hasPartnerProvider);
     ref.invalidate(familyInfoProvider);
 
-    if (!context.mounted) return;
     final signedIn = ref.read(authSessionProvider).valueOrNull != null;
     if (signedIn && !result.ok) {
       ScaffoldMessenger.of(context)

@@ -17,9 +17,12 @@ import 'widgets/paginated_log_list.dart';
 import 'widgets/active_sleep_banner.dart';
 import 'widgets/active_nursing_banner.dart';
 import 'widgets/type_filter_chips.dart';
+import 'widgets/timeline_view.dart';
 import 'widgets/trends_view.dart';
 import '../../widgets/segment_label.dart';
 import '../../widgets/sync_refresh.dart';
+
+enum _LogsView { list, timeline, trends }
 
 class LogsHubScreen extends ConsumerStatefulWidget {
   const LogsHubScreen({super.key});
@@ -29,7 +32,7 @@ class LogsHubScreen extends ConsumerStatefulWidget {
 }
 
 class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
-  bool _trends = false;
+  _LogsView _view = _LogsView.list;
 
   @override
   void initState() {
@@ -49,27 +52,38 @@ class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: SegmentedButton<bool>(
+              child: SegmentedButton<_LogsView>(
                 showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
                 expandedInsets: EdgeInsets.zero,
                 segments: [
                   ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.format_list_bulleted_rounded),
+                    value: _LogsView.list,
                     label: SegmentLabel(l10n.logsList),
                   ),
                   ButtonSegment(
-                    value: true,
-                    icon: const Icon(Icons.bar_chart_rounded),
+                    value: _LogsView.timeline,
+                    label: SegmentLabel(l10n.logsTimeline),
+                  ),
+                  ButtonSegment(
+                    value: _LogsView.trends,
                     label: SegmentLabel(l10n.logsTrends),
                   ),
                 ],
-                selected: {_trends},
+                selected: {_view},
                 onSelectionChanged: (value) =>
-                    setState(() => _trends = value.single),
+                    setState(() => _view = value.single),
               ),
             ),
-            Expanded(child: _trends ? const TrendsView() : const _LogList()),
+            Expanded(
+              child: switch (_view) {
+                _LogsView.list => const _LogList(),
+                _LogsView.timeline => const TimelineView(),
+                _LogsView.trends => const TrendsView(),
+              },
+            ),
           ],
         ),
       ),

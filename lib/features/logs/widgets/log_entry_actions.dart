@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../settings/providers/units_providers.dart';
 import '../../today/models/care_log_entry.dart';
 import '../../today/providers/today_log_provider.dart';
 import '../log_retention.dart';
@@ -15,13 +16,15 @@ Future<void> showLogEntryActions(
   WidgetRef ref,
   CareLogEntry entry,
 ) async {
+  final imperial = ref.read(useImperialUnitsProvider).valueOrNull ?? false;
+  final actions = ref.read(careLogActionsProvider);
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     builder: (context) {
       final l10n = AppL10n.of(context);
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -36,7 +39,8 @@ Future<void> showLogEntryActions(
               ),
               const SizedBox(height: 8),
               Text(
-                entry.detailSummary(l10n) ?? l10n.logActionsFallbackTitle,
+                entry.detailSummary(l10n, useImperial: imperial) ??
+                    l10n.logActionsFallbackTitle,
                 style: GoogleFonts.nunito(
                   color: AppColors.mutedText(Theme.of(context).brightness),
                 ),
@@ -59,12 +63,11 @@ Future<void> showLogEntryActions(
                 key: Key('delete_log_${entry.id}'),
                 onPressed: () async {
                   final confirmed = await _confirmDelete(context);
-                  if (!confirmed) return;
+                  if (!confirmed || !context.mounted) return;
                   final messenger = ScaffoldMessenger.of(context);
                   Navigator.pop(context);
-                  await ref
-                      .read(careLogActionsProvider)
-                      .softDeleteLog(entry.id);
+                  await actions.softDeleteLog(entry.id);
+                  if (!messenger.mounted) return;
                   messenger
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
