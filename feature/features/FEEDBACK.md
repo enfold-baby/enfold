@@ -1,6 +1,6 @@
 # Feedback and optional store reviews
 
-Implemented on 19 December 2026 in English and Romanian. Awaiting API deployment, device checks and a new app version.
+Implemented on 19 December 2026 in English and Romanian. The API and privacy page went live on 20 December 2026. Awaiting device checks and app release.
 
 ## Private messages
 
@@ -22,7 +22,7 @@ Open **Settings → Send feedback** or **Setări → Trimite feedback**. Choose 
 
 ## Release checks
 
-- [ ] Deploy the endpoint with Redis and the support mail provider. Verify delivery through an approved test inbox, with and without a reply address. Check the recipient, Romanian accents and reply behavior. Verify rate limits, offline retry and a timeout.
+- [ ] The endpoint is live with the support mail provider configured. Verify delivery through an approved test inbox, with and without a reply address. Check the recipient, Romanian accents and reply behavior. Verify rate limits, offline retry and a timeout.
 - [ ] Check the privacy page and both store disclosures for the optional message and email address. Confirm that no care data is attached.
 - [ ] On iPhone and Android, open the manual review link in both languages and verify that the switch survives a restart. No real review needs to be submitted.
 - [ ] Use a development StoreKit test and a Play internal test account to exercise the native bridges. The normal release checks exclude debug and TestFlight installs. Test navigation during Play preparation and a sibling’s running timer.

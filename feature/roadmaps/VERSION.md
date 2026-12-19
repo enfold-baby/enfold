@@ -1,12 +1,13 @@
 # Version roadmap
 
-Updated 19 December 2026 · [Product roadmap](../../ROADMAP.md)
+Updated 20 December 2026 · [Product roadmap](../../ROADMAP.md)
 
+- **[1.3.0+31](../todos/STORE_RELEASE.md) awaiting release** · Google Play submission sent. Apple build validated with English and Romanian notes, pending the App Privacy check and submission.
 - **[1.2.0+30](../todos/STORE_RELEASE.md) on Google Play and the App Store** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are available in English and Romanian on Android and iOS.
-- **Next** · [CSV export and import](../features/CSV.md) are implemented in English and Romanian. Deploy the batch API and verify the document pickers before a new mobile build.
-- **Next** · [Multiple babies and twins](../todos/MULTI_CHILD.md) are implemented in English and Romanian with separate histories and timers. Apply migration 0007 and deploy the updated API before releasing the app with Drift v17.
-- **Next** · [Solids and allergen tracking](../features/SOLIDS.md) is implemented in English and Romanian. Deploy the care API with meal validation and support for older clients before release.
-- **Next** · [Private feedback and optional review requests](../features/FEEDBACK.md) are implemented in English and Romanian. Deploy the feedback endpoint and verify store links and native review behavior on phones before release.
+- **Next** · [CSV export and import](../features/CSV.md) are implemented in English and Romanian. The batch API is live. Verify the document pickers on phones.
+- **Next** · [Multiple babies and twins](../todos/MULTI_CHILD.md) are implemented in English and Romanian with separate histories and timers. Migration 0007 and the updated API are live.
+- **Next** · [Solids and allergen tracking](../features/SOLIDS.md) is implemented in English and Romanian. The care API is live with meal validation and compatibility for older clients.
+- **Next** · [Private feedback and optional review requests](../features/FEEDBACK.md) are implemented in English and Romanian. The feedback endpoint is live. Verify store links and native review behavior on phones.
 
 <details>
 <summary>September 2026 planning history</summary>

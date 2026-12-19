@@ -1,6 +1,6 @@
 # Care history in CSV
 
-Implemented 18 December 2026 in English and Romanian. Awaiting API deployment and a new app release.
+Implemented 18 December 2026 in English and Romanian. The batch API went live on 20 December 2026. Awaiting app release.
 
 Open **Settings → Care history (CSV)** or **Setări → Jurnal de îngrijire (CSV)**. The existing seven-day visit PDF is still available in Settings.
 
@@ -46,6 +46,6 @@ Import checks the account, baby and duplicates again inside a single local trans
 
 ## Release checks
 
-1. Deploy the batch API before distributing the mobile build. Verify authenticated replay, family isolation, no per-entry pushes and continued sync with build 30.
+1. The batch API is deployed. Verify authenticated replay, family isolation, no per-entry pushes and continued sync with build 30.
 2. On physical Android and iOS devices, save, cancel and reopen files in local and cloud document providers. Try a Romanian export in English and the reverse. Check the custom range across local midnight.
 3. Confirm while offline, restart, reconnect and check the linked caregiver’s history. Edit an entry during sync and re-import the file. Verify that neither an edit nor a recent deletion is undone.

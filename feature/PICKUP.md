@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.2.0+30, Drift schema v17, 386 Flutter tests passed, one skipped. All 52 backend tests passed. Google Play and the App Store show 1.2.0. CSV export and import are implemented in English and Romanian. See feature/features/CSV.md for API deployment and device checks before release. Multiple profiles, solids, feedback and optional store review prompts are implemented in both languages and await release. Check feature/features/SOLIDS.md and feature/features/FEEDBACK.md. Verify the public roadmap and Open pages and publish the privacy update before release. Deploy migration 0007 and the updated API before release. Follow AGENTS.md to keep the roadmap current.
+Enfold 1.3.0+31, Drift v17, 386 Flutter tests passed, one skipped. All 52 backend tests passed. Migration 0007, the API, privacy policy and roadmap are live. Google Play submission sent. Apple accepted build 31. Check the App Privacy disclosure before submitting for review. See feature/todos/STORE_RELEASE.md for device checks and release notes. Keep the four features under Next until live availability is verified.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).

@@ -1,5 +1,16 @@
 # Last session
 
+## 2026-12-20 · Enfold 1.3.0+31
+
+[English and Romanian release notes](./todos/STORE_RELEASE.md) cover CSV transfer, multiple profiles, solids and feedback. The latest verified public version is 1.2.0. All four items remain under Next.
+
+- Backed up PostgreSQL, checked the dump, retained the previous API image and applied migration 0007. Deployed the API and verified health, the new endpoints, compatibility flags and source hashes. Published and verified the [roadmap](https://enfold.baby/roadmap/), [Open summary](https://enfold.baby/open/#roadmap) and [privacy update](https://enfold.baby/privacy/).
+- Google Play shows the production bundle and Data safety update under Changes in review, with automated checks running. Both note languages verified. Full rollout after approval, managed publishing off. No supported devices lost.
+- Apple validated build 31 with no processing warnings. The app and widget have English and Romanian resources, matching App Groups and distribution profiles. Verified both sets of notes and screenshots. The iOS review draft contains only this version. App Privacy requires a web sign-in to update the support data declaration before submission.
+- Drift v17 · 386 Flutter tests passed, one optional screenshot test skipped · 52 backend tests passed. No physical phones were connected. Keep the [device checks](./todos/STORE_RELEASE.md) open.
+
+Next, complete App Privacy, submit the iOS review draft and verify both public store rollouts before marking 1.3.0 shipped.
+
 ## 2026-12-19 · In-app feedback and optional store reviews
 
 Implemented [private feedback and store reviews](./features/FEEDBACK.md) in English and Romanian. The eight items in the [work queue](./todos/README.md#after-110) are implemented. The first four are in 1.2.0. CSV, multiple profiles, solids and feedback remain under Next.

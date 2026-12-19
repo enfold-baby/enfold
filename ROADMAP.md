@@ -1,6 +1,6 @@
 # Enfold roadmap
 
-Updated 19 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [Engineering queue](feature/todos/README.md)
+Updated 20 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [Engineering queue](feature/todos/README.md)
 
 ## Available in 1.1.0
 
@@ -20,6 +20,8 @@ Updated 19 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 4. **[Visual daily timeline](feature/features/STATUS.md#daily-timeline) · 1.2.0**. In Logs, choose a day to see sleep intervals and care entries by time. Tap a row to filter the list.
 
 ## Next
+
+[1.3.0 (build 31)](feature/todos/STORE_RELEASE.md) has been sent to Google Play for review. The iOS build is prepared for submission. Both include English and Romanian.
 
 5. **[CSV export and import](feature/features/CSV.md) · Awaiting release**. Save all completed care entries or choose a period. Review new, duplicate and invalid rows before adding anything. English and Romanian files work in either language.
 

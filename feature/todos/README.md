@@ -5,16 +5,18 @@
 
 ## After 1.1.0
 
+[1.3.0+31](./STORE_RELEASE.md) on 20 December 2026 · Sent to Google Play for review. Apple accepted the upload. Check App Privacy before submitting the iOS version.
+
 Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026 and the App Store on 19 December 2026.
 
 1. [x] [Trends and statistics](../features/STATUS.md#trends) in English and Romanian. Available on Android and iOS.
 2. [x] [Quick bottle logging with Undo](../features/STATUS.md#quick-bottles) in English and Romanian. Available on Android and iOS.
 3. [x] [Faster partner sync](../features/STATUS.md#faster-partner-sync) in English and Romanian. Available on Android and iOS.
 4. [x] [Visual daily timeline](../features/STATUS.md#daily-timeline) in English and Romanian. Available on Android and iOS.
-5. [x] [CSV export and import](../features/CSV.md) in English and Romanian. Implemented, awaiting API deployment and app release.
-6. [x] [Multiple babies and twins](./MULTI_CHILD.md) in English and Romanian. Implemented, awaiting migration 0007, API deployment and app release.
-7. [x] [Solids and allergen tracking](../features/SOLIDS.md) in English and Romanian. Implemented, awaiting API deployment and app release.
-8. [x] [In-app feedback and optional store review prompts](../features/FEEDBACK.md) in English and Romanian. Implemented, awaiting API deployment and app release.
+5. [x] [CSV export and import](../features/CSV.md) in English and Romanian. API deployed, awaiting app release.
+6. [x] [Multiple babies and twins](./MULTI_CHILD.md) in English and Romanian. Migration 0007 and API deployed, awaiting app release.
+7. [x] [Solids and allergen tracking](../features/SOLIDS.md) in English and Romanian. API deployed, awaiting app release.
+8. [x] [In-app feedback and optional store review prompts](../features/FEEDBACK.md) in English and Romanian. API deployed, awaiting app release.
 
 ## Enfold improvements, in order
 
@@ -59,6 +61,8 @@ The app uses the App Store and Google Play. See [store verification and Android 
 5. On finish → [MAINTAIN.md](../MAINTAIN.md) — **always update markdown**
 
 ## Recently completed ✅
+
+- Deployed migration 0007, the 1.3.0 API and the privacy update. Sent build 31 to Google Play for review and uploaded it to App Store Connect (2026-12-20).
 
 - Added private in-app feedback, store links and optional native review requests in English and Romanian. Awaiting release (2026-12-19).
 - Added meal logging, allergen histories and observations in English and Romanian. Awaiting release (2026-12-19).

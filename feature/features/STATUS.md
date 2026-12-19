@@ -1,6 +1,6 @@
 # Feature status — what's built
 
-> **2026-12-19** · Enfold **`1.2.0+30`** · Drift **v17** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and the App Store. CSV, multiple profiles, solids and feedback need an API deployment. Drift v17 is unreleased.
+> **2026-12-20** · Enfold **`1.3.0+31`** · Drift **v17** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and the App Store. The API for CSV, multiple profiles, solids and feedback is live. The mobile release with Drift v17 is pending.
 
 ## App shell
 
@@ -26,7 +26,7 @@
 | Sleep | ✅ | ✅ start / end **or still sleeping** (backdated start OK) | ✅ | ✅ create + edit + delete |
 | Medication | ✅ Today tile + FAB + daily reminder | ✅ presets (vit D, etc.) + optional daily ping | ✅ | ✅ create + edit + delete |
 | Pumping | — FAB | ✅ volume/side | ✅ | ✅ create + edit + delete |
-| [Solids and allergens](./SOLIDS.md) | Today and Add | Food, allergen tags, observation, time and notes | Search, food, allergen and possible reactions | Awaiting API deployment |
+| [Solids and allergens](./SOLIDS.md) | Today and Add | Food, allergen tags, observation, time and notes | Search, food, allergen and possible reactions | API live, awaiting app release |
 | Tummy time | — FAB | ✅ duration | ✅ | ✅ create + edit + delete (as `note`) |
 
 **Also:** soft delete + restore (30-day copy on UI; check `log_retention.dart`), imperial/metric display.
@@ -191,10 +191,10 @@ Sleep in-progress is stored in `care_events.details_json` (`sleep_in_progress`, 
 |---|---|
 | `POST /v1/auth/magic-code/*` | App sign-in |
 | `GET/PATCH/DELETE /v1/auth/me` | Profile + account deletion |
-| `GET/POST /v1/children` | Baby sync. Sibling discovery, idempotent creation at `/additional` and edits via `PATCH /v1/children/{id}` await deployment. |
-| `POST /v1/feedback` | Private messages to support, optional email and rate limits. Awaiting deployment. |
-| `GET/POST/PATCH/DELETE /v1/care-events` | Log sync. Meal support through `include_solids=true` awaits deployment. |
-| `POST /v1/care-events/import` | Append up to 50 completed logs without partner alerts. Pending deployment. |
+| `GET/POST /v1/children` | Baby sync. Sibling discovery, idempotent creation at `/additional` and edits via `PATCH /v1/children/{id}` are live. |
+| `POST /v1/feedback` | Private messages to support, optional email and rate limits. Live. |
+| `GET/POST/PATCH/DELETE /v1/care-events` | Log sync. Meal support through `include_solids=true` is live. |
+| `POST /v1/care-events/import` | Append up to 50 completed logs without partner alerts. Live. |
 | `GET /v1/families/me` | Partner info |
 | `POST /v1/families/invites` | Create invite |
 | `POST /v1/families/join` | Join family |

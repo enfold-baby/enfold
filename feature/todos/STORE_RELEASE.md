@@ -1,13 +1,41 @@
 # Enfold store releases
 
-## Next mobile release · CSV, multiple babies, solids and feedback
+## 1.3.0 · Build 31 · 20 December 2026
 
-- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch, solids and feedback endpoints before distributing the app.
+Build 31 adds CSV, multiple profiles, solids and private feedback in English and Romanian. Build 30 remains the latest verified public release.
+
+| Store | Status | Release setting |
+|---|---|---|
+| Google Play | Sent the production release and revised Data safety form for review. Automated checks running. Both release note languages verified. | 100% rollout after approval. Managed publishing off. |
+| App Store | Apple accepted the upload. Valid build 31, both sets of localized notes and screenshots, review draft ready. Confirm the new support data disclosure in App Store Connect before submitting. | Automatic after approval. |
+
+- [x] Verify app and widget versions, distribution profiles, shared App Group, production push and native English and Romanian localization resources.
+- [x] Verify Android upload certificate, bundle version, target SDK 36 and unchanged supported devices.
+- [x] Publish the revised privacy policy, roadmap and Open summary.
+- [ ] Verify public availability on both stores before moving the four features to Shipped.
+
+- [x] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch, solids and feedback endpoints before distributing the app.
 - [ ] Follow the [multiple profile checks](./MULTI_CHILD.md#release-checks) with a build 30 upgrade, two caregivers, offline logging, reminders and an older partner app.
 - [ ] Follow the [CSV release checks](../features/CSV.md#release-checks) on iOS and Android, including cross-language files and shared history.
 - [ ] Follow the [solids release checks](../features/SOLIDS.md#release-checks) including older partner clients and bilingual exports.
 - [ ] Follow the [feedback and review checks](../features/FEEDBACK.md#release-checks) including email delivery, private drafts, opt-out and store links. Review the store data disclosures and publish the updated privacy page before release.
-- [ ] Assign a new version and build number and prepare English and Romanian release notes. All four features are outside build 30.
+- [x] Assign version 1.3.0, build 31 and prepare English and Romanian release notes.
+
+### English release notes
+
+Switch between twins or siblings on Today. Each baby has a separate care history, timers and growth charts.
+
+Keep a food diary, tag allergens and note possible reactions. See when you first and last logged each food.
+
+In Settings, export your logs to CSV or preview entries before importing them. You can also send private feedback and choose whether to see review requests.
+
+### Noutăți în română
+
+Pe ecranul Azi poți trece de la un copil la altul, inclusiv între gemeni. Fiecare are propriul jurnal, cronometre și grafice de creștere.
+
+În jurnalul alimentar poți marca alergenii și nota posibilele reacții. Vezi când ai notat prima și ultima dată fiecare aliment.
+
+În Setări, exportă datele în format CSV sau verifică înregistrările înainte de import. Tot aici poți trimite feedback în privat și alege dacă vrei să primești solicitări de evaluare.
 
 ## 1.2.0 · Build 30 · 18 December 2026
 

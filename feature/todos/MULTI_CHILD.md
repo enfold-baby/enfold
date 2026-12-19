@@ -1,6 +1,6 @@
 # Multiple babies and twins
 
-Implemented in English and Romanian on 18 December 2026. Awaiting API deployment, device checks and app release.
+Implemented in English and Romanian on 18 December 2026. Migration 0007 and the API went live on 20 December 2026. Awaiting device checks and app release.
 
 ## Using profiles
 
@@ -22,7 +22,8 @@ Home screen logging shortcuts ask which baby when the family has several profile
 
 ## Release checks
 
-- [ ] Apply Alembic `20261218_0007` and deploy the updated child and CSV APIs. Verify the original client sees no newly added siblings.
+- [x] Apply Alembic `20261218_0007` and deploy the updated child and CSV APIs.
+- [ ] Verify the original client sees no newly added siblings.
 - [ ] Upgrade a populated build 30 install on each platform. Check name, birthday, prior logs, measurements and an active sleep. Relaunch with a sibling selected.
 - [ ] Add twins with the same birthday, then switch independently on two physical phones. Check offline logging, simultaneous timers, edits, Undo, dose notifications, widget shortcuts and reconnecting after an interrupted sync.
 - [ ] Verify Trends, Timeline, handover and each export against separate histories. Test a partner joining, cancelling a family change and leaving a family. Review English and Romanian at large text sizes.

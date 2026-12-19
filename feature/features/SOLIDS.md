@@ -1,6 +1,6 @@
 # Solids and allergen tracking
 
-Implemented on 19 December 2026 in English and Romanian. Awaiting API deployment, physical device checks and a new app release.
+Implemented on 19 December 2026 in English and Romanian. The API went live on 20 December 2026. Awaiting physical device checks and app release.
 
 ## Using the diary
 
@@ -20,7 +20,8 @@ Implemented on 19 December 2026 in English and Romanian. Awaiting API deployment
 
 ## Release checks
 
-- [ ] Deploy the updated care API together with the pending child profile and CSV changes after migration 0007. Check mixed client versions.
+- [x] Deploy the care, child profile and CSV APIs after migration 0007.
+- [ ] Check mixed client versions on physical phones.
 - [ ] On two physical phones, log offline, reconnect, add a partner observation, switch babies and confirm edits, deletion and restore affect only the intended child.
 - [ ] Review long labels and notes in both languages and both themes. Verify the visit PDF and an English to Romanian CSV round trip.
 - [ ] Verify public availability on both stores before moving the feature to Shipped.

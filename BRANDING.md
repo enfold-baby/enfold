@@ -128,6 +128,7 @@ App talks to **our VPS API**, not Supabase. Local Drift schema mirrors server `c
 47. **Phase 46** · [Multiple babies and twins](./feature/todos/MULTI_CHILD.md) in English and Romanian, with individual histories, timers and growth charts and a shared family profile list. Awaiting release.
 48. **Phase 47** · [Solids and allergen tracking](./feature/features/SOLIDS.md) in English and Romanian. Search meals, look up first and last logged dates and record observations for each child. Awaiting release.
 49. **Phase 48** · [Feedback and optional reviews](./feature/features/FEEDBACK.md) in English and Romanian. Private messages, direct store links and device-level control over review requests. Awaiting release.
+50. **Phase 49** · [Enfold 1.3.0 (31)](./feature/todos/STORE_RELEASE.md) in English and Romanian. API deployed, Google Play submission sent and iOS build uploaded.
 
 **Docs hub:** [`feature/README.md`](./feature/README.md)
 
