@@ -1,25 +1,26 @@
 # Enfold store releases
 
-## Next mobile release · CSV and multiple babies
+## Next mobile release · CSV, multiple babies and solids
 
-- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile and authenticated CSV batch endpoints before distributing the app.
+- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch and solids endpoints before distributing the app.
 - [ ] Follow the [multiple profile checks](./MULTI_CHILD.md#release-checks) with a build 30 upgrade, two caregivers, offline logging, reminders and an older partner app.
 - [ ] Follow the [CSV release checks](../features/CSV.md#release-checks) on iOS and Android, including cross-language files and shared history.
-- [ ] Assign a new version and build number and prepare English and Romanian release notes. Both features are outside build 30.
+- [ ] Follow the [solids release checks](../features/SOLIDS.md#release-checks) including older partner clients and bilingual exports.
+- [ ] Assign a new version and build number and prepare English and Romanian release notes. All three features are outside build 30.
 
 ## 1.2.0 · Build 30 · 18 December 2026
 
-Build 29 remains the verified iOS version. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.
+Build 30 is available on both stores. This update adds Timeline, Trends, quick bottle logging with Undo and faster partner sync. No API or schema changes.
 
 | Store | Status | Release setting |
 |---|---|---|
-| [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) | Apple validated build 30 and its widget. Waiting for review. | Automatic after approval |
+| [App Store](https://apps.apple.com/us/app/enfold-baby-tracker/id6811765288) | Verified 1.2.0 on the US and [Romanian App Store](https://apps.apple.com/ro/app/enfold-baby-tracker/id6811765288) on 19 December 2026. | Automatic after approval |
 | [Google Play](https://play.google.com/store/apps/details?id=baby.enfold.app) | Verified the new English and Romanian release notes on Google Play on 18 December 2026. | Full rollout after approval, managed publishing off |
 
 - [x] Verify iOS app and widget versions, distribution profiles, shared App Group, production push environment and App Store validation.
 - [x] Verify the Android bundle, upload certificate, version code 30, target SDK 36 and unchanged supported devices.
 - [x] Verify English and Romanian release notes on both stores. Reuse the existing localized listings and screenshots.
-- [ ] Verify public availability on both platforms before moving the four features to Shipped.
+- [x] Verify public availability on both platforms before moving the four features to Shipped.
 - [ ] Check the [update reminder](./APP_VERSION_UPDATE.md#verify-with-store-builds) from build 29 on eligible devices. Check overnight sleep, a partner edit, offline recovery and quick bottle Undo on two physical phones.
 
 ### English release notes

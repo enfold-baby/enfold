@@ -38,6 +38,7 @@ class TodaySummary {
           sleepMinutes += _sleepMinutesFor(entry, clock);
         case LogType.medication:
         case LogType.pumping:
+        case LogType.solids:
         case LogType.tummyTime:
           break;
       }

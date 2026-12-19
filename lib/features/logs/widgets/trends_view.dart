@@ -454,6 +454,7 @@ extension on TrendMetric {
     TrendMetric.unspecifiedDiaper => l10n.trendsUnspecifiedDiaper,
     TrendMetric.milk => l10n.trendsPumped,
     TrendMetric.pumps || TrendMetric.tummySessions => l10n.trendsSessions,
+    TrendMetric.solidMeals => l10n.solidsMeals,
     TrendMetric.tummy => l10n.logEntryTummyTime,
   };
 }

@@ -1,5 +1,16 @@
 # Last session
 
+## 2026-12-19 · Solids and allergen tracking
+
+Implemented [solids and allergen tracking](./features/SOLIDS.md) in English and Romanian. Verified the previous 1.2.0 release on both the US and Romanian App Store pages on 19 December.
+
+- The new diary tracks meals, 14 optional allergen groups, notes and observations separately for each baby. It supports offline use, partner sync, Timeline, Trends, handover and bilingual CSV files.
+- Drift v17 · 373 Flutter tests passed, one optional screenshot test skipped · 40 backend tests passed. Android debug and iOS simulator builds passed. Checked both languages at 320 and 390 logical pixels, light and dark themes and up to 200% text.
+- Updated the public roadmap and Open page sources. Publishing those two pages is pending because SSH authentication was unavailable.
+- An isolated PostgreSQL run verified mixed app versions, family and sibling isolation, partner edits, CSV replay and deletion. No production API, database or mobile release for this work. Apply migration 0007 and deploy the profile, CSV and solids APIs before the [physical device and release checks](./todos/STORE_RELEASE.md).
+
+Next in the [work queue](./todos/README.md#after-110) is in-app feedback and optional store review prompts.
+
 ## 2026-12-18 · Multiple babies and twins
 
 Implemented [multiple babies and twins](./todos/MULTI_CHILD.md) in English and Romanian. Drift v17 · 362 Flutter tests passed, one skipped · 31 backend tests passed. Google Play has 1.2.0. Apple still lists 1.2.0 as Waiting for Review and 1.1.0 as available.

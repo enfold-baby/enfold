@@ -2,6 +2,7 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user, require_family_id
 from app.db import get_db
 from app.models import CareEvent, Child, User
-from app.schemas import CareEventCreate, CareEventResponse, CareEventUpdate, CareImportBatch
+from app.schemas import CareEventCreate, CareEventResponse, CareEventUpdate, CareImportBatch, SolidDetails
 from app.services.push import notify_family_partners
 
 router = APIRouter(prefix="/v1/care-events", tags=["care-events"])
@@ -81,6 +82,7 @@ async def list_care_events(
     include_live_nursing: bool = False,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    include_solids: bool = False,
 ) -> list[CareEvent]:
     family_id = await require_family_id(user, db)
     await _assert_child_access(db, child_id, family_id)
@@ -89,6 +91,9 @@ async def list_care_events(
         .where(CareEvent.child_id == child_id, CareEvent.family_id == family_id)
         .order_by(CareEvent.occurred_at.desc())
     )
+    # Older builds cannot render meals or preserve their tags on edit.
+    if not include_solids:
+        query = query.where(CareEvent.type != "solids")
     # Clients that send `since` reconcile deletions over that window, so they
     # need every row in it. Older app builds send nothing and keep the cap.
     if since is None:
@@ -187,6 +192,13 @@ async def update_care_event(
 ) -> CareEvent:
     family_id = await require_family_id(user, db)
     event = await _get_event_for_family(db, event_id, family_id)
+    # PATCH may omit the type or details. Validate the resulting event
+    # before mutating the row, including when a meal comes from CSV.
+    if (payload.type or event.type) == "solids":
+        try:
+            SolidDetails.model_validate(payload.details if payload.details is not None else event.details)
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail="Invalid meal details") from exc
     was_nursing = _nursing_in_progress(event)
 
     if payload.type is not None:

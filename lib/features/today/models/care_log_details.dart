@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../../core/datetime/clock_format.dart';
 import '../../../core/units/volume_units.dart';
+import '../../solids/solid_meal.dart';
 import 'log_type.dart';
 import 'nursing_session.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -25,6 +26,7 @@ class CareLogDetails {
     this.medicationName,
     this.medicationDose,
     this.activity,
+    this.meal,
   });
 
   final String? feedMode;
@@ -48,6 +50,7 @@ class CareLogDetails {
 
   /// Distinguishes structured `note` events, e.g. `tummy_time`.
   final String? activity;
+  final SolidMeal? meal;
 
   static const empty = CareLogDetails();
   static const tummyTimeActivity = 'tummy_time';
@@ -81,6 +84,7 @@ class CareLogDetails {
       medicationName: map['medication_name'] as String?,
       medicationDose: map['medication_dose'] as String?,
       activity: map['activity'] as String?,
+      meal: SolidMeal.fromJson(map['meal']),
     );
   }
 
@@ -112,6 +116,7 @@ class CareLogDetails {
     if (medicationName != null) map['medication_name'] = medicationName;
     if (medicationDose != null) map['medication_dose'] = medicationDose;
     if (activity != null) map['activity'] = activity;
+    if (meal != null) map['meal'] = meal!.toJson();
     return jsonEncode(map);
   }
 
@@ -132,6 +137,7 @@ class CareLogDetails {
       medicationCategory != null ||
       medicationName != null ||
       medicationDose != null ||
+      meal != null ||
       activity != null;
 
   int? get resolvedSleepDurationMinutes {
@@ -230,6 +236,8 @@ class CareLogDetails {
           parts.add(l10n.summaryMinutes(durationMinutes!));
         }
         return parts.join(' · ');
+      case LogType.solids:
+        return meal?.summary(l10n) ?? l10n.summaryLogged;
       case LogType.tummyTime:
         final minutes = durationMinutes;
         if (minutes != null) return _formatDuration(l10n, minutes);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:enfold/features/solids/solid_meal.dart';
 import 'package:enfold/features/today/models/care_log_details.dart';
 import 'package:enfold/features/today/models/log_type.dart';
 import 'package:enfold/features/today/models/nursing_session.dart';
@@ -35,6 +36,7 @@ class _User extends AuthSessionNotifier {
 class _SharedLog {
   final rows = <String, Map<String, dynamic>>{};
   bool offline = false;
+  int historyReads = 0;
 
   Future<ProviderContainer> device(String user) async {
     final db = createTestDatabase();
@@ -50,7 +52,20 @@ class _SharedLog {
         }
         if (path == '/v1/care-events') {
           if (request.method == 'GET') {
-            return http.Response(jsonEncode(rows.values.toList()), 200);
+            if (request.url.queryParameters['since']?.startsWith('2000-') ==
+                true) {
+              historyReads++;
+            }
+            final visible = rows.values.where(
+              (row) =>
+                  row['type'] != 'solids' ||
+                  request.url.queryParameters['include_solids'] == 'true',
+            );
+            return http.Response.bytes(
+              utf8.encode(jsonEncode(visible.toList())),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
           }
           final data = jsonDecode(request.body) as Map<String, dynamic>;
           final id = data['id'] as String;
@@ -106,6 +121,23 @@ void main() {
   });
 
   test(
+    'diary retries an interrupted first load and reuses a full snapshot',
+    () async {
+      final server = _SharedLog();
+      final device = await server.device('first');
+      final sync = device.read(syncActionsProvider);
+      server.offline = true;
+      expect((await sync.ensureFullHistory()).ok, isFalse);
+      server.offline = false;
+      await Future.wait([sync.ensureFullHistory(), sync.ensureFullHistory()]);
+      await sync.ensureFullHistory();
+      expect(server.historyReads, 1);
+      await sync.syncIfSignedIn(fullHistory: true);
+      expect(server.historyReads, 2);
+    },
+  );
+
+  test(
     'a bottle held for Undo stays private even during a simultaneous partner sync',
     () async {
       final server = _SharedLog();
@@ -131,6 +163,60 @@ void main() {
       await saving;
       expect(server.rows, isEmpty);
       expect(await b.read(todayLogProvider.future), isEmpty);
+    },
+  );
+
+  test(
+    'an offline meal syncs once and a partner can add an observation',
+    () async {
+      final server = _SharedLog();
+      final a = await server.device('first');
+      final b = await server.device('second');
+      final actions = a.read(careLogActionsProvider);
+      final sync = a.read(syncActionsProvider);
+      const food = 'Clătite cu măr';
+      const tags = {FoodAllergen.egg, FoodAllergen.cereals};
+      server.offline = true;
+      await actions.saveLog(
+        type: LogType.solids,
+        occurredAt: DateTime.now(),
+        details: const CareLogDetails(
+          meal: SolidMeal(food: food, allergens: tags),
+        ),
+      );
+      expect(server.rows, isEmpty);
+      server.offline = false;
+      await sync.refreshPartnerCare('family');
+      await sync.syncIfSignedIn();
+      expect(server.rows, hasLength(1));
+      await b.read(syncActionsProvider).refreshPartnerCare('family');
+      final meal = (await b.read(todayLogProvider.future)).single;
+      expect(meal.details.meal!.food, food);
+      expect(meal.details.meal!.allergens, tags);
+      expect(meal.details.meal!.observation, MealObservation.unrecorded);
+      await b
+          .read(careLogActionsProvider)
+          .updateLogEntry(
+            logId: meal.id,
+            type: LogType.solids,
+            occurredAt: meal.loggedAt,
+            note: 'Observație',
+            details: const CareLogDetails(
+              meal: SolidMeal(
+                food: food,
+                allergens: tags,
+                observation: MealObservation.possibleReaction,
+              ),
+            ),
+          );
+      await sync.refreshPartnerCare('family');
+      final edited = (await a.read(todayLogProvider.future)).single;
+      expect(
+        edited.details.meal!.observation,
+        MealObservation.possibleReaction,
+      );
+      expect(edited.note, 'Observație');
+      expect(server.rows, hasLength(1));
     },
   );
 

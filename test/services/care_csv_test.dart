@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:enfold/features/solids/solid_meal.dart';
 import 'package:enfold/features/today/models/care_log_details.dart';
 import 'package:enfold/features/today/models/care_log_entry.dart';
 import 'package:enfold/features/today/models/log_type.dart';
@@ -66,6 +67,17 @@ void main() {
       ),
     ),
     row(
+      LogType.solids,
+      const CareLogDetails(
+        meal: SolidMeal(
+          food: '=Clătite, pere',
+          allergens: {FoodAllergen.egg, FoodAllergen.milk, FoodAllergen.nuts},
+          observation: MealObservation.possibleReaction,
+        ),
+      ),
+      note: 'Observație',
+    ),
+    row(
       LogType.tummyTime,
       const CareLogDetails(activity: 'tummy_time', durationMinutes: 12),
     ),
@@ -73,7 +85,7 @@ void main() {
 
   for (final language in ['en', 'ro']) {
     test(
-      '$language keeps all six log types, multiline text, exact timer times and units',
+      '$language keeps all seven log types, multiline text, exact timer times and units',
       () {
         final bytes = CareCsv.encode(entries, language);
         final text = utf8.decode(bytes);
@@ -89,6 +101,19 @@ void main() {
         expect(text, contains(language == 'en' ? 'Left' : 'Stânga'));
         expect(text, contains(language == 'en' ? 'soft' : 'moale'));
         expect(text, contains(language == 'en' ? 'Vitamin,' : 'Vitamină,'));
+        expect(
+          text,
+          contains(
+            language == 'en'
+                ? 'Milk|Egg|Tree nuts'
+                : 'Lapte|Ou|Fructe cu coajă lemnoasă',
+          ),
+        );
+        expect(
+          text,
+          contains(language == 'en' ? 'Possible reaction' : 'Reacție posibilă'),
+        );
+        expect(text, contains("'=Clătite"));
         expect(bytes.take(3), [239, 187, 191]);
         final decoded = CareCsv.decode(bytes);
         expect(decoded.map((e) => e.issue), everyElement(isNull));
@@ -183,7 +208,7 @@ void main() {
       final store = CsvStore(db, (await dao.getBaby(id))!, null, () => null);
       final bytes = CareCsv.encode([...entries, entries.last], 'ro');
       final preview = await store.preview(bytes);
-      expect(preview.ready, hasLength(6));
+      expect(preview.ready, hasLength(entries.length));
       expect(preview.duplicates.single.issue, CsvIssue.repeated);
       expect(await db.select(db.careEvents).get(), isEmpty);
       // A partner added the same feed while the preview was open.
@@ -193,17 +218,20 @@ void main() {
         occurredAt: at,
         detailsJson: entries.first.details.toJsonString(),
       );
-      expect(await store.apply(preview), 5);
+      expect(await store.apply(preview), entries.length - 1);
       expect(await store.apply(preview), 0);
       final all = await db.select(db.careEvents).get();
-      expect(all, hasLength(6));
+      expect(all, hasLength(entries.length));
       expect(all.every((e) => e.pendingSync), isTrue);
       final snapshot = await store.export('en');
       await dao.softDeleteLog(all.first.id);
       await dao.updateLog(logId: all.last.id, note: 'edited');
       expect((await store.preview(snapshot)).ready, isEmpty);
       expect((await store.preview(bytes)).ready, isEmpty);
-      expect(CareCsv.decode(await store.export('ro')), hasLength(5));
+      expect(
+        CareCsv.decode(await store.export('ro')),
+        hasLength(entries.length - 1),
+      );
     },
   );
 

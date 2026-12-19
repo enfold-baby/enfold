@@ -207,6 +207,8 @@ class _Totals extends ConsumerWidget {
           ]),
         if (counts.pumping > 0)
           line(LogType.pumping, [l10n.handoverPumping(counts.pumping)]),
+        if (counts.solids > 0)
+          line(LogType.solids, [l10n.solidsCount(counts.solids)]),
         if (counts.tummyTime > 0)
           line(LogType.tummyTime, [l10n.handoverTummy(counts.tummyTime)]),
       ],

@@ -18,6 +18,8 @@ import '../../features/medication/log_medication_screen.dart';
 import '../../features/medication/medication_logs_screen.dart';
 import '../../features/pumping/log_pumping_screen.dart';
 import '../../features/pumping/pumping_logs_screen.dart';
+import '../../features/solids/log_solids_screen.dart';
+import '../../features/solids/solids_screen.dart';
 import '../../features/tummy_time/log_tummy_time_screen.dart';
 import '../../features/tummy_time/tummy_time_logs_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -45,6 +47,8 @@ abstract final class AppRoutes {
   static const logMedicationAdd = '/logs/medication/add';
   static const logPumping = '/logs/pumping';
   static const logPumpingAdd = '/logs/pumping/add';
+  static const logSolids = '/logs/solids';
+  static const logSolidsAdd = '/logs/solids/add';
   static const logTummy = '/logs/tummy';
   static const logTummyAdd = '/logs/tummy/add';
   static const learn = '/learn';
@@ -65,6 +69,7 @@ abstract final class AppRoutes {
         LogType.sleep => logSleep,
         LogType.medication => logMedication,
         LogType.pumping => logPumping,
+        LogType.solids => logSolids,
         LogType.tummyTime => logTummy,
       };
 
@@ -74,6 +79,7 @@ abstract final class AppRoutes {
         LogType.sleep => logSleepAdd,
         LogType.medication => logMedicationAdd,
         LogType.pumping => logPumpingAdd,
+        LogType.solids => logSolidsAdd,
         LogType.tummyTime => logTummyAdd,
       };
 
@@ -237,6 +243,22 @@ GoRouter createAppRouter(Ref ref) {
                       GoRoute(
                         path: ':logId',
                         builder: (context, state) => LogPumpingScreen(
+                          logId: state.pathParameters['logId'],
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'solids',
+                    builder: (context, state) => const SolidsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'add',
+                        builder: (context, state) => const LogSolidsScreen(),
+                      ),
+                      GoRoute(
+                        path: ':logId',
+                        builder: (context, state) => LogSolidsScreen(
                           logId: state.pathParameters['logId'],
                         ),
                       ),

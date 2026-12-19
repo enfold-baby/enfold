@@ -9,6 +9,7 @@ enum LogType {
   sleep('sleep', Icons.bedtime_outlined),
   medication('medication', Icons.medication_outlined),
   pumping('pumping', Icons.water_drop_outlined),
+  solids('solids', Icons.rice_bowl_outlined),
   tummyTime('note', Icons.child_care_outlined);
 
   const LogType(this.apiType, this.icon);
@@ -22,6 +23,7 @@ enum LogType {
         LogType.sleep => l10n.logTypeSleep,
         LogType.medication => l10n.logTypeMedication,
         LogType.pumping => l10n.logTypePumping,
+        LogType.solids => l10n.logTypeSolids,
         LogType.tummyTime => l10n.logTypeTummyTime,
       };
 
@@ -32,6 +34,7 @@ enum LogType {
         LogType.sleep => l10n.logTypeSleepLogged,
         LogType.medication => l10n.logTypeMedicationLogged,
         LogType.pumping => l10n.logTypePumpingLogged,
+        LogType.solids => l10n.solidsLogged,
         LogType.tummyTime => l10n.logTypeTummyTimeLogged,
       };
 
@@ -51,6 +54,7 @@ enum LogType {
         LogType.sleep => AppColors.sleepBlue,
         LogType.medication => AppColors.medicationAmber,
         LogType.pumping => AppColors.pumpLavender,
+        LogType.solids => AppColors.orchard,
         LogType.tummyTime => AppColors.tummyCoral,
       };
 
@@ -60,6 +64,7 @@ enum LogType {
         LogType.sleep => 'sleep',
         LogType.medication => 'medication',
         LogType.pumping => 'pumping',
+        LogType.solids => 'solids',
         LogType.tummyTime => 'tummy',
       };
 }

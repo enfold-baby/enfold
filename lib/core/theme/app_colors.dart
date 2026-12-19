@@ -13,6 +13,7 @@ abstract final class AppColors {
   static const Color sleepBlue = Color(0xFF7A8FA8);
   static const Color medicationAmber = Color(0xFFC49A4A);
   static const Color pumpLavender = Color(0xFF8B7BA8);
+  static const Color orchard = Color(0xFF68763C);
   static const Color tummyCoral = Color(0xFFD4846A);
   static const Color sageMist = Color(0xFFE4EEE8);
   static const Color bloomMist = Color(0xFFF6E7EA);

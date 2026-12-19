@@ -1,7 +1,9 @@
 import uuid
 from datetime import date, datetime
 
-from pydantic import BaseModel, EmailStr, Field
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 
 class MagicCodeRequest(BaseModel):
@@ -55,14 +57,39 @@ class ChildResponse(BaseModel):
     created_at: datetime
 
 
+class SolidMeal(BaseModel, extra="forbid"):
+    food: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    allergens: list[Literal[
+        "milk", "egg", "peanut", "nuts", "cereals", "soy", "fish", "sesame",
+        "crustaceans", "molluscs", "celery", "mustard", "lupin", "sulphites",
+    ]] = Field(default_factory=list, max_length=14)
+    observation: Literal["unrecorded", "noneNoticed", "possibleReaction"] = "unrecorded"
+
+    @model_validator(mode="after")
+    def unique_tags(self):
+        if len(set(self.allergens)) != len(self.allergens):
+            raise ValueError("Duplicate allergen")
+        return self
+
+
+class SolidDetails(BaseModel, extra="forbid"):
+    meal: SolidMeal
+
+
 class CareEventCreate(BaseModel):
     id: uuid.UUID | None = None
     child_id: uuid.UUID
-    type: str = Field(pattern="^(feeding|diaper|sleep|pumping|medication|note)$")
+    type: str = Field(pattern="^(feeding|diaper|sleep|pumping|medication|solids|note)$")
     occurred_at: datetime
     details: dict = Field(default_factory=dict)
     note: str = ""
     client_updated_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_solids(self):
+        if self.type == "solids":
+            SolidDetails.model_validate(self.details)
+        return self
 
 
 class ImportedCareEvent(CareEventCreate):
@@ -76,7 +103,7 @@ class CareImportBatch(BaseModel):
 class CareEventUpdate(BaseModel):
     type: str | None = Field(
         default=None,
-        pattern="^(feeding|diaper|sleep|pumping|medication|note)$",
+        pattern="^(feeding|diaper|sleep|pumping|medication|solids|note)$",
     )
     occurred_at: datetime | None = None
     details: dict | None = None

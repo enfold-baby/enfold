@@ -211,6 +211,7 @@ class EnfoldApiClient {
       queryParameters: {
         'child_id': childId,
         'include_live_nursing': 'true',
+        'include_solids': 'true',
         if (since != null) 'since': since.toUtc().toIso8601String(),
       },
     );

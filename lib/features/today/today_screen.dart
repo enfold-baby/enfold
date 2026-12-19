@@ -39,6 +39,7 @@ import '../pumping/providers/pumping_providers.dart';
 import '../settings/providers/time_format_providers.dart';
 import '../settings/providers/units_providers.dart';
 import '../settings/widgets/export_section.dart';
+import '../solids/solids_screen.dart';
 import '../tummy_time/providers/tummy_time_providers.dart';
 import 'models/care_log_entry.dart';
 import 'models/last_log_summary.dart';
@@ -352,6 +353,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     );
                 },
               ),
+              const SizedBox(height: 14),
+              SolidsEntryCard(use24Hour: use24Hour),
               const SizedBox(height: 14),
               ActivityEntryCard(
                 tummyLogs: tummyLogs,

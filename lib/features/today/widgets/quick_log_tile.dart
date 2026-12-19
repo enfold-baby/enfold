@@ -111,6 +111,7 @@ class QuickLogTile extends StatelessWidget {
     LogType.sleep => AppColors.sleepMist,
     LogType.medication => AppColors.amberMist,
     LogType.pumping => AppColors.pumpLavender.withValues(alpha: 0.14),
+    LogType.solids => AppColors.orchard.withValues(alpha: 0.14),
     LogType.tummyTime => AppColors.tummyCoral.withValues(alpha: 0.14),
   };
 }

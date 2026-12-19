@@ -1,19 +1,19 @@
 # Feature status — what's built
 
-> **2026-12-18** · Enfold **`1.2.0+30`** · Drift **v17** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and awaiting iOS review. CSV and multiple profiles need an API deployment. Drift v17 is unreleased.
+> **2026-12-19** · Enfold **`1.2.0+30`** · Drift **v17** · [Store release status](../todos/STORE_RELEASE.md) · Build 30 is live on Google Play and the App Store. CSV, multiple profiles and solids need an API deployment. Drift v17 is unreleased.
 
 ## App shell
 
 | Tab | Screen | Status |
 |---|---|---|
 | Today | Quick log tiles, summary, recent, **active sleep banner**, growth/meds shortcuts, pregnancy shortcut while expecting | ✅ |
-| Logs | Hub + per-type lists, filters, period bar, active sleep banner, 10-at-a-time Load more. [Timeline](#daily-timeline) and [Trends](#trends) await release | ✅ |
+| Logs | Hub + per-type lists, filters, period bar, active sleep banner, 10-at-a-time Load more. [Timeline](#daily-timeline) and [Trends](#trends) available in 1.2.0 | ✅ |
 | Learn | 25 cards, search/filter, triage flow, **Sources section with citations on every card** (App Review 1.4.1) | ✅ |
 | Settings | Account, caregiver, partner, profile, pregnancy link, export, units, time, awake time, **language**, theme, legal, delete account | ✅ |
 
 **Not a tab:** Pregnancy is a full-screen route (`/pregnancy`) from Settings, Today (while expecting), and the Add sheet.
 
-**Add FAB:** Center-docked on Today / Logs / Learn / Settings (and Learn articles). Nested log lists and Growth keep their own add button. Sheet: feed, diaper, sleep, meds, pumping, tummy, growth, + pregnancy when expecting.
+**Add FAB:** Center-docked on Today / Logs / Learn / Settings (and Learn articles). Nested log lists and Growth keep their own add button. Sheet: feed, diaper, sleep, meds, pumping, solids, tummy, growth, + pregnancy when expecting.
 
 **Onboarding:** first-run flow (pregnancy vs baby born) → `lib/features/onboarding/`
 
@@ -26,6 +26,7 @@
 | Sleep | ✅ | ✅ start / end **or still sleeping** (backdated start OK) | ✅ | ✅ create + edit + delete |
 | Medication | ✅ Today tile + FAB + daily reminder | ✅ presets (vit D, etc.) + optional daily ping | ✅ | ✅ create + edit + delete |
 | Pumping | — FAB | ✅ volume/side | ✅ | ✅ create + edit + delete |
+| [Solids and allergens](./SOLIDS.md) | Today and Add | Food, allergen tags, observation, time and notes | Search, food, allergen and possible reactions | Awaiting API deployment |
 | Tummy time | — FAB | ✅ duration | ✅ | ✅ create + edit + delete (as `note`) |
 
 **Also:** soft delete + restore (30-day copy on UI; check `log_retention.dart`), imperial/metric display.
@@ -166,7 +167,7 @@ Implemented in English and Romanian for the next release. [Scope and release che
 | Time (12-hour AM/PM / 24-hour) | ✅ default 12-hour |
 | Theme (system / light / dark, persisted) | ✅ dark secondary AA |
 | About + legal (privacy / terms URLs) | ✅ |
-| Language (Device / English / Romanian) | ✅ gen-l10n, 777 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
+| Language (Device / English / Romanian) | ✅ gen-l10n, 829 strings, per device. See [I18N_RO.md](../todos/I18N_RO.md) |
 
 ## Local database (Drift v17)
 
@@ -190,7 +191,7 @@ Sleep in-progress is stored in `care_events.details_json` (`sleep_in_progress`, 
 | `POST /v1/auth/magic-code/*` | App sign-in |
 | `GET/PATCH/DELETE /v1/auth/me` | Profile + account deletion |
 | `GET/POST /v1/children` | Baby sync. Sibling discovery, idempotent creation at `/additional` and edits via `PATCH /v1/children/{id}` await deployment. |
-| `GET/POST/PATCH/DELETE /v1/care-events` | Log sync |
+| `GET/POST/PATCH/DELETE /v1/care-events` | Log sync. Meal support through `include_solids=true` awaits deployment. |
 | `POST /v1/care-events/import` | Append up to 50 completed logs without partner alerts. Pending deployment. |
 | `GET /v1/families/me` | Partner info |
 | `POST /v1/families/invites` | Create invite |
@@ -235,7 +236,7 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Piece | Status |
 |---|---|
-| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (777 keys, generated output gitignored) |
+| Setup | ✅ `flutter gen-l10n`, `l10n.yaml`, `lib/l10n/app_en.arb` + `app_ro.arb` (829 keys, generated output gitignored) |
 | Device default | ✅ Romanian device → Romanian, anything else → English |
 | Settings override | ✅ Device / English / Romanian, per device, stored in `app_settings.language_tag` |
 | Notifications | ✅ through `appL10nProvider`; iOS categories follow the device language (registered once per launch) |
@@ -250,8 +251,8 @@ Containers / Postgres role stay **bloomdue** (do not rename).
 
 | Suite | Notes |
 |---|---|
-| Unit + widget | `test/`, 362 passed and one skipped, including twin profiles, bilingual CSV transfer, the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
-| Backend | `backend/tests/`, 31 passed, including batch import, compatibility with older clients and nursing notifications |
+| Unit + widget | `test/`, 373 passed and one skipped, including solids, allergen filters, twin profiles, bilingual CSV transfer, the daily timeline, two local partner databases, quick bottles, Trends, store checks and reminders, lock screen controls, partner handover, nursing timers, quick diaper Undo, contrast, sleep-in-progress, FAB, date bounds, 12/24-hour clock, daily vitamin reminder, edge-to-edge system bars, Romanian UI |
+| Backend | `backend/tests/`, 40 passed, including meal validation, batch import, compatibility with older clients and nursing notifications |
 | Integration | `integration_test/` — app, account-switch e2e, demo screenshots |
 | Store screenshots | Submitted localized Flutter renders with sample data for iPhone, iPad and Android phones |
 

@@ -37,7 +37,13 @@ class LogEntryTile extends ConsumerWidget {
         : isSignedIn
             ? l10n.syncStatusWillSync
             : l10n.syncStatusOnDevice;
-    final detail = entry.detailSummary(l10n, useImperial: useImperial);
+    final meal = entry.type == LogType.solids ? entry.details.meal : null;
+    final detail = meal == null
+        ? entry.detailSummary(l10n, useImperial: useImperial)
+        : [
+            meal.summary(l10n, includeFood: false),
+            entry.note,
+          ].where((part) => part.isNotEmpty).join(' · ');
     final loggedBy = entry.loggedByLabel(
       l10n,
       currentUserId: currentUserId,
@@ -53,6 +59,7 @@ class LogEntryTile extends ConsumerWidget {
           when entry.details.medicationName != null &&
               entry.details.medicationName!.isNotEmpty =>
         entry.details.medicationName!,
+      LogType.solids => meal?.food ?? l10n.logTypeSolids,
       LogType.pumping => l10n.logEntryPumping,
       LogType.tummyTime => l10n.logEntryTummyTime,
       _ => entry.type.label(l10n),

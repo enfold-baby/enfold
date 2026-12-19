@@ -132,6 +132,8 @@ class HandoverSummary {
           medications++;
         case LogType.pumping:
           pumping++;
+        case LogType.solids:
+          solids++;
         case LogType.tummyTime:
           tummyTime++;
       }
@@ -163,6 +165,7 @@ class HandoverSummary {
   int sleepsLogged = 0;
   int medications = 0;
   int pumping = 0;
+  int solids = 0;
   int tummyTime = 0;
   bool sleeping = false;
   bool? nursingPaused;

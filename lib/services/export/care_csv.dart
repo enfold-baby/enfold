@@ -5,6 +5,7 @@ import 'dart:ui' show Locale;
 import 'package:csv/csv.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../features/solids/solid_meal.dart';
 import '../../features/today/models/care_log_details.dart';
 import '../../features/today/models/care_log_entry.dart';
 import '../../features/today/models/log_type.dart';
@@ -49,6 +50,9 @@ abstract final class CareCsv {
     'medication_category',
     'medication_name',
     'medication_dose',
+    'food',
+    'allergens',
+    'observation',
     'entry_key',
   ];
 
@@ -90,6 +94,8 @@ abstract final class CareCsv {
     'vitamin': l.medicationCategoryVitamin,
     'supplement': l.medicationCategorySupplement,
     'medication': l.medicationCategoryMedication,
+    for (final tag in FoodAllergen.values) tag.name: tag.label(l),
+    for (final value in MealObservation.values) value.name: value.label(l),
   };
   static final _codes = {
     for (final l in _locales)
@@ -141,6 +147,9 @@ abstract final class CareCsv {
       label(d.medicationCategory),
       _protect(d.medicationName),
       _protect(d.medicationDose),
+      _protect(d.meal?.food),
+      d.meal?.orderedTags.map((tag) => label(tag.name)).join('|') ?? '',
+      label(d.meal?.observation.name),
     ];
   }
 
@@ -297,7 +306,10 @@ abstract final class CareCsv {
       throw CsvIssue.value;
     }
     const sides = ['left', 'right', 'both'];
-    final int? minutes = type == LogType.diaper || type == LogType.medication
+    final int? minutes =
+        type == LogType.diaper ||
+            type == LogType.medication ||
+            type == LogType.solids
         ? null
         : number('duration_minutes');
     late final CareLogDetails details;
@@ -386,6 +398,37 @@ abstract final class CareCsv {
           breastSide: code('breast_side', sides),
           bottleMl: number('bottle_ml'),
           durationMinutes: minutes,
+        );
+      case LogType.solids:
+        final food = freeText('food')?.trim() ?? '';
+        if (food.isEmpty || food.runes.length > SolidMeal.maxFoodLength) {
+          throw CsvIssue.value;
+        }
+        final allergens = <FoodAllergen>{};
+        for (final raw in value('allergens')?.split('|') ?? const <String>[]) {
+          final text = raw.trim().toLowerCase();
+          final tag = FoodAllergen.values
+              .where((tag) => tag.name == (_codes[text] ?? text))
+              .firstOrNull;
+          if (tag == null || !allergens.add(tag)) throw CsvIssue.value;
+        }
+        final text = value('observation')?.toLowerCase();
+        final observation = text == null
+            ? MealObservation.unrecorded
+            : MealObservation.values
+                  .where(
+                    (o) =>
+                        o.name.toLowerCase() ==
+                        (_codes[text] ?? text).toLowerCase(),
+                  )
+                  .firstOrNull;
+        if (observation == null) throw CsvIssue.value;
+        details = CareLogDetails(
+          meal: SolidMeal(
+            food: food,
+            allergens: allergens,
+            observation: observation,
+          ),
         );
       case LogType.tummyTime:
         if (minutes == null || minutes == 0) throw CsvIssue.value;

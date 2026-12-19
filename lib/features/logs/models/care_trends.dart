@@ -23,7 +23,8 @@ enum TrendMetric {
   milk(TrendUnit.milliliters),
   pumps,
   tummy(TrendUnit.milliseconds),
-  tummySessions;
+  tummySessions,
+  solidMeals;
 
   const TrendMetric([this.unit = TrendUnit.count]);
   final TrendUnit unit;
@@ -47,6 +48,7 @@ const trendGroups = {
     TrendMetric.unspecifiedDiaper,
   ],
   LogType.pumping: [TrendMetric.milk, TrendMetric.pumps],
+  LogType.solids: [TrendMetric.solidMeals],
   LogType.tummyTime: [TrendMetric.tummy, TrendMetric.tummySessions],
 };
 
@@ -110,6 +112,8 @@ class TrendDay {
       case LogType.pumping:
         _add(TrendMetric.pumps);
         if (ml != null && ml > 0) _add(TrendMetric.milk, ml);
+      case LogType.solids:
+        _add(TrendMetric.solidMeals);
       case LogType.tummyTime:
         _add(TrendMetric.tummySessions);
         final minutes = details.durationMinutes;

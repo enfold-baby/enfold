@@ -28,6 +28,9 @@ Save a blank template for the current language, or use a previous Enfold export.
 | Meds / Medicație | Include `medication_name`. Optional `medication_category` accepts `vitamin`, `supplement` or `medication`. Use `medication_dose` for the dose. |
 | Pump / Muls | `bottle_ml`, `breast_side` and `duration_minutes`. |
 | Tummy / Burtică | Positive `duration_minutes`. |
+| Solids / Alimente | Include `food` with the food or dish name. Optional `allergens` accepts tags separated by a vertical bar, for example `Milk&#124;Egg` or `Lapte&#124;Ou`. For `observation` use the localized choice or `unrecorded`, `noneNoticed` or `possibleReaction`. |
+
+The 23-column template includes three [meal fields](./SOLIDS.md). Earlier files without these columns still work for the original six activities.
 
 A small Romanian example using the same column titles as the template follows.
 

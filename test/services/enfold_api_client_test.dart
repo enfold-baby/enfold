@@ -52,6 +52,7 @@ void main() {
           expect(request.url.queryParameters, {
             'child_id': 'baby',
             'include_live_nursing': 'true',
+            'include_solids': 'true',
             'since': since.toIso8601String(),
           });
           return http.Response('[]', 200);

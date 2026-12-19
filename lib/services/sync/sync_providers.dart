@@ -72,9 +72,24 @@ class SyncActions {
   // Authentication becomes visible to Today before the user has decided
   // whether to upload or clear a different account's local entries.
   bool _choosingAccount = false;
+  String? _historyUser;
+  Future<SyncResult>? _historyLoad;
+
+  /// Load older entries once per session for all-time views. Family sync covers
+  /// all siblings. Pull-to-refresh can always request a fresh full snapshot.
+  Future<SyncResult> ensureFullHistory() {
+    final user = _ref.read(authSessionProvider).valueOrNull?.user.id;
+    if (_choosingAccount || user == null || user == _historyUser) {
+      return Future.value(_skipped);
+    }
+    return _historyLoad ??= syncIfSignedIn(
+      fullHistory: true,
+    ).whenComplete(() => _historyLoad = null);
+  }
 
   Future<T> duringSignIn<T>(Future<T> Function() prepare) async {
     _choosingAccount = true;
+    _historyUser = null;
     try {
       // Finish any old-family uploads before changing account or membership.
       await _idle?.future;
@@ -159,6 +174,7 @@ class SyncActions {
           );
     if (current()) {
       if (result.ok) {
+        if (request.fullHistory) _historyUser = request.user;
         _ref.read(lastSuccessfulSyncProvider.notifier).state = DateTime.now();
       }
       _ref.read(lastSyncResultProvider.notifier).state = result;

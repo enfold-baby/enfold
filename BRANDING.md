@@ -119,13 +119,14 @@ App talks to **our VPS API**, not Supabase. Local Drift schema mirrors server `c
 38. **Phase 37** — Romanian UI: gen-l10n, 603 ARB keys, Settings > Language, Android 15 edge-to-edge, build 1.0.2+28 (Drift v16) ✅
 39. **Phase 38** — Optional sage update card below Quick actions and manual store checks in About, in English and Romanian ✅
 40. **Phase 39** · Submitted [Enfold 1.1.0+29](./feature/todos/STORE_RELEASE.md) to Apple and Google with English and Romanian listings, screenshots and release notes. Includes quick logging, nursing timers, partner handover and widgets. ✅
-41. **Phase 40** · [Trends](./feature/features/STATUS.md#trends) in Logs with accessible 7-day and 30-day charts, English and Romanian. Available on Android in 1.2.0, awaiting iOS review.
-42. **Phase 41** · [Quick bottles](./feature/features/STATUS.md#quick-bottles) on Today and in Feed history with recent amounts, custom volumes and six-second Undo in English and Romanian. Available on Android in 1.2.0, awaiting iOS review.
-43. **Phase 42** · [Faster partner sync](./feature/features/STATUS.md#faster-partner-sync) with foreground updates, retry messages and offline recovery in English and Romanian. Available on Android in 1.2.0, awaiting iOS review.
-44. **Phase 43** · [Daily timeline](./feature/features/STATUS.md#daily-timeline) in Logs with a day picker, sleep bars and filters for six types of care in English and Romanian. Available on Android in 1.2.0, awaiting iOS review.
+41. **Phase 40** · [Trends](./feature/features/STATUS.md#trends) in Logs with accessible 7-day and 30-day charts, English and Romanian. Available on Android and iOS in 1.2.0.
+42. **Phase 41** · [Quick bottles](./feature/features/STATUS.md#quick-bottles) on Today and in Feed history with recent amounts, custom volumes and six-second Undo in English and Romanian. Available on Android and iOS in 1.2.0.
+43. **Phase 42** · [Faster partner sync](./feature/features/STATUS.md#faster-partner-sync) with foreground updates, retry messages and offline recovery in English and Romanian. Available on Android and iOS in 1.2.0.
+44. **Phase 43** · [Daily timeline](./feature/features/STATUS.md#daily-timeline) in Logs with a day picker, sleep bars and filters for six types of care in English and Romanian. Available on Android and iOS in 1.2.0.
 45. **Phase 44** · Submitted [Enfold 1.2.0+30](./feature/todos/STORE_RELEASE.md) for production review on both stores with English and Romanian release notes on 18 December 2026.
 46. **Phase 45** · [CSV export and import](./feature/features/CSV.md) for completed care logs, with a local preview, duplicate checks and quiet partner sync in English and Romanian. Awaiting release.
 47. **Phase 46** · [Multiple babies and twins](./feature/todos/MULTI_CHILD.md) in English and Romanian, with individual histories, timers and growth charts and a shared family profile list. Awaiting release.
+48. **Phase 47** · [Solids and allergen tracking](./feature/features/SOLIDS.md) in English and Romanian. Search meals, look up first and last logged dates and record observations for each child. Awaiting release.
 
 **Docs hub:** [`feature/README.md`](./feature/README.md)
 

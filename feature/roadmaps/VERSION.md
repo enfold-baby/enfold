@@ -1,11 +1,11 @@
 # Version roadmap
 
-Updated 18 December 2026 · [Product roadmap](../../ROADMAP.md)
+Updated 19 December 2026 · [Product roadmap](../../ROADMAP.md)
 
-- **1.1.0+29** is the current iOS release. See the [release notes](../todos/STORE_RELEASE.md).
-- **1.2.0+30 on Google Play** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are available in English and Romanian on Android. Apple review is pending.
+- **[1.2.0+30](../todos/STORE_RELEASE.md) on Google Play and the App Store** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are available in English and Romanian on Android and iOS.
 - **Next** · [CSV export and import](../features/CSV.md) are implemented in English and Romanian. Deploy the batch API and verify the document pickers before a new mobile build.
 - **Next** · [Multiple babies and twins](../todos/MULTI_CHILD.md) are implemented in English and Romanian with separate histories and timers. Apply migration 0007 and deploy the updated API before releasing the app with Drift v17.
+- **Next** · [Solids and allergen tracking](../features/SOLIDS.md) is implemented in English and Romanian. Deploy the care API with meal validation and support for older clients before release.
 
 <details>
 <summary>September 2026 planning history</summary>

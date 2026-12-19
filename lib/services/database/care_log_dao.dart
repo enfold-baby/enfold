@@ -301,7 +301,7 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
     return (select(careEvents)
           ..where((e) {
             final activity = _detail<String>(e, r'$.activity');
-            final tracked = e.type.isIn(['feeding', 'diaper', 'sleep', 'pumping']) |
+            final tracked = e.type.isIn(['feeding', 'diaper', 'sleep', 'pumping', 'solids']) |
                 (e.type.equals('note') & activity.equals('tummy_time'));
             final openSleep = e.type.equals('sleep') &
                 _detail<bool>(e, r'$.sleep_in_progress').equals(true);
@@ -310,6 +310,15 @@ class CareLogDao extends DatabaseAccessor<AppDatabase> with _$CareLogDaoMixin {
           }))
         .watch();
   }
+
+  Stream<List<CareEvent>> watchSolidMeals(String babyId) =>
+      (select(careEvents)
+            ..where((e) => _isActive(e) & e.babyId.equals(babyId) & e.type.equals('solids'))
+            ..orderBy([
+              (e) => OrderingTerm.desc(e.occurredAt),
+              (e) => OrderingTerm.desc(e.rowId),
+            ]))
+          .watch();
 
   Stream<List<CareEvent>> watchLogsInRange({
     required String babyId,
