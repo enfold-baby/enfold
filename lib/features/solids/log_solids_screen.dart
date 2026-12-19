@@ -150,8 +150,17 @@ class _LogSolidsScreenState extends ConsumerState<LogSolidsScreen> {
     );
     final id = _babyId;
     final selected = ref.watch(activeBabyIdProvider).valueOrNull;
+    final largeText = MediaQuery.textScalerOf(context).scale(16) > 20;
     final bar = AppBar(
-      title: BabyContext(title: Text(_editing ? l.solidsEdit : l.solidsNew)),
+      toolbarHeight: largeText ? 96 : kToolbarHeight,
+      titleSpacing: 8,
+      title: BabyContext(
+        title: Text(
+          _editing ? l.solidsEdit : l.solidsNew,
+          maxLines: 2,
+          softWrap: true,
+        ),
+      ),
     );
     if (_failed || (id != null && selected != null && selected != id)) {
       return Scaffold(
@@ -192,8 +201,15 @@ class _LogSolidsScreenState extends ConsumerState<LogSolidsScreen> {
                   decoration: InputDecoration(
                     labelText: l.solidsFood,
                     hintText: l.solidsHint,
+                    hintMaxLines: 3,
+                    errorMaxLines: 3,
+                    floatingLabelBehavior: largeText
+                        ? FloatingLabelBehavior.always
+                        : FloatingLabelBehavior.auto,
                     counterText: '',
-                    prefixIcon: const Icon(Icons.rice_bowl_outlined),
+                    prefixIcon: largeText
+                        ? null
+                        : const Icon(Icons.rice_bowl_outlined),
                   ),
                   validator: (value) {
                     final food = value?.trim() ?? '';
@@ -286,6 +302,10 @@ class _LogSolidsScreenState extends ConsumerState<LogSolidsScreen> {
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
                     labelText: l.commonNoteOptional,
+                    floatingLabelBehavior: largeText
+                        ? FloatingLabelBehavior.always
+                        : FloatingLabelBehavior.auto,
+                    hintMaxLines: 3,
                     hintText: _observation == MealObservation.possibleReaction
                         ? l.solidsNoteHint
                         : null,

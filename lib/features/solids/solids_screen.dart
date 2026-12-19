@@ -28,6 +28,7 @@ class SolidsScreen extends ConsumerWidget {
     final l = AppL10n.of(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 8,
         title: Text(l.logTypeSolids),
         actions: const [BabySwitcher()],
       ),
@@ -192,6 +193,7 @@ class _DiaryState extends ConsumerState<_Diary> {
               controller: _query,
               decoration: InputDecoration(
                 hintText: l.solidsSearch,
+                hintMaxLines: 2,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _query.text.isEmpty
                     ? null
