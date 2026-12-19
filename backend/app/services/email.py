@@ -88,6 +88,17 @@ class EmailSender:
             reply_to=self._contact_inbox(),
         )
 
+    async def send_feedback(self, *, category: str, message: str, reply_email: str | None) -> None:
+        # A support message always goes to the same team inbox. No automatic
+        # response to a user-supplied address and no logging the draft in dev.
+        await self._send(
+            to=self._contact_inbox(),
+            subject=f"Enfold feedback · {category}",
+            text=f"Reply email: {reply_email or '(none)'}\n\n{message}",
+            reply_to=reply_email,
+            allow_dev_log=False,
+        )
+
     async def send_beta_request(
         self,
         *,
@@ -162,6 +173,7 @@ class EmailSender:
         subject: str,
         text: str,
         reply_to: str | None = None,
+        allow_dev_log: bool = True,
     ) -> str:
         errors: list[str] = []
 
@@ -207,7 +219,7 @@ class EmailSender:
                 errors.append(f"smtp: {exc}")
                 logger.warning("EMAIL SMTP failed to=%s error=%s", to, exc)
 
-        if self.settings.dev_magic_code_log:
+        if allow_dev_log and self.settings.dev_magic_code_log:
             logger.info("EMAIL (dev log) to=%s subject=%r\n%s", to, subject, text)
             print(f"Enfold email (dev log) to={to} subject={subject!r}\n{text}")
             return "dev-log"

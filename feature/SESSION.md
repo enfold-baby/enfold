@@ -1,5 +1,15 @@
 # Last session
 
+## 2026-12-19 · In-app feedback and optional store reviews
+
+Implemented [private feedback and store reviews](./features/FEEDBACK.md) in English and Romanian. The eight items in the [work queue](./todos/README.md#after-110) are implemented. The first four are in 1.2.0. CSV, multiple profiles, solids and feedback remain under Next.
+
+- Settings includes a private form, a separate store link and a switch for review requests. The store can be asked after seven days of use and a quiet return from Trends to List. The app allows one attempt per version and waits at least 180 days.
+- Drift v17 · 386 Flutter tests passed, one optional screenshot test skipped · 52 backend tests passed. Android debug and iOS simulator builds passed. Verified 855 matching strings and Flutter renders in both languages and themes at 320 and 390 logical pixels with text up to 200%.
+- Mail delivery and native review calls used test doubles. No messages or ratings were sent. No production API, database or mobile release. Website publishing is still pending because SSH authentication was unavailable. The roadmap and Open pages need both the solids and feedback updates. The privacy page source describes the new form and on-device preference.
+
+Next, follow the [release checklist](./todos/STORE_RELEASE.md) for migration 0007, API deployment, privacy and store disclosures, and checks on physical phones.
+
 ## 2026-12-19 · Solids and allergen tracking
 
 Implemented [solids and allergen tracking](./features/SOLIDS.md) in English and Romanian. Verified the previous 1.2.0 release on both the US and Romanian App Store pages on 19 December.

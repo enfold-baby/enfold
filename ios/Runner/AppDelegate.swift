@@ -24,6 +24,18 @@ import UIKit
         name: "baby.enfold.app/store_updates", binaryMessenger: registrar.messenger()
       )
       channel.setMethodCallHandler { call, result in
+        if call.method == "requestReview" {
+          guard let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive && $0.keyWindow != nil })
+          else { return result(nil) }
+          if #available(iOS 16.0, *) {
+            AppStore.requestReview(in: scene)
+          } else {
+            SKStoreReviewController.requestReview(in: scene)
+          }
+          return result(nil)
+        }
         guard call.method == "storefront" else { return result(FlutterMethodNotImplemented) }
         Task { @MainActor in
           guard let store = await Storefront.current else { return result(nil) }

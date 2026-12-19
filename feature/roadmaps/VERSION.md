@@ -6,6 +6,7 @@ Updated 19 December 2026 · [Product roadmap](../../ROADMAP.md)
 - **Next** · [CSV export and import](../features/CSV.md) are implemented in English and Romanian. Deploy the batch API and verify the document pickers before a new mobile build.
 - **Next** · [Multiple babies and twins](../todos/MULTI_CHILD.md) are implemented in English and Romanian with separate histories and timers. Apply migration 0007 and deploy the updated API before releasing the app with Drift v17.
 - **Next** · [Solids and allergen tracking](../features/SOLIDS.md) is implemented in English and Romanian. Deploy the care API with meal validation and support for older clients before release.
+- **Next** · [Private feedback and optional review requests](../features/FEEDBACK.md) are implemented in English and Romanian. Deploy the feedback endpoint and verify store links and native review behavior on phones before release.
 
 <details>
 <summary>September 2026 planning history</summary>

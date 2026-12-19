@@ -27,8 +27,8 @@ Updated 19 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 
 7. **[Solids and allergen tracking](feature/features/SOLIDS.md) · Awaiting release**. Log a food or dish, tag allergens and look back at meals and observations for each child.
 
-## Later
+8. **[Feedback and optional store reviews](feature/features/FEEDBACK.md) · Awaiting release**. Send a private message in Settings with an optional reply email. Open the store to rate Enfold or turn off review requests on this device.
 
-8. In-app feedback and optional store review prompts.
+## Later
 
 Other longer-term ideas include corrected age for premature babies, expanded educational guidance, visit records and toddler routines. Clinical review of Learn continues independently. Plans can change as families share feedback.

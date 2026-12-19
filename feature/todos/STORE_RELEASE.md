@@ -1,12 +1,13 @@
 # Enfold store releases
 
-## Next mobile release · CSV, multiple babies and solids
+## Next mobile release · CSV, multiple babies, solids and feedback
 
-- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch and solids endpoints before distributing the app.
+- [ ] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch, solids and feedback endpoints before distributing the app.
 - [ ] Follow the [multiple profile checks](./MULTI_CHILD.md#release-checks) with a build 30 upgrade, two caregivers, offline logging, reminders and an older partner app.
 - [ ] Follow the [CSV release checks](../features/CSV.md#release-checks) on iOS and Android, including cross-language files and shared history.
 - [ ] Follow the [solids release checks](../features/SOLIDS.md#release-checks) including older partner clients and bilingual exports.
-- [ ] Assign a new version and build number and prepare English and Romanian release notes. All three features are outside build 30.
+- [ ] Follow the [feedback and review checks](../features/FEEDBACK.md#release-checks) including email delivery, private drafts, opt-out and store links. Review the store data disclosures and publish the updated privacy page before release.
+- [ ] Assign a new version and build number and prepare English and Romanian release notes. All four features are outside build 30.
 
 ## 1.2.0 · Build 30 · 18 December 2026
 

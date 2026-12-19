@@ -2,7 +2,7 @@
 
 > **Priority:** P2 · **Status:** UI done, native check pending  
 > **Shipped in:** `1.0.2+28` (built locally 2026-09-22, not uploaded)  
-> **Files:** `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_ro.arb` (829 keys each)
+> **Files:** `l10n.yaml`, `lib/l10n/app_en.arb`, `lib/l10n/app_ro.arb` (855 keys each)
 
 ## What is done
 
@@ -10,8 +10,8 @@
   `lib/l10n/generated/` (gitignored, rebuilt by `flutter pub get`).
 - Every UI string extracted: shell, Today, Logs hub and the seven log forms and lists,
   Growth and milestones, Pregnancy, Onboarding, all of Settings, the Learn chrome,
-  local notifications, the visit PDF, CSV care history, multiple baby profiles and the food diary.
-- Romanian draft for all 829 keys, with diacritics and ICU plurals (`few` / `other` for
+  local notifications, the visit PDF, CSV care history, multiple baby profiles, the food diary, private feedback and store review controls.
+- Romanian draft for all 855 keys, with diacritics and ICU plurals (`few` / `other` for
   Romanian's 2-to-19 rule).
 - Device language decides: Romanian device → Romanian, anything else → English.
 - **Settings → Language**: Device / English / Romanian, per device, stored in

@@ -14,7 +14,7 @@ Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026 and t
 5. [x] [CSV export and import](../features/CSV.md) in English and Romanian. Implemented, awaiting API deployment and app release.
 6. [x] [Multiple babies and twins](./MULTI_CHILD.md) in English and Romanian. Implemented, awaiting migration 0007, API deployment and app release.
 7. [x] [Solids and allergen tracking](../features/SOLIDS.md) in English and Romanian. Implemented, awaiting API deployment and app release.
-8. [ ] In-app feedback and store reviews.
+8. [x] [In-app feedback and optional store review prompts](../features/FEEDBACK.md) in English and Romanian. Implemented, awaiting API deployment and app release.
 
 ## Enfold improvements, in order
 
@@ -38,8 +38,8 @@ Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026 and t
 | ✅ | ~~4-tab shell + docked Add FAB~~ | — | 2026-09 |
 | ✅ | ~~Growth history trend charts~~ | — | 2026-09 |
 | ✅ | ~~Launch posts (PH, X, dev.to)~~ | [LAUNCH_POSTS.md](./LAUNCH_POSTS.md) | PH Wed 2026-09-23; others parked |
-| 🟠 P1 | **Verify 1.2.0, CSV and solids on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Check document pickers, offline import, widgets, timers, Undo and shared edits |
-| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | English and Romanian have 829 matching keys. Review phrasing and check for overflow on a phone. |
+| 🟠 P1 | **Verify the next release on physical devices** | [STORE_RELEASE.md](./STORE_RELEASE.md) | Check CSV, profiles, timers, shared meals, feedback and native reviews |
+| 🟠 P2 | **Romanian UI: native check** | [I18N_RO.md](./I18N_RO.md) | English and Romanian have 855 matching keys. Review phrasing and check for overflow on a phone. |
 | 🟠 P2 | **Learn card physician review** | [CONTENT_REVIEW.md](./CONTENT_REVIEW.md) | Pack sent to Oana 2026-09-17 |
 | 🟠 P2 | **Verify multiple profiles before release** | [MULTI_CHILD.md](./MULTI_CHILD.md#release-checks) | Check an upgrade and partner sync on two phones |
 | 🟡 P3 | Replace Adobe-derived illustrations with original art | — | Then drop the carve-out in LICENSE-NOTES.md |
@@ -60,6 +60,7 @@ The app uses the App Store and Google Play. See [store verification and Android 
 
 ## Recently completed ✅
 
+- Added private in-app feedback, store links and optional native review requests in English and Romanian. Awaiting release (2026-12-19).
 - Added meal logging, allergen histories and observations in English and Romanian. Awaiting release (2026-12-19).
 - Verified 1.2.0 on the US and Romanian App Store pages (2026-12-19).
 - Added separate profiles, timers and family sync for twins and siblings in English and Romanian (2026-12-18).

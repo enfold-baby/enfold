@@ -11,7 +11,7 @@ Copy one of these into a fresh chat:
 
 ```
 Read feature/SESSION.md, feature/PICKUP.md, feature/todos/README.md and ~/Desktop/LAUNCH-CHECKLIST.md (pickup at the top).
-Enfold 1.2.0+30, Drift schema v17, 373 Flutter tests passed, one skipped. All 40 backend tests passed. Google Play and the App Store show 1.2.0. CSV export and import are implemented in English and Romanian. See feature/features/CSV.md for API deployment and device checks before release. Multiple profiles and solids tracking are implemented in both languages and await release. Check feature/features/SOLIDS.md. Deploy migration 0007 and the updated API before release. Follow AGENTS.md to keep the roadmap current.
+Enfold 1.2.0+30, Drift schema v17, 386 Flutter tests passed, one skipped. All 52 backend tests passed. Google Play and the App Store show 1.2.0. CSV export and import are implemented in English and Romanian. See feature/features/CSV.md for API deployment and device checks before release. Multiple profiles, solids, feedback and optional store review prompts are implemented in both languages and await release. Check feature/features/SOLIDS.md and feature/features/FEEDBACK.md. Verify the public roadmap and Open pages and publish the privacy update before release. Deploy migration 0007 and the updated API before release. Follow AGENTS.md to keep the roadmap current.
 Code is public: github.com/enfold-baby/enfold (AGPL-3.0). Never put VPS hosts, ssh users, personal inboxes or account ids into tracked files.
 Debug API → http://10.0.2.2:8282 (Android emulator); release → https://api.enfold.baby.
 Local docker: docker compose up -d. Contact: support@enfold.baby. Prod VPS is updated by copying files (private ops notes, ~/Documents/enfold/ops/).
@@ -76,7 +76,7 @@ Do not invent Play/App Store URLs.
 
 ```
 Read feature/todos/I18N_RO.md.
-The Romanian UI is already in: 829 keys in lib/l10n/app_en.arb and app_ro.arb, device-locale default, Settings > Language override (Drift v17, app_settings.language_tag). Learn card content stays English.
+The Romanian UI is already in: 855 keys in lib/l10n/app_en.arb and app_ro.arb, device-locale default, Settings > Language override (Drift v17, app_settings.language_tag). Learn card content stays English.
 Job: read the Romanian on a device and fix what sounds stiff, then screenshot phone and tablet, light and dark, and check for overflow (Romanian runs longer than English): bottom tabs, Settings segmented buttons, log form buttons.
 Adding a string means both ARB files plus flutter gen-l10n. Do not translate stored values (caregiver roles, medication categories, milestone keys).
 ```

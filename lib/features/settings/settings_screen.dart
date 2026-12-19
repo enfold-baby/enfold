@@ -16,6 +16,7 @@ import 'widgets/account_section.dart';
 import 'widgets/baby_profile_section.dart';
 import 'widgets/caregiver_profile_section.dart';
 import 'widgets/export_section.dart';
+import 'widgets/feedback_section.dart';
 import 'widgets/language_section.dart';
 import 'widgets/legal_section.dart';
 import 'widgets/partner_notifications_section.dart';
@@ -137,6 +138,8 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
           ),
+          const Divider(height: 32),
+          const FeedbackSection(),
           const Divider(height: 32),
           const LegalSection(),
           const Divider(height: 32),

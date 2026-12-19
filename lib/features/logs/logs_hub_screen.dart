@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,10 +9,13 @@ import '../baby/widgets/baby_switcher.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../services/updates/review_controller.dart';
+import '../../widgets/care_surface_host.dart';
 import '../today/models/log_type.dart';
 import '../today/providers/today_log_provider.dart';
 import 'models/hub_type_filter.dart';
 import 'providers/logs_providers.dart';
+import 'providers/trends_provider.dart';
 import 'widgets/deleted_logs_section.dart';
 import 'widgets/log_period_bar.dart';
 import 'widgets/log_type_card.dart';
@@ -34,61 +39,112 @@ class LogsHubScreen extends ConsumerStatefulWidget {
 
 class _LogsHubScreenState extends ConsumerState<LogsHubScreen> {
   _LogsView _view = _LogsView.list;
+  Timer? _pause;
+  int _revision = 0;
+  bool _visible = false;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onInactive: _cancelReview);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(careLogActionsProvider).purgeExpiredSoftDeletes();
+      if (mounted) ref.read(careLogActionsProvider).purgeExpiredSoftDeletes();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible =
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) == true &&
+        CareSurfaceStatus.idleOf(context);
+    if (!_visible) _cancelReview();
+  }
+
+  void _cancelReview() {
+    _pause?.cancel();
+    _revision++;
+  }
+
+  void _select(Set<_LogsView> selection) {
+    _cancelReview();
+    if (_view == _LogsView.trends &&
+        selection.single == _LogsView.list &&
+        ref.read(trendEntriesProvider).asData?.value.isNotEmpty == true) {
+      final revision = _revision;
+      _pause = Timer(const Duration(seconds: 3), () {
+        ref
+            .read(reviewPromptsProvider.notifier)
+            .afterTrends(
+              stillIdle: () =>
+                  mounted &&
+                  revision == _revision &&
+                  _visible &&
+                  WidgetsBinding.instance.lifecycleState ==
+                      AppLifecycleState.resumed,
+            );
+      });
+    }
+    setState(() => _view = selection.single);
+  }
+
+  @override
+  void dispose() {
+    _cancelReview();
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.logsTitle),
-        actions: const [BabySwitcher()],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: SegmentedButton<_LogsView>(
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+    return Listener(
+      onPointerDown: (_) => _cancelReview(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.logsTitle),
+          actions: const [BabySwitcher()],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: SegmentedButton<_LogsView>(
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  expandedInsets: EdgeInsets.zero,
+                  segments: [
+                    ButtonSegment(
+                      value: _LogsView.list,
+                      label: SegmentLabel(l10n.logsList),
+                    ),
+                    ButtonSegment(
+                      value: _LogsView.timeline,
+                      label: SegmentLabel(l10n.logsTimeline),
+                    ),
+                    ButtonSegment(
+                      value: _LogsView.trends,
+                      label: SegmentLabel(l10n.logsTrends),
+                    ),
+                  ],
+                  selected: {_view},
+                  onSelectionChanged: _select,
                 ),
-                expandedInsets: EdgeInsets.zero,
-                segments: [
-                  ButtonSegment(
-                    value: _LogsView.list,
-                    label: SegmentLabel(l10n.logsList),
-                  ),
-                  ButtonSegment(
-                    value: _LogsView.timeline,
-                    label: SegmentLabel(l10n.logsTimeline),
-                  ),
-                  ButtonSegment(
-                    value: _LogsView.trends,
-                    label: SegmentLabel(l10n.logsTrends),
-                  ),
-                ],
-                selected: {_view},
-                onSelectionChanged: (value) =>
-                    setState(() => _view = value.single),
               ),
-            ),
-            Expanded(
-              child: switch (_view) {
-                _LogsView.list => const _LogList(),
-                _LogsView.timeline => const TimelineView(),
-                _LogsView.trends => const TrendsView(),
-              },
-            ),
-          ],
+              Expanded(
+                child: switch (_view) {
+                  _LogsView.list => const _LogList(),
+                  _LogsView.timeline => const TimelineView(),
+                  _LogsView.trends => const TrendsView(),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

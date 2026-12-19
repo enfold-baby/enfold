@@ -117,7 +117,20 @@ class StoreUpdates {
     return 0;
   }
 
-  Future<bool> open() async {
+  Future<bool> prepareReview() async {
+    if (platform == TargetPlatform.iOS) return true;
+    return platform == TargetPlatform.android &&
+        await _channel.invokeMethod<bool>('prepareReview').timeout(_timeout) ==
+            true;
+  }
+
+  Future<void> requestReview() => _channel.invokeMethod<void>('requestReview');
+
+  Future<bool> open() => _openListing(review: false);
+
+  Future<bool> openReviewListing() => _openListing(review: true);
+
+  Future<bool> _openListing({required bool review}) async {
     if (kIsWeb) return false;
     final Uri url;
     switch (platform) {
@@ -135,7 +148,11 @@ class StoreUpdates {
           'id': _bundle,
         });
       case TargetPlatform.iOS:
-        url = Uri.https('apps.apple.com', '/app/id$_appId');
+        url = Uri.https(
+          'apps.apple.com',
+          '/app/id$_appId',
+          review ? {'action': 'write-review'} : null,
+        );
       default:
         return false;
     }

@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, model_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 
 class MagicCodeRequest(BaseModel):
@@ -165,6 +165,19 @@ class DeviceRegister(BaseModel):
 
 class DeviceUnregister(BaseModel):
     fcm_token: str = Field(min_length=1)
+
+
+class FeedbackCreate(BaseModel, extra="forbid", str_strip_whitespace=True):
+    category: Literal["idea", "problem", "other"]
+    message: str = Field(min_length=1, max_length=2000)
+    reply_email: EmailStr | None = None
+
+    @field_validator("reply_email", mode="before")
+    @classmethod
+    def plain_address(cls, value):
+        if isinstance(value, str) and (len(value) > 254 or any(c in value for c in "\r\n<>")):
+            raise ValueError("Use a single email address")
+        return value
 
 
 class BetaRequestCreate(BaseModel):

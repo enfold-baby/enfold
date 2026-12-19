@@ -6,6 +6,7 @@ import '../core/theme/app_colors.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../features/pregnancy/providers/pregnancy_providers.dart';
 import '../services/sync/periodic_sync.dart';
+import '../services/updates/review_controller.dart';
 import 'quick_add_sheet.dart';
 import '../core/datetime/calendar_day.dart';
 
@@ -55,6 +56,11 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   PeriodicSyncController? _periodicSync;
   CalendarDayTicker? _dayTicker;
+  AppLifecycleListener? _visits;
+
+  void _recordVisit() {
+    ref.read(reviewPromptsProvider.notifier).recordVisit();
+  }
 
   @override
   void initState() {
@@ -64,6 +70,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       // Keep partner logs warm while the app is open (pauses in background).
       _periodicSync = PeriodicSyncController(ref)..start();
       _dayTicker = CalendarDayTicker(ref)..start();
+      _visits = AppLifecycleListener(onResume: _recordVisit);
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _recordVisit();
+      }
     });
   }
 
@@ -71,6 +81,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   void dispose() {
     _periodicSync?.dispose();
     _dayTicker?.dispose();
+    _visits?.dispose();
     super.dispose();
   }
 

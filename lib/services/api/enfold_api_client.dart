@@ -58,6 +58,8 @@ class ChildProfile {
   }
 }
 
+enum FeedbackCategory { idea, problem, other }
+
 class EnfoldApiClient {
   EnfoldApiClient({
     http.Client? httpClient,
@@ -73,6 +75,20 @@ class EnfoldApiClient {
   /// Only used when the API sends no readable message; the provider passes the
   /// locale the UI is showing.
   final AppL10n _l10n;
+
+  Future<void> sendFeedback({
+    required FeedbackCategory category,
+    required String message,
+    String? replyEmail,
+  }) async {
+    final email = replyEmail?.trim() ?? '';
+    final result = await _post('/v1/feedback', {
+      'category': category.name,
+      'message': message.trim(),
+      if (email.isNotEmpty) 'reply_email': email,
+    }).timeout(const Duration(seconds: 30));
+    if (result['status'] != 'sent') throw ApiException(_l10n.feedbackFailed);
+  }
 
   Future<Map<String, dynamic>> requestMagicCode(String email) async {
     return _post('/v1/auth/magic-code/request', {'email': email});
