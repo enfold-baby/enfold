@@ -6,12 +6,13 @@ Build 31 adds CSV, multiple profiles, solids and private feedback in English and
 
 | Store | Status | Release setting |
 |---|---|---|
-| Google Play | Sent the production release and revised Data safety form for review. Automated checks running. Both release note languages verified. | 100% rollout after approval. Managed publishing off. |
+| Google Play | Automated checks passed. The production release and revised Data safety form are in review. Verified English and Romanian notes. | 100% rollout after approval. Managed publishing off. |
 | App Store | Apple accepted the upload. Valid build 31, both sets of localized notes and screenshots, review draft ready. Confirm the new support data disclosure in App Store Connect before submitting. | Automatic after approval. |
 
 - [x] Verify app and widget versions, distribution profiles, shared App Group, production push and native English and Romanian localization resources.
 - [x] Verify Android upload certificate, bundle version, target SDK 36 and unchanged supported devices.
 - [x] Publish the revised privacy policy, roadmap and Open summary.
+- [ ] Update [App Privacy](https://appstoreconnect.apple.com/apps/6811765288/distribution/privacy) for voluntary feedback messages and optional reply addresses, then submit the iOS review draft.
 - [ ] Verify public availability on both stores before moving the four features to Shipped.
 
 - [x] Back up the database, apply Alembic `20261218_0007` and deploy the child profile, CSV batch, solids and feedback endpoints before distributing the app.

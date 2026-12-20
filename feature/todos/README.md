@@ -5,7 +5,7 @@
 
 ## After 1.1.0
 
-[1.3.0+31](./STORE_RELEASE.md) on 20 December 2026 · Sent to Google Play for review. Apple accepted the upload. Check App Privacy before submitting the iOS version.
+[1.3.0+31](./STORE_RELEASE.md) on 20 December 2026 · Google Play is reviewing the production release. Apple accepted the upload. Check App Privacy before submitting the iOS version.
 
 Verified [1.2.0+30](./STORE_RELEASE.md) on Google Play on 18 December 2026 and the App Store on 19 December 2026.
 

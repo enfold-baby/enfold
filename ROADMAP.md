@@ -21,7 +21,7 @@ Updated 20 December 2026 · [Public roadmap](https://enfold.baby/roadmap/) · [E
 
 ## Next
 
-[1.3.0 (build 31)](feature/todos/STORE_RELEASE.md) has been sent to Google Play for review. The iOS build is prepared for submission. Both include English and Romanian.
+[1.3.0 (build 31)](feature/todos/STORE_RELEASE.md) is in review on Google Play. We’re preparing the iOS submission. Both builds include English and Romanian.
 
 5. **[CSV export and import](feature/features/CSV.md) · Awaiting release**. Save all completed care entries or choose a period. Review new, duplicate and invalid rows before adding anything. English and Romanian files work in either language.
 

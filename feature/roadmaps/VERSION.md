@@ -2,7 +2,7 @@
 
 Updated 20 December 2026 · [Product roadmap](../../ROADMAP.md)
 
-- **[1.3.0+31](../todos/STORE_RELEASE.md) awaiting release** · Google Play submission sent. Apple build validated with English and Romanian notes, pending the App Privacy check and submission.
+- **[1.3.0+31](../todos/STORE_RELEASE.md) awaiting release** · Google Play review in progress. Apple build validated with English and Romanian notes, pending the App Privacy check and submission.
 - **[1.2.0+30](../todos/STORE_RELEASE.md) on Google Play and the App Store** · [Trends in Logs](../features/STATUS.md#trends), [quick bottles with Undo](../features/STATUS.md#quick-bottles), [faster partner sync](../features/STATUS.md#faster-partner-sync) and [the daily timeline](../features/STATUS.md#daily-timeline) are available in English and Romanian on Android and iOS.
 - **Next** · [CSV export and import](../features/CSV.md) are implemented in English and Romanian. The batch API is live. Verify the document pickers on phones.
 - **Next** · [Multiple babies and twins](../todos/MULTI_CHILD.md) are implemented in English and Romanian with separate histories and timers. Migration 0007 and the updated API are live.
